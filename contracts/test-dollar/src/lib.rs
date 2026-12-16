@@ -22,7 +22,7 @@ enum Key {
 #[contracterror]
 #[derive(Copy, Clone, Debug, Eq, PartialEq)]
 #[repr(u32)]
-pub enum FaucetError {
+pub enum Error {
     /// This account already claimed within the last 24 hours.
     TooSoon = 1,
 }
@@ -44,12 +44,12 @@ impl TestDollar {
     /// Give `to` 100 test dollars, at most once per 24 hours.
     ///
     /// Needs no authorization: it can only add play money.
-    pub fn faucet(e: &Env, to: Address) -> Result<(), FaucetError> {
+    pub fn faucet(e: &Env, to: Address) -> Result<(), Error> {
         let key = Key::LastClaim(to.clone());
         let now = e.ledger().timestamp();
         let last: Option<u64> = e.storage().persistent().get(&key);
         if last.is_some_and(|last| now < last + DAY_SECS) {
-            return Err(FaucetError::TooSoon);
+            return Err(Error::TooSoon);
         }
         e.storage().persistent().set(&key, &now);
         e.storage()

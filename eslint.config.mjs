@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Generated from the contracts by scripts/bindings.sh.
+    "src/bindings/*/**",
+    "target/**",
   ]),
 ]);
 

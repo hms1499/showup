@@ -3,7 +3,7 @@ use soroban_sdk::{
     Address, Env, String,
 };
 
-use crate::{FaucetError, TestDollar, TestDollarClient};
+use crate::{Error, TestDollar, TestDollarClient};
 
 const START: u64 = 1_800_000_000;
 const HUNDRED: i128 = 1_000_000_000;
@@ -29,7 +29,7 @@ fn faucet_once_per_day() {
     dollar.faucet(&ben);
 
     env.ledger().set_timestamp(START + 86_399);
-    assert_eq!(dollar.try_faucet(&ben), Err(Ok(FaucetError::TooSoon)));
+    assert_eq!(dollar.try_faucet(&ben), Err(Ok(Error::TooSoon)));
     assert_eq!(dollar.balance(&ben), HUNDRED);
 
     env.ledger().set_timestamp(START + 86_400);

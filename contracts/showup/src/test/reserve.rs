@@ -1,7 +1,10 @@
 use super::*;
 use crate::{storage::Key, Error, Status};
 use soroban_sdk::{
-    testutils::{AuthorizedFunction, AuthorizedInvocation},
+    testutils::{
+        storage::{Instance as _, Persistent as _},
+        AuthorizedFunction, AuthorizedInvocation,
+    },
     xdr::ToXdr,
     IntoVal, Symbol, Vec,
 };
@@ -168,10 +171,10 @@ fn spots_are_numbered() {
     assert_eq!(w.app.list_attendees(&event, &2, &50).len(), 1);
 }
 
-/// Simulation adds no margin to declared write bytes, so if this entry grew,
-/// people reserving in the same ledger would make each other fail.
+/// Simulation adds no margin to declared write bytes, so if reserving made this
+/// entry grow, people reserving in the same ledger would make each other fail.
 #[test]
-fn roster_never_grows() {
+fn reserving_never_grows_the_roster() {
     let w = World::new();
     let (event, ben) = (w.create(50, 5 * USD), w.guest());
     let size = || {
@@ -185,11 +188,48 @@ fn roster_never_grows() {
             roster.to_xdr(&w.env).len()
         })
     };
+    // Ordinary accounts (G...) take 4 bytes more than contract accounts (C...),
+    // so an empty roster must already be as big as one full of them.
+    let account = Address::from_str(
+        &w.env,
+        "GDG37OMM76QLZ5PZKC5PQEQOEYLIUYIEEEHU2PJG2TJRJESBBDABNLVP",
+    );
+    let mut full = Vec::new(&w.env);
+    (0..50).for_each(|_| full.push_back(account.clone()));
     let empty = size();
+    assert_eq!(empty, full.to_xdr(&w.env).len());
+
     w.app.reserve(&event, &ben);
-    assert_eq!(size(), empty);
+    assert!(size() <= empty);
     w.app.cancel_reservation(&event, &ben);
     assert_eq!(size(), empty);
+}
+
+/// Rent is estimated before a transaction runs. Topping entries up by a ledger
+/// or two on every write would make the real cost drift past the estimate.
+#[test]
+fn reserving_does_not_top_up_storage() {
+    let w = World::new();
+    let event = w.create(50, 5 * USD);
+    let ttls = || {
+        w.env.as_contract(&w.app.address, || {
+            let storage = w.env.storage();
+            (
+                storage.persistent().get_ttl(&Key::Event(event)),
+                storage.persistent().get_ttl(&Key::Roster(event)),
+                storage.instance().get_ttl(),
+            )
+        })
+    };
+    let before = ttls();
+    // A minute later, with ledgers closing slightly faster than expected.
+    w.env.ledger().with_mut(|l| {
+        l.sequence_number += 15;
+        l.timestamp += 60;
+    });
+    w.app.reserve(&event, &w.guest());
+    let (e, r, i) = before;
+    assert_eq!(ttls(), (e - 15, r - 15, i - 15));
 }
 
 type Spoil<'a> = &'a dyn Fn(&mut EventInput);

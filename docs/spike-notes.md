@@ -36,3 +36,13 @@ Checks 1-3 passed 10 times out of 10.
 - Unsigned write: take `tx.built.operations[0]` and post `{ func: op.func.toXdr("base64"), auth: [] }` to the relay.
 - Silent restore after a reload: `await kit.connectWallet()`.
 - Moving an account to a new device: `storage.getAll()` on the old one, `storage.save(record)` on the new one, then `kit.connectWallet({ prompt: true })`. `publicKey` must be a `Uint8Array`.
+
+## Simultaneous reservations, checked again with the real contract
+
+`node scripts/concurrency.mjs` prepares ten reservations against the same state and sends them at once, then repeats with 50 guests and refunds all 50 in one call. It failed three times before it passed, each time for a reason unit tests could not show:
+
+| What happened | Fix |
+|---|---|
+| Ordinary accounts (`G...`) take 4 bytes more than contract accounts, so the roster grew past the declared write size | Free spots hold the longest kind of address |
+| Every write topped storage up by a ledger or two, so real rent drifted from the estimate | Extend rarely, with 7 days of headroom |
+| The very first reservation creates the contract's token balance, which costs everyone right behind it more than estimated | `scripts/deploy.sh` opens the balance |

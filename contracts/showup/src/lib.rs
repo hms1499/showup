@@ -60,8 +60,9 @@ impl ShowUp {
         env.storage().instance().set(&Key::EventCount, &(id + 1));
 
         let mut roster = Vec::new(&env);
+        let nobody = storage::nobody(&env);
         for _ in 0..input.capacity {
-            roster.push_back(env.current_contract_address());
+            roster.push_back(nobody.clone());
         }
         let event = Event {
             organizer,
@@ -94,7 +95,7 @@ impl ShowUp {
         }
         let mut roster = storage::roster(&env, event_id);
         let slot = roster
-            .first_index_of(env.current_contract_address())
+            .first_index_of(storage::nobody(&env))
             .ok_or(Error::Full)?;
 
         roster.set(slot, attendee.clone());
@@ -127,7 +128,7 @@ impl ShowUp {
         }
 
         let mut roster = storage::roster(&env, event_id);
-        roster.set(spot - 1, env.current_contract_address());
+        roster.set(spot - 1, storage::nobody(&env));
         event.held -= 1;
         let until = grace_ends(&env, &event);
         storage::put(&env, &Key::Roster(event_id), &roster, until);
@@ -295,7 +296,7 @@ impl ShowUp {
         let mut page = Vec::new(&env);
         for slot in start..end {
             let guest = roster.get_unchecked(slot);
-            // A free spot holds the contract's own address, which never reserves.
+            // Free spots have no reservation behind them.
             if let Some(r) = storage::reservation(&env, event_id, &guest) {
                 page.push_back((slot + 1, guest, r.status));
             }
