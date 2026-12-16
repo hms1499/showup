@@ -51,7 +51,7 @@ export function EventForm() {
       // Most events end a few hours after they start, on the same day.
       ...(field === "starts" && !now.ends && value && { ends: laterThatDay(value) }),
     }));
-    setErrors((now) => ({ ...now, [field]: undefined }));
+    setErrors((now) => ({ ...now, [field]: undefined, ...(field === "starts" && { ends: undefined }) }));
   };
 
   async function create(enter: () => Promise<string>) {

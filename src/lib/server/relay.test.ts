@@ -142,10 +142,16 @@ describe("submit", () => {
     expect(send.mock.calls).toEqual([[{ func: "f", auth: ["a"] }], [{ func: "f", auth: ["a"] }]]);
   });
 
-  it("gives up after a second on-chain failure", async () => {
+  it("outlasts three others who need the same event number", async () => {
+    const send = vi.fn().mockResolvedValue(ok);
+    for (let i = 0; i < 3; i++) send.mockRejectedValueOnce(failure("ONCHAIN_FAILED"));
+    expect(await submit("f", ["a"], send)).toEqual(ok);
+  });
+
+  it("gives up after a fourth on-chain failure", async () => {
     const send = vi.fn().mockRejectedValue(failure("ONCHAIN_FAILED"));
     await expect(submit("f", [], send)).rejects.toThrow();
-    expect(send).toHaveBeenCalledTimes(2);
+    expect(send).toHaveBeenCalledTimes(4);
   });
 
   it.each(["FEE_LIMIT_EXCEEDED", "POOL_CAPACITY", "FEE_SERVICE_UNAVAILABLE"])(

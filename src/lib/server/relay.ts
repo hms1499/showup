@@ -93,6 +93,7 @@ export function createLimiter(limit: number, clock: () => number = Date.now) {
 
 type Send = (request: { func: string; auth: string[] }) => Promise<ChannelsTransactionResponse>;
 
+const MAX_ATTEMPTS = 4;
 /** Refusals that come before anything is sent, so someone else can safely send it. */
 const NOT_SENT = new Set(["FEE_LIMIT_EXCEEDED", "POOL_CAPACITY", "FEE_SERVICE_UNAVAILABLE"]);
 
@@ -100,9 +101,9 @@ const NOT_SENT = new Set(["FEE_LIMIT_EXCEEDED", "POOL_CAPACITY", "FEE_SERVICE_UN
  * Submit through the fee service, or through the backup if the service won't
  * pay right now.
  *
- * A failure on-chain is sent once more. It happens when someone else's
- * transaction changed what ours depended on, and a failed attempt does not use
- * up the signature. Any other error may hide a success, so it is not resent.
+ * A failure on-chain is sent again. It happens when someone else's transaction
+ * changed what ours depended on, such as the next event number when several
+ * people create events at once. A failed attempt does not use up the signature. Any other error may hide a success, so it is not resent.
  */
 export async function submit(
   func: string,
@@ -111,20 +112,21 @@ export async function submit(
   backup: Send = payFromFriendbot,
 ): Promise<ChannelsTransactionResponse> {
   try {
-    return await twice(send, { func, auth });
+    return await persist(send, { func, auth });
   } catch (error) {
     if (!NOT_SENT.has(errorCode(error) ?? "")) throw error;
     console.warn("relay: fee service refused, paying from Friendbot:", errorCode(error));
-    return twice(backup, { func, auth });
+    return persist(backup, { func, auth });
   }
 }
 
-async function twice(send: Send, request: Parameters<Send>[0]) {
-  try {
-    return await send(request);
-  } catch (error) {
-    if (errorCode(error) !== "ONCHAIN_FAILED") throw error;
-    return send(request);
+async function persist(send: Send, request: Parameters<Send>[0]) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await send(request);
+    } catch (error) {
+      if (errorCode(error) !== "ONCHAIN_FAILED" || attempt === MAX_ATTEMPTS) throw error;
+    }
   }
 }
 
