@@ -1,3 +1,5 @@
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { defineConfig, devices } from "@playwright/test";
 
 const url = process.env.E2E_URL ?? "http://localhost:3100";
@@ -5,7 +7,8 @@ const url = process.env.E2E_URL ?? "http://localhost:3100";
 /** Every test talks to the real testnet, so allow for slow confirmations. */
 export default defineConfig({
   testDir: "e2e",
-  outputDir: "test-results",
+  // Outside the project: cloud-synced folders move files while tests write them.
+  outputDir: join(tmpdir(), "showup-e2e"),
   timeout: 240_000,
   expect: { timeout: 90_000 },
   fullyParallel: true,

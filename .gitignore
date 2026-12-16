@@ -43,4 +43,3 @@ next-env.d.ts
 # rust
 /target/
 test_snapshots/
-/test-results
