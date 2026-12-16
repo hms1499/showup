@@ -1,5 +1,6 @@
 extern crate std;
 
+mod check_in;
 mod reserve;
 
 use soroban_sdk::{

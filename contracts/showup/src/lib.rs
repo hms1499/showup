@@ -12,7 +12,10 @@ mod types;
 #[cfg(test)]
 mod test;
 
-use soroban_sdk::{contract, contractimpl, token::TokenClient, Address, BytesN, Env, String, Vec};
+use soroban_sdk::{
+    contract, contractimpl, token::TokenClient, xdr::ToXdr, Address, Bytes, BytesN, Env, String,
+    Vec,
+};
 use storage::Key;
 pub use types::*;
 
@@ -21,6 +24,7 @@ const MAX_LEAD_SECS: u64 = 60 * DAY;
 const MAX_LENGTH_SECS: u64 = 7 * DAY;
 const MAX_CAPACITY: u32 = 200;
 const MAX_PAGE: u32 = 50;
+const DOORS_OPEN_EARLY_SECS: u64 = 7_200;
 
 #[contract]
 pub struct ShowUp;
@@ -130,6 +134,62 @@ impl ShowUp {
 
         pay_out(&env, &attendee, event.input.deposit);
         Ok(())
+    }
+
+    /// Replace the door key, for a lost phone or a new helper. Signatures from
+    /// the old key stop working.
+    pub fn set_door_key(env: Env, event_id: u32, door_key: BytesN<32>) -> Result<(), Error> {
+        let mut event = storage::event(&env, event_id)?;
+        event.organizer.require_auth();
+        event.door_key = door_key;
+        let until = grace_ends(&env, &event);
+        storage::put(&env, &Key::Event(event_id), &event, until);
+        Ok(())
+    }
+
+    /// Check a guest in and return their deposit at once.
+    ///
+    /// Anyone may submit this. What counts is the door key's signature over
+    /// `door_message`, so whoever scans tickets needs no account.
+    pub fn check_in(
+        env: Env,
+        event_id: u32,
+        attendee: Address,
+        signature: BytesN<64>,
+    ) -> Result<(), Error> {
+        let mut event = storage::event(&env, event_id)?;
+        if event.cancelled {
+            return Err(Error::Cancelled);
+        }
+        let now = env.ledger().timestamp();
+        let until = grace_ends(&env, &event);
+        if now + DOORS_OPEN_EARLY_SECS < event.input.starts_at || now > until {
+            return Err(Error::DoorClosed);
+        }
+        // Before the signature, so scanning a ticket twice gives a clear error.
+        let spot = reserved_spot(&env, event_id, &attendee).ok_or(Error::NotReserved)?;
+        let message = Self::door_message(env.clone(), event_id, attendee.clone());
+        env.crypto()
+            .ed25519_verify(&event.door_key, &message, &signature);
+
+        event.held -= 1;
+        event.checked_in += 1;
+        storage::put(&env, &Key::Event(event_id), &event, until);
+        set_reservation(&env, event_id, &attendee, spot, Status::CheckedIn, until);
+
+        pay_out(&env, &attendee, event.input.deposit);
+        Ok(())
+    }
+
+    /// The bytes the door key signs. They name the network, this contract, the
+    /// event and the guest, so a signature is useless anywhere else.
+    pub fn door_message(env: Env, event_id: u32, attendee: Address) -> Bytes {
+        let mut message = Bytes::from_slice(&env, b"ShowUp door v1");
+        message.append(&env.ledger().network_id().into());
+        message.append(&env.current_contract_address().to_xdr(&env));
+        message.extend_from_array(&event_id.to_be_bytes());
+        message.append(&attendee.to_xdr(&env));
+        message
     }
 
     pub fn get_config(env: Env) -> Config {

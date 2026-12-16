@@ -192,11 +192,13 @@ fn roster_never_grows() {
     assert_eq!(size(), empty);
 }
 
+type Spoil<'a> = &'a dyn Fn(&mut EventInput);
+
 #[test]
 fn create_rejects_bad_input() {
     let w = World::new();
     let text = |n: usize| String::from_str(&w.env, &"x".repeat(n));
-    let cases: [(Error, &dyn Fn(&mut EventInput)); 15] = [
+    let cases: [(Error, Spoil); 15] = [
         (Error::BadTimes, &|i| i.starts_at = NOW),
         (Error::BadTimes, &|i| {
             i.starts_at = NOW + 60 * DAY + 1;
