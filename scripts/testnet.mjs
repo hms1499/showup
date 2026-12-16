@@ -2,12 +2,13 @@
 // Each key pays its own fees, which leaves the app's fee budget alone.
 import { readFileSync } from "node:fs";
 import {
-  Address, BASE_FEE, Contract, Keypair, nativeToScVal, Networks, rpc,
+  Account, Address, BASE_FEE, Contract, Keypair, nativeToScVal, Networks, rpc,
   scValToNative, TransactionBuilder, xdr,
 } from "@stellar/stellar-sdk";
 
 export const { testDollar, showup } = JSON.parse(readFileSync("deployments.json", "utf8"));
 const server = new rpc.Server("https://soroban-testnet.stellar.org");
+const NOBODY = "GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF";
 export const u32 = (n) => nativeToScVal(n, { type: "u32" });
 export const who = (key) => new Address(key.publicKey()).toScVal();
 
@@ -39,6 +40,17 @@ export async function call(...args) {
       if (tries <= 1) throw error;
     }
   }
+}
+
+/** Read without sending anything. Addresses may be given as text. */
+export async function ask(contract, name, ...args) {
+  const values = args.map((arg) => (typeof arg === "string" ? new Address(arg).toScVal() : arg));
+  const tx = new TransactionBuilder(new Account(NOBODY, "0"), {
+    fee: BASE_FEE, networkPassphrase: Networks.TESTNET,
+  }).addOperation(new Contract(contract).call(name, ...values)).setTimeout(60).build();
+  const simulation = await server.simulateTransaction(tx);
+  if (simulation.error) throw new Error(`${name}: ${simulation.error.slice(0, 300)}`);
+  return scValToNative(simulation.result.retval);
 }
 
 /** A new account with a little play money for fees. */

@@ -7,10 +7,12 @@ import { decodeTicket } from "@/lib/ticket";
 import { Button, Field } from "./ui";
 
 export function GuestList({
-  guests, items, money, closed, onCheckIn, onTicket,
+  guests, items, names, money, closed, onCheckIn, onTicket,
 }: {
   guests: Guest[];
   items: readonly DoorItem[];
+  /** Labels known before anyone is scanned. */
+  names: ReadonlyMap<string, string>;
   money: string;
   closed: boolean;
   onCheckIn: (guest: DoorGuest) => void;
@@ -54,7 +56,7 @@ export function GuestList({
               <span className={`seat size-11 shrink-0 text-white ${returned || item?.state === "returning" ? "bg-here" : "bg-taken"}`}>
                 {guest.spot}
               </span>
-              <span className="min-w-0 flex-1 truncate">{item?.name}</span>
+              <span className="min-w-0 flex-1 truncate">{item?.name ?? names.get(guest.address)}</span>
               {returned ? (
                 <span className="font-semibold text-here">{money} returned</span>
               ) : item?.state === "returning" ? (
@@ -65,7 +67,7 @@ export function GuestList({
                   small
                   aria-label={item ? `Try spot ${guest.spot} again` : `Check in spot ${guest.spot}`}
                   disabled={closed}
-                  onClick={() => onCheckIn({ ...item, ...guest })}
+                  onClick={() => onCheckIn({ name: names.get(guest.address), ...item, ...guest })}
                 >
                   {item ? "Try again" : "Check in"}
                 </Button>

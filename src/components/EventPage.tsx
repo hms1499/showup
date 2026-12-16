@@ -7,6 +7,8 @@ import { describe } from "@/lib/event-view";
 import { decodeTicket } from "@/lib/ticket";
 import { formatWhen } from "@/lib/time";
 import { useAccount } from "./Account";
+import { CloseEvent } from "./CloseEvent";
+import { DemoGuide } from "./DemoGuide";
 import { EventLoading, EventMissing, EventOffline } from "./EventStates";
 import { OrganizerPanel } from "./OrganizerPanel";
 import { ReservePanel } from "./ReservePanel";
@@ -80,13 +82,15 @@ function Loaded({
         <strong>{view.phase === "cancelled" || view.phase === "needs-refunds" ? "Nobody is expected" : left}</strong>
         <SeatKey items={key} />
       </div>
+      <CloseEvent {...{ instance, id, data, view, now, refresh }} />
     </section>
   );
 
   return (
     <>
       <div className="mx-auto w-full max-w-6xl px-5 empty:hidden">
-        {instance === "fast" && (
+        {instance === "fast" && view.isOrganizer && <DemoGuide {...{ id, data, view, now, refresh }} />}
+        {instance === "fast" && !view.isOrganizer && (
           <p className="mb-3 text-sm font-semibold">Demo event. Its times are shortened to minutes.</p>
         )}
         {offline && (

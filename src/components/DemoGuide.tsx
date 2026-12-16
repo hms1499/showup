@@ -1,0 +1,145 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { addPretendGuests, pretendGuests } from "@/lib/client/pretend-guests";
+import type { Guest } from "@/lib/client/showup";
+import { demoSteps, type DemoStep, formatLeft } from "@/lib/demo";
+import { cutoffAt, type describe, graceEnds } from "@/lib/event-view";
+import { Button, ButtonLink, TEXT_ACTION } from "./ui";
+import type { EventData } from "./useEvent";
+
+/** Walks one person through both sides of an event that lasts minutes. */
+export function DemoGuide({
+  id, data, view, now, refresh,
+}: {
+  id: number;
+  data: EventData;
+  view: ReturnType<typeof describe>;
+  now: number;
+  refresh: () => void;
+}) {
+  const { event, config, mine, guests } = data;
+  const steps = demoSteps({
+    now,
+    startsAt: Number(event.input.starts_at),
+    cutoffAt: cutoffAt(event, config),
+    closesAt: graceEnds(event, config) + 7,
+    pretend: countPretend(id, guests),
+    mine: mine?.status.tag,
+    arrived: event.checked_in,
+    finished: view.phase === "settled" || view.phase === "cancelled",
+  });
+  const finished = steps.every((step) => step.state === "done" || step.state === "missed");
+
+  return (
+    <section aria-label="Demo guide" className="mt-4 mb-8 rounded-panel bg-ink p-6 text-white lg:p-8">
+      <h2 className="text-xl">{finished ? "That’s the whole life of an event" : "Run this event yourself"}</h2>
+      <p className="mt-3 max-w-prose">
+        {finished
+          ? "A real event works the same way, with a day instead of seconds for each deadline."
+          : "It starts 3 minutes after you made it and lasts 30 seconds. Real events give people a day where this one gives them seconds."}
+      </p>
+      <ol className="mt-5 flex flex-col gap-1">
+        {steps.map((step, i) => (
+          <li
+            key={step.id}
+            aria-current={step.state === "now" ? "step" : undefined}
+            className={`flex gap-4 rounded-control p-3 ${step.state === "now" ? "bg-white text-ink" : ""}`}
+          >
+            <span
+              className={`seat size-9 shrink-0 ${
+                step.state === "done" ? "bg-here text-white" : step.state === "now" ? "bg-mine" : "bg-white/15"
+              }`}
+            >
+              {i + 1}
+            </span>
+            <div className="min-w-0 flex-1">
+              <div className="flex min-h-9 flex-wrap items-center justify-between gap-x-4">
+                <strong>{TITLES[step.id]}</strong>
+                <span className="tabular-nums">{clock(step, now)}</span>
+              </div>
+              {step.state === "now" && <Now {...{ step, id, refresh }} />}
+            </div>
+          </li>
+        ))}
+      </ol>
+      {finished && (
+        <div className="mt-5 flex flex-wrap gap-3">
+          <ButtonLink href="/new">Create a real event</ButtonLink>
+          <ButtonLink href="/demo" look="quiet">Run the demo again</ButtonLink>
+        </div>
+      )}
+    </section>
+  );
+}
+
+const TITLES: Record<DemoStep["id"], string> = {
+  guests: "Add two pretend guests",
+  save: "Save a spot for yourself",
+  "give-up": "Give it up and get your $5 back",
+  "check-in": "Check in one guest, and leave one out",
+  close: "Close the event",
+};
+
+function clock({ state, until, from }: DemoStep, now: number): string {
+  if (state === "done") return "Done";
+  if (state === "missed") return "Time’s up";
+  if (from !== undefined) return now < from ? `Opens in ${formatLeft(from - now)}` : "Open now";
+  return until === undefined ? "" : `${formatLeft(until - now)} left`;
+}
+
+function Now({ step, id, refresh }: { step: DemoStep; id: number; refresh: () => void }) {
+  const [state, setState] = useState<"idle" | "busy" | "failed">("idle");
+  async function add() {
+    setState("busy");
+    const next = await addPretendGuests(id).then(() => "idle" as const, () => "failed" as const);
+    setState(next);
+    refresh();
+  }
+  switch (step.id) {
+    case "guests":
+      return (
+        <>
+          <p>They’re simulated: two throwaway accounts that put down real test deposits.</p>
+          <Button small className="mt-3" onClick={add} disabled={state === "busy"}>
+            {state === "busy" ? "Adding them, about 20 seconds" : "Add two pretend guests"}
+          </Button>
+          <p role="status">{state === "failed" ? "That didn’t work. Try again." : ""}</p>
+        </>
+      );
+    case "save":
+      return (
+        <>
+          <p>You’re the organizer and a guest at once, so use the same button your guests would.</p>
+          <a className={TEXT_ACTION} href="#your-spot">Go to “Save my spot”</a>
+        </>
+      );
+    case "give-up":
+      return (
+        <>
+          <p>Or keep it, if you’d like to be the one who shows up.</p>
+          <a className={TEXT_ACTION} href="#your-spot">Go to your ticket</a>
+        </>
+      );
+    case "check-in":
+      return (
+        <>
+          <p>Open check-in, pick a guest from the list, and watch their $5 go back. Leave the other one out.</p>
+          <Link className={TEXT_ACTION} href={`/door/fast/${id}`}>Open check-in</Link>
+        </>
+      );
+    case "close":
+      return (
+        <>
+          <p>The missing guest’s $5 goes to the fund, not to you.</p>
+          <a className={TEXT_ACTION} href="#close-event">Go to “Close this event”</a>
+        </>
+      );
+  }
+}
+
+function countPretend(id: number, guests: Guest[]): number {
+  const pretend = new Set(pretendGuests(id));
+  return guests.filter((guest) => pretend.has(guest.address)).length;
+}

@@ -30,7 +30,7 @@ export function ReservePanel({
   const { event, config, mine } = data;
   const api = showup(instance);
   const action = useAction();
-  const [doing, setDoing] = useState<"save" | "give up">("save");
+  const [doing, setDoing] = useState<"save" | "give up" | "claim">("save");
   const [step, setStep] = useState("");
   const [hash, setHash] = useState<string>();
   const [asking, setAsking] = useState(false);
@@ -78,8 +78,17 @@ export function ReservePanel({
     refresh();
   }
 
+  /** Needs no passkey: the contract can only pay this guest. */
+  async function claim() {
+    setDoing("claim");
+    setStep(`Your ${money} is back in about 10 seconds.`);
+    who.current = attendee;
+    await action.start(() => api.refund(id, [attendee!]), async () => (await statusOf()) === "Refunded");
+    refresh();
+  }
+
   // The ledger may show the result before the answer arrives. Then there is nothing left to say.
-  const status = (view.spot === "held") === (doing === "give up") && (
+  const status = (view.spot === "held") === (doing !== "save") && (
     <div role="status" className="empty:hidden">
       {action.state === "working" && <Notice>{step}</Notice>}
       {action.state === "confirming" && (
@@ -104,6 +113,7 @@ export function ReservePanel({
           <Notice tone="warning">
             {event.cancelled ? "The organizer cancelled this event." : "Nobody was checked in at this event."} Your{" "}
             {money} is due back to you.
+            <Button className="mt-3 w-full" onClick={claim} disabled={action.busy}>Get my {money} back</Button>
           </Notice>
         ) : view.phase === "closing" ? (
           <Notice tone="warning">
@@ -203,6 +213,7 @@ const CLOSED: Partial<Record<ReturnType<typeof describe>["phase"], string>> = {
 function Panel({ children }: { children: React.ReactNode }) {
   return (
     <section
+      id="your-spot"
       aria-label="Your spot"
       className="flex flex-col gap-4 lg:[--color-quiet:#fff] lg:gap-5 lg:rounded-panel lg:bg-pale lg:p-8"
     >

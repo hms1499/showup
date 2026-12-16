@@ -62,7 +62,8 @@ cat > deployments.json <<JSON
   },
   "accountWasmHash": "c514d35ea67eaea9bfc1fb3327854c0c06111bc1ddebd4fe217c504c1004b9e1",
   "webauthnVerifier": "CC7EKIHQP3TN4CARQDND6CEOY2UXLWWC2X5GHTD5NLAT7BG5GPZIOM3F",
-  "proofs": []
+  "proofs": [],
+  "finishedDemo": 0
 }
 JSON
 cat deployments.json

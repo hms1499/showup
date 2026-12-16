@@ -1,0 +1,35 @@
+import { expect, test } from "./fixtures";
+
+test("one person runs the whole demo", async ({ person }) => {
+  test.setTimeout(600_000);
+  const { page } = await person();
+  await page.goto("/demo");
+  await page.getByRole("button", { name: "Start the demo" }).click();
+  await expect(page).toHaveURL(/\/e\/fast\/\d+$/, { timeout: 90_000 });
+  const guide = page.getByRole("region", { name: "Demo guide" });
+  const step = guide.locator('[aria-current="step"]');
+
+  await step.getByRole("button", { name: "Add two pretend guests" }).click();
+  await expect(step).toContainText("Save a spot for yourself");
+  await page.getByRole("button", { name: /^Save my spot/ }).click();
+  await expect(step).toContainText("Give it up");
+  await page.getByRole("button", { name: "Give up my spot" }).click();
+  await page.getByRole("button", { name: "Give up my spot" }).click();
+  await expect(page.getByText("You gave up your spot.")).toBeVisible();
+
+  await step.getByRole("link", { name: "Open check-in" }).click();
+  const list = page.getByRole("button", { name: "Guest list" });
+  await expect(page.getByText("0 of 2 arrived")).toBeVisible();
+  if (await list.isVisible()) await list.click();
+  await expect(page.getByText("Simulated guest")).toHaveCount(2);
+  await page.getByRole("button", { name: /^Check in spot/ }).first().click();
+  await expect(page.getByRole("list", { name: "Guests" }).getByText("$5 returned")).toBeVisible();
+  await page.getByRole("link", { name: "Close check-in" }).click();
+
+  await expect(step).toContainText("Close the event");
+  const close = page.getByRole("button", { name: "Close this event" });
+  await expect(close).toBeEnabled({ timeout: 300_000 });
+  await close.click();
+  await expect(guide.getByRole("heading")).toHaveText("That’s the whole life of an event");
+  await expect(guide.getByText("Done")).toHaveCount(5);
+});

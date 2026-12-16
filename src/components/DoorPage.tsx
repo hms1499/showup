@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { createDoorQueue, type DoorGuest, judge } from "@/lib/client/door-queue";
 import { doorLink, loadDoorKey, saveDoorKey, takeDoorKeyFromLink } from "@/lib/client/door-store";
+import { pretendGuests } from "@/lib/client/pretend-guests";
 import { showup } from "@/lib/client/showup";
 import { contractIdFor, type Instance } from "@/lib/config";
 import { createDoorKey, type DoorKey, signDoor } from "@/lib/door";
@@ -104,6 +105,9 @@ function Desk({
       (address) => api.checkIn(id, address, signDoor(doorKey, contractIdFor(instance), id, address)),
       async (address) => (await api.reservation(id, address))?.status.tag === "CheckedIn",
     ),
+  );
+  const [names] = useState(
+    () => new Map(instance === "fast" ? pretendGuests(id).map((address) => [address, "Simulated guest"]) : []),
   );
   const items = useSyncExternalStore(queue.subscribe, queue.get, queue.get);
   const returning = items.filter((item) => item.state === "returning").length;
@@ -228,7 +232,7 @@ function Desk({
       </section>
 
       <section aria-label="Guest list" className={`flex flex-col gap-6 ${screen === "list" ? "" : "hidden lg:flex"}`}>
-        <GuestList {...{ guests, items, money }} closed={!view.canCheckIn} onCheckIn={admit} onTicket={take} />
+        <GuestList {...{ guests, items, names, money }} closed={!view.canCheckIn} onCheckIn={admit} onTicket={take} />
         <div>
           <button
             type="button"

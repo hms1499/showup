@@ -11,5 +11,27 @@
   },
   "accountWasmHash": "c514d35ea67eaea9bfc1fb3327854c0c06111bc1ddebd4fe217c504c1004b9e1",
   "webauthnVerifier": "CC7EKIHQP3TN4CARQDND6CEOY2UXLWWC2X5GHTD5NLAT7BG5GPZIOM3F",
-  "proofs": []
+  "proofs": [
+    {
+      "rule": "A guest gave up the spot in time, and got the deposit back",
+      "hash": "0f6fecc9e4bfa15d3270a755a5a82cf1da8575387d6889ccc306d10b554a1c2d"
+    },
+    {
+      "rule": "A guest showed up, and got the deposit back at the door",
+      "hash": "5126e3d24f579bb508baef8c394f560912cde81221f97c6c85fdc4fa2b902944"
+    },
+    {
+      "rule": "The organizer cancelled, and the guest got the deposit back",
+      "hash": "bc778f661d27bb917f5d20409fa7aa58ed0f68c08e7772aba059d7f21b157b5f"
+    },
+    {
+      "rule": "Nobody was checked in, so the guest got the deposit back",
+      "hash": "ca31d49b10aa368505b143803a06935adee692b6d19e57d2d5142921cf7e1c7c"
+    },
+    {
+      "rule": "A guest stayed away, and the deposit went to the fund",
+      "hash": "4b2e821f333c15761abbf7a41e148c716a13185860c790299f6139f2ca89e33f"
+    }
+  ],
+  "finishedDemo": 71
 }

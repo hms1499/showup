@@ -8,7 +8,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "demo:headless": "playwright test lifecycle --project=desktop"
   },
   "dependencies": {
     "@openzeppelin/relayer-plugin-channels": "0.21.1",
