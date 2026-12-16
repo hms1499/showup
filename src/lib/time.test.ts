@@ -1,0 +1,46 @@
+import { afterEach, describe, expect, it } from "vitest";
+import { formatWhen, zonedToUnix } from "./time";
+
+const utc = (iso: string) => Date.parse(iso) / 1000;
+const machineZone = process.env.TZ;
+afterEach(() => {
+  if (machineZone === undefined) delete process.env.TZ;
+  else process.env.TZ = machineZone;
+});
+
+describe("zonedToUnix", () => {
+  it.each([
+    ["Berlin in winter", "2027-01-20T18:00", "Europe/Berlin", "2027-01-20T17:00Z"],
+    ["Berlin in summer", "2027-07-20T18:00", "Europe/Berlin", "2027-07-20T16:00Z"],
+    ["New York the evening before clocks go forward", "2027-03-13T18:00", "America/New_York", "2027-03-13T23:00Z"],
+    ["New York the evening after", "2027-03-14T18:00", "America/New_York", "2027-03-14T22:00Z"],
+    ["New York just after clocks go forward", "2027-03-14T03:30", "America/New_York", "2027-03-14T07:30Z"],
+    ["New York just after clocks go back", "2027-11-07T02:30", "America/New_York", "2027-11-07T07:30Z"],
+    ["Kolkata, half an hour off", "2027-01-20T18:00", "Asia/Kolkata", "2027-01-20T12:30Z"],
+    ["midnight", "2027-01-20T00:00", "Asia/Ho_Chi_Minh", "2027-01-19T17:00Z"],
+  ])("%s", (_, local, zone, expected) => {
+    expect(zonedToUnix(local, zone)).toBe(utc(expected));
+  });
+
+  it.each(["America/Los_Angeles", "Pacific/Auckland"])("ignores the machine's zone, %s", (zone) => {
+    process.env.TZ = zone;
+    expect(zonedToUnix("2027-01-20T18:00", "Europe/Berlin")).toBe(utc("2027-01-20T17:00Z"));
+  });
+
+  it("gives NaN for an empty field", () => {
+    expect(zonedToUnix("", "Europe/Berlin")).toBeNaN();
+  });
+});
+
+describe("formatWhen", () => {
+  it("shows the place's own clock and names the zone", () => {
+    const text = formatWhen(utc("2027-01-20T17:00Z"), "Europe/Berlin", "en-GB");
+    expect(text).toContain("20 Jan");
+    expect(text).toContain("18:00");
+    expect(text).toMatch(/CET|GMT\+1/);
+  });
+
+  it("falls back to UTC for a zone this browser doesn't know", () => {
+    expect(formatWhen(utc("2027-01-20T17:00Z"), "Mars/Olympus", "en-GB")).toContain("UTC");
+  });
+});
