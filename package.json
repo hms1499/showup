@@ -9,6 +9,7 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
+    "verify": "node scripts/verify.mjs",
     "test:e2e": "playwright test",
     "demo:headless": "playwright test lifecycle --project=desktop"
   },
