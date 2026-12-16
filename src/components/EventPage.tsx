@@ -92,7 +92,7 @@ function Loaded({
   );
 
   return (
-    <>
+    <main className="flex-1">
       <div className="mx-auto w-full max-w-6xl px-5 empty:hidden">
         {instance === "fast" && view.isOrganizer && <DemoGuide {...{ id, data, view, now, refresh }} />}
         {instance === "fast" && !view.isOrganizer && (
@@ -104,20 +104,20 @@ function Loaded({
           </Notice>
         )}
       </div>
-    <main className="mx-auto grid w-full max-w-6xl flex-1 lg:grid-rows-[auto_1fr] gap-x-16 gap-y-6 px-5 pt-2 pb-5 lg:grid-cols-[minmax(0,1fr)_23rem] lg:gap-y-9 lg:pt-8 lg:pb-16">
-      <div className="min-w-0">
-        <h1 className="text-2xl lg:text-4xl">{title}</h1>
-        <p className="mt-3 lg:mt-5 lg:text-lg">
-          {formatWhen(startsAt, timezone)}
-          <br />
-          <LocalTime at={startsAt} timezone={timezone} />
-          {place}
-        </p>
+      <div className="mx-auto grid w-full max-w-6xl lg:grid-rows-[auto_1fr] gap-x-16 gap-y-6 px-5 pt-2 pb-5 lg:grid-cols-[minmax(0,1fr)_23rem] lg:gap-y-9 lg:pt-8 lg:pb-16">
+        <div className="min-w-0">
+          <h1 className="text-2xl lg:text-4xl">{title}</h1>
+          <p className="mt-3 lg:mt-5 lg:text-lg">
+            {formatWhen(startsAt, timezone)}
+            <br />
+            <LocalTime at={startsAt} timezone={timezone} />
+            {place}
+          </p>
+        </div>
+        {/* On a phone a ticket comes first; otherwise the room does. Keys keep the panel's state. */}
+        {view.spot === "held" || view.isOrganizer ? [panel, room] : [room, panel]}
       </div>
-      {/* On a phone a ticket comes first; otherwise the room does. Keys keep the panel's state. */}
-      {view.spot === "held" || view.isOrganizer ? [panel, room] : [room, panel]}
     </main>
-    </>
   );
 }
 
