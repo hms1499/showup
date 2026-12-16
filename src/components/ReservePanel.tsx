@@ -192,12 +192,28 @@ export function ReservePanel({
       {!view.canReserve && view.spot === "none" && (
         <>
           <p className="text-lg font-semibold">{CLOSED[view.phase] ?? "Every spot is taken."}</p>
+          {view.phase === "settled" && <Outcome {...{ data, money, fund }} />}
+          {view.phase !== "open" && <Proof instance={instance} />}
           {view.phase === "open" && <p>If someone gives up their spot before {at(cutoff)}, it shows here.</p>}
           {status}
         </>
       )}
       <TestMoney />
     </Panel>
+  );
+}
+
+/** Where the deposits of a finished event ended up. */
+function Outcome({ data: { event, guests }, money, fund }: { data: EventData; money: string; fund: string }) {
+  const missed = event.settled ? guests.filter((guest) => guest.status === "Reserved").length : 0;
+  const back = guests.length - missed;
+  const people = (n: number) => (n === 1 ? "1 guest" : `${n} guests`);
+  if (guests.length === 0) return null;
+  return (
+    <p>
+      {back > 0 && `${people(back)} got their ${money} back. `}
+      {missed > 0 && `${people(missed)} didn’t come, so ${missed === 1 ? `that ${money}` : `${money} each`} went to ${fund}.`}
+    </p>
   );
 }
 

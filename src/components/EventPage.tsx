@@ -61,8 +61,13 @@ function Loaded({
   const stateOf = (spot: number): SeatState =>
     spot === marked ? "marked" : seats.get(spot) === "CheckedIn" ? "here" : seats.has(spot) ? "taken" : "free";
 
-  const left = `${view.spotsLeft} of ${capacity} spots left`;
-  const key: [SeatState, string][] = [["taken", "Taken"], ["free", "Free"]];
+  const open = view.phase === "open";
+  const summary = event.cancelled
+    ? "Nobody is expected"
+    : open
+      ? `${view.spotsLeft} of ${capacity} spots left`
+      : `${event.checked_in} of ${guests.length} guests arrived`;
+  const key: [SeatState, string][] = [["taken", open ? "Taken" : "Not here"], ["free", "Free"]];
   if (marked) key.unshift(["marked", view.spot === "held" ? "Your spot" : "Next spot"]);
   if (event.checked_in > 0) key.push(["here", "Arrived"]);
 
@@ -77,9 +82,9 @@ function Loaded({
   );
   const room = (
     <section key="room" aria-label="The room" className="flex min-w-0 flex-col gap-4 lg:col-start-1">
-      <SeatMap capacity={capacity} stateOf={stateOf} label={`Seat map. ${left}.`} />
+      <SeatMap capacity={capacity} stateOf={stateOf} label={`Seat map. ${summary}.`} />
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-        <strong>{view.phase === "cancelled" || view.phase === "needs-refunds" ? "Nobody is expected" : left}</strong>
+        <strong>{summary}</strong>
         <SeatKey items={key} />
       </div>
       <CloseEvent {...{ instance, id, data, view, now, refresh }} />
@@ -99,7 +104,7 @@ function Loaded({
           </Notice>
         )}
       </div>
-    <main className="mx-auto grid w-full max-w-6xl flex-1 grid-rows-[auto_1fr] gap-x-16 gap-y-6 px-5 pt-2 pb-5 lg:grid-cols-[minmax(0,1fr)_23rem] lg:gap-y-9 lg:pt-8 lg:pb-16">
+    <main className="mx-auto grid w-full max-w-6xl flex-1 lg:grid-rows-[auto_1fr] gap-x-16 gap-y-6 px-5 pt-2 pb-5 lg:grid-cols-[minmax(0,1fr)_23rem] lg:gap-y-9 lg:pt-8 lg:pb-16">
       <div className="min-w-0">
         <h1 className="text-2xl lg:text-4xl">{title}</h1>
         <p className="mt-3 lg:mt-5 lg:text-lg">
