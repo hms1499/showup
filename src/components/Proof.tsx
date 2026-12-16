@@ -1,0 +1,18 @@
+import { contractIdFor, type Instance } from "@/lib/config";
+import { TEXT_ACTION } from "./ui";
+
+const EXPLORER = "https://stellar.expert/explorer/testnet";
+
+/** The public record behind what the page says: one transaction, or all of them. */
+export function Proof({ instance, hash }: { instance: Instance; hash?: string }) {
+  return (
+    <a
+      className={`${TEXT_ACTION} text-sm`}
+      href={hash ? `${EXPLORER}/tx/${hash}` : `${EXPLORER}/contract/${contractIdFor(instance)}`}
+      target="_blank"
+      rel="noreferrer"
+    >
+      View proof
+    </a>
+  );
+}

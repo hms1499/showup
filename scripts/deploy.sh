@@ -66,3 +66,8 @@ cat > deployments.json <<JSON
 }
 JSON
 cat deployments.json
+
+# Prepay storage for the contracts and their code, for as long as the network
+# allows. Otherwise the first person to create an event three weeks ahead pays
+# about 18 XLM for it, out of a fee budget that everyone shares.
+./scripts/extend.sh

@@ -4,11 +4,11 @@ import { type ComponentProps, type ReactNode, useId } from "react";
 const LOOKS = {
   main: "bg-mine text-ink hover:bg-[#ffc547]",
   dark: "bg-ink text-white hover:bg-[#2a3170]",
-  quiet: "bg-pale text-ink hover:bg-[#d8def6]",
+  quiet: "bg-quiet text-ink hover:bg-[#d8def6]",
 };
 const SHAPE =
   "inline-flex min-h-14 items-center justify-center rounded-control px-6 py-3 text-center text-lg font-semibold " +
-  "transition-colors disabled:cursor-not-allowed disabled:bg-pale disabled:text-ink/75";
+  "transition-colors disabled:cursor-not-allowed disabled:bg-quiet disabled:text-ink/75";
 
 type Look = { look?: keyof typeof LOOKS };
 
@@ -71,7 +71,7 @@ export function Field({
 }
 
 const TONES = {
-  info: "bg-pale",
+  info: "bg-quiet",
   good: "bg-here text-white",
   warning: "bg-mine",
   problem: "bg-white ring-2 ring-inset ring-alert",

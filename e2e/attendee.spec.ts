@@ -1,0 +1,114 @@
+import { cancelEvent, expect, saveSpot, scriptedGuest, test } from "./fixtures";
+
+test("save a spot, keep the ticket after a reload, give it up", async ({ person, makeEvent }) => {
+  const [{ page }, event] = await Promise.all([person(), makeEvent({ title: "Zoë’s <b>night</b> 🎉" })]);
+  await page.goto(event.path);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Zoë’s <b>night</b> 🎉");
+  await expect(page.getByText(
+    "Put down $5 to save your spot. Show up and get it back. If you don’t come, it goes to Demo Community Fund (simulated).",
+  )).toBeVisible();
+  await expect(page.getByText("Test money only")).toBeVisible();
+
+  await page.getByRole("button", { name: "Save my spot, $5" }).click();
+  await expect(page.getByText("$5 deposit held")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Spot 1" })).toBeVisible();
+  await expect(page.getByRole("img", { name: "Ticket code for spot 1" })).toBeVisible();
+
+  await page.reload();
+  await expect(page.getByRole("img", { name: "Ticket code for spot 1" })).toBeVisible();
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Save ticket image" }).click();
+  expect((await download).suggestedFilename()).toBe("showup-spot-1.png");
+
+  await page.getByRole("button", { name: "Give up my spot" }).click();
+  await page.getByRole("button", { name: "Give up my spot" }).click();
+  await expect(page.getByText("$5 returned")).toBeVisible();
+  await expect(page.getByText("You gave up your spot.")).toBeVisible();
+  await expect(page.getByRole("link", { name: "View proof" })).toHaveAttribute("href", /\/tx\/[0-9a-f]{64}$/);
+});
+
+test("the last spot goes to someone else while I look", async ({ person, makeEvent }) => {
+  const [{ page }, event] = await Promise.all([person(), makeEvent({ capacity: 1 })]);
+  await page.goto(event.path);
+  const save = page.getByRole("button", { name: /^Save my spot/ });
+  await expect(save).toBeEnabled();
+  // Freeze what this tab knows, as if it had been in the background.
+  await page.route("https://soroban-testnet.stellar.org/**", (route) => route.abort());
+  await scriptedGuest(event);
+  await expect(save).toBeVisible();
+  await page.unroute("https://soroban-testnet.stellar.org/**");
+  await save.click();
+  await expect(page.getByText(/Every spot is taken|The last spot was just taken/).first()).toBeVisible();
+  await expect(page.getByText("0 of 1 spots left")).toBeVisible();
+  await expect(page.getByText("deposit held")).toHaveCount(0);
+});
+
+test("the organizer cancels while I look", async ({ person, makeEvent }) => {
+  const [{ page }, event] = await Promise.all([person(), makeEvent()]);
+  await page.goto(event.path);
+  const save = page.getByRole("button", { name: /^Save my spot/ });
+  await expect(save).toBeEnabled();
+  await page.route("https://soroban-testnet.stellar.org/**", (route) => route.abort());
+  await cancelEvent(event);
+  await page.unroute("https://soroban-testnet.stellar.org/**");
+  if (await save.isVisible()) await save.click();
+  await expect(page.getByText("The organizer cancelled this event.").first()).toBeVisible();
+  await expect(save).toHaveCount(0);
+  await expect(page.getByText("deposit held")).toHaveCount(0);
+});
+
+test("a lost answer doesn't charge twice", async ({ person, makeEvent }) => {
+  const [{ page }, event] = await Promise.all([person(), makeEvent()]);
+  let sent = 0;
+  await page.route("**/api/relay", async (route) => {
+    const body = route.request().postData()!;
+    const func = Buffer.from(JSON.parse(body).func, "base64").toString("latin1");
+    if (!func.includes("reserve")) return route.continue();
+    sent++;
+    // The server gets it, but this browser never hears back.
+    void fetch(route.request().url(), { method: "POST", body });
+    await route.abort();
+  });
+  await page.goto(event.path);
+  await page.getByRole("button", { name: /^Save my spot/ }).click();
+  await expect(page.getByText("You won’t be charged twice")).toBeVisible();
+  await expect(page.getByText("$5 deposit held")).toBeVisible();
+  expect(sent).toBe(1);
+  await expect(page.getByRole("heading", { name: "Spot 1" })).toBeVisible();
+});
+
+test("closing the passkey prompt changes nothing", async ({ person, makeEvent }) => {
+  const [{ page, cdp, authenticatorId }, event] = await Promise.all([person(), makeEvent()]);
+  await cdp.send("WebAuthn.setUserVerified", { authenticatorId, isUserVerified: false });
+  await page.goto(event.path);
+  const save = page.getByRole("button", { name: /^Save my spot/ });
+  await save.click();
+  await expect(save).toBeEnabled();
+  await expect(page.getByText(/went wrong|didn’t go through/)).toHaveCount(0);
+});
+
+test("a ticket opens on a phone without signing in", async ({ person, makeEvent }, info) => {
+  test.skip(info.project.name === "phone", "The link is offered on computers");
+  const [first, second, event] = await Promise.all([person(), person(), makeEvent()]);
+  await saveSpot(first.page, event.path);
+  const link = await first.page.evaluate(async () => location.href);
+  await first.page.getByRole("button", { name: "Open on my phone" }).click();
+  await expect(first.page.getByText("Scan this with your phone’s camera")).toBeVisible();
+  const target = await first.page.getByTestId("phone-link").getAttribute("data-link");
+  expect(target).toContain(`${link}#ticket=`);
+  await second.page.goto(target!);
+  await expect(second.page.getByRole("img", { name: "Ticket code for spot 1" })).toBeVisible();
+
+  // With the same passkey on this device, signing in works even when the directory is down.
+  const { credentials } = await first.cdp.send("WebAuthn.getCredentials", { authenticatorId: first.authenticatorId });
+  await second.cdp.send("WebAuthn.addCredential", { authenticatorId: second.authenticatorId, credential: credentials[0] });
+  await second.page.getByRole("button", { name: "Sign in" }).click();
+  await expect(second.page.getByRole("button", { name: "Sign out" })).toBeVisible();
+});
+
+test("links that lead nowhere say so", async ({ page }) => {
+  for (const path of ["/e/fast/999999", "/e/nope/1"]) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { name: "We can’t find this event" })).toBeVisible();
+  }
+});

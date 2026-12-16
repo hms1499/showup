@@ -66,17 +66,18 @@ describe("POST /api/relay", () => {
     expect((await post(reserve(), "2.2.2.2")).status).toBe(200);
   });
 
-  it("says so when no key is set", async () => {
+  it("says so when nobody can pay", async () => {
     vi.stubEnv("CHANNELS_API_KEY", "");
+    vi.stubGlobal("fetch", async () => new Response("", { status: 429 }));
     const { status, json } = await post(reserve());
     expect(status).toBe(503);
     expect(json.data.code).toBe("FEE_SERVICE_UNAVAILABLE");
   });
 
   it("passes the fee service's error code on", async () => {
-    send.mockRejectedValue(new PluginExecutionError("spent", { code: "FEE_LIMIT_EXCEEDED" }));
+    send.mockRejectedValue(new PluginExecutionError("spent", { code: "SIMULATION_FAILED" }));
     const { status, json } = await post(reserve());
     expect(status).toBe(502);
-    expect(json).toEqual({ success: false, error: "spent", data: { code: "FEE_LIMIT_EXCEEDED" } });
+    expect(json).toEqual({ success: false, error: "spent", data: { code: "SIMULATION_FAILED" } });
   });
 });

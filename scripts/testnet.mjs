@@ -1,0 +1,66 @@
+// Calls to our testnet contracts with throwaway key pairs, for scripts and tests.
+// Each key pays its own fees, which leaves the app's fee budget alone.
+import { readFileSync } from "node:fs";
+import {
+  Address, BASE_FEE, Contract, Keypair, nativeToScVal, Networks, rpc,
+  scValToNative, TransactionBuilder, xdr,
+} from "@stellar/stellar-sdk";
+
+export const { testDollar, showup } = JSON.parse(readFileSync("deployments.json", "utf8"));
+const server = new rpc.Server("https://soroban-testnet.stellar.org");
+export const u32 = (n) => nativeToScVal(n, { type: "u32" });
+export const who = (key) => new Address(key.publicKey()).toScVal();
+
+/** A signed transaction, with its costs worked out from the ledger as it is now. */
+export async function prepare(signer, contract, name, ...args) {
+  const tx = new TransactionBuilder(await server.getAccount(signer.publicKey()), {
+    fee: String(100 * BASE_FEE), networkPassphrase: Networks.TESTNET,
+  }).addOperation(new Contract(contract).call(name, ...args)).setTimeout(60).build();
+  const ready = await server.prepareTransaction(tx);
+  ready.sign(signer);
+  return ready;
+}
+
+export async function send(tx) {
+  const { hash, status } = await server.sendTransaction(tx);
+  if (status !== "PENDING") throw new Error(`The network answered ${status}`);
+  const result = await server.pollTransaction(hash, { attempts: 40 });
+  if (result.status !== "SUCCESS") throw new Error(`${result.status}: ${hash}`);
+  return { hash, ledger: result.ledger, value: scValToNative(result.returnValue) };
+}
+
+/** Prepares again if it fails: two calls in one ledger can need the same event number. */
+export async function call(...args) {
+  for (let tries = 5; ; tries--) {
+    const tx = await prepare(...args);
+    try {
+      return await send(tx);
+    } catch (error) {
+      if (tries <= 1) throw error;
+    }
+  }
+}
+
+/** A new account with a little play money for fees. */
+export async function newKey() {
+  const key = Keypair.random();
+  const response = await fetch(`https://friendbot.stellar.org?addr=${key.publicKey()}`);
+  if (!response.ok) throw new Error(`Friendbot: HTTP ${response.status}`);
+  return key;
+}
+
+/** Returns the event's number. Every field has a default. */
+export async function createEvent(organizer, contract, doorKey, fields) {
+  const type = { capacity: "u32", deposit: "i128", ends_at: "u64", fund: "u32", starts_at: "u64" };
+  const values = { deposit: 50_000_000n, fund: 0, place: "Testnet", timezone: "UTC", ...fields };
+  const input = xdr.ScVal.scvMap(
+    Object.keys(values).sort().map((key) => new xdr.ScMapEntry({
+      key: xdr.ScVal.scvSymbol(key),
+      val: nativeToScVal(values[key], type[key] && { type: type[key] }),
+    })),
+  );
+  const { value } = await call(
+    organizer, contract, "create_event", who(organizer), input, nativeToScVal(doorKey),
+  );
+  return value;
+}

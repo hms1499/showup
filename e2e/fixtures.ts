@@ -1,0 +1,82 @@
+import { type BrowserContext, type CDPSession, expect, type Page, test as base } from "@playwright/test";
+import { createDoorKey, type DoorKey } from "../src/lib/door";
+import { call, createEvent, newKey, showup, testDollar, u32, who } from "../scripts/testnet.mjs";
+
+export interface Person {
+  page: Page;
+  context: BrowserContext;
+  cdp: CDPSession;
+  authenticatorId: string;
+}
+type Key = Awaited<ReturnType<typeof newKey>>;
+export interface MadeEvent {
+  id: number;
+  path: string;
+  organizer: Key;
+  door: DoorKey;
+  startsAt: number;
+}
+interface EventOptions {
+  capacity?: number;
+  title?: string;
+  instance?: "live" | "fast";
+  startsIn?: number;
+  length?: number;
+}
+
+export const test = base.extend<{
+  /** Someone with their own browser and their own passkey. */
+  person: () => Promise<Person>;
+  /** An event made by a script, so a test can start from the link. */
+  makeEvent: (options?: EventOptions) => Promise<MadeEvent>;
+}>({
+  person: async ({ browser, contextOptions }, provide) => {
+    const contexts: BrowserContext[] = [];
+    await provide(async () => {
+      const context = await browser.newContext(contextOptions);
+      contexts.push(context);
+      const page = await context.newPage();
+      const cdp = await context.newCDPSession(page);
+      await cdp.send("WebAuthn.enable");
+      const { authenticatorId } = await cdp.send("WebAuthn.addVirtualAuthenticator", {
+        options: {
+          protocol: "ctap2", transport: "internal", hasResidentKey: true,
+          hasUserVerification: true, isUserVerified: true, automaticPresenceSimulation: true,
+        },
+      });
+      return { page, context, cdp, authenticatorId };
+    });
+    await Promise.all(contexts.map((context) => context.close()));
+  },
+  makeEvent: async ({}, provide) => {
+    await provide(async ({ capacity = 4, title = "Test night", instance = "fast", startsIn = 600, length = 600 } = {}) => {
+      const organizer = await newKey();
+      const door = createDoorKey();
+      const startsAt = Math.floor(Date.now() / 1000) + startsIn;
+      const id = await createEvent(organizer, showup[instance], Buffer.from(door.publicKey), {
+        capacity, title, starts_at: startsAt, ends_at: startsAt + length,
+      });
+      return { id, path: `/e/${instance}/${id}`, organizer, door, startsAt };
+    });
+  },
+});
+
+/** A guest without a browser. */
+export async function scriptedGuest(event: MadeEvent, instance: "live" | "fast" = "fast"): Promise<Key> {
+  const guest = await newKey();
+  await call(guest, testDollar, "faucet", who(guest));
+  await call(guest, showup[instance], "reserve", u32(event.id), who(guest));
+  return guest;
+}
+
+export async function cancelEvent(event: MadeEvent, instance: "live" | "fast" = "fast") {
+  await call(event.organizer, showup[instance], "cancel_event", u32(event.id));
+}
+
+export async function saveSpot(page: Page, path: string) {
+  await page.goto(path);
+  await page.getByRole("button", { name: /^Save my spot/ }).click();
+  await expect(page.getByText("$5 deposit held")).toBeVisible();
+}
+
+export { expect };

@@ -148,6 +148,26 @@ describe("submit", () => {
     expect(send).toHaveBeenCalledTimes(2);
   });
 
+  it.each(["FEE_LIMIT_EXCEEDED", "POOL_CAPACITY", "FEE_SERVICE_UNAVAILABLE"])(
+    "pays by itself when the fee service refuses with %s",
+    async (code) => {
+      const send = vi.fn().mockRejectedValue(failure(code));
+      const backup = vi.fn().mockRejectedValueOnce(failure("ONCHAIN_FAILED")).mockResolvedValue(ok);
+      expect(await submit("f", ["a"], send, backup)).toEqual(ok);
+      expect(send).toHaveBeenCalledTimes(1);
+      expect(backup).toHaveBeenCalledTimes(2);
+    },
+  );
+
+  it("doesn't use the backup for anything that may have been sent", async () => {
+    const backup = vi.fn();
+    for (const code of ["WAIT_TIMEOUT", "ONCHAIN_FAILED", "SIMULATION_FAILED"]) {
+      await expect(submit("f", [], vi.fn().mockRejectedValue(failure(code)), backup)).rejects.toThrow();
+    }
+    await expect(submit("f", [], vi.fn().mockRejectedValue(new Error("socket")), backup)).rejects.toThrow();
+    expect(backup).not.toHaveBeenCalled();
+  });
+
   it("never resends when the outcome is unknown", async () => {
     const send = vi.fn().mockRejectedValue(failure("WAIT_TIMEOUT"));
     await expect(submit("f", [], send)).rejects.toThrow();

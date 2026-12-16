@@ -1,0 +1,32 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { EventPage } from "@/components/EventPage";
+import { EventLoading } from "@/components/EventStates";
+import { parseEventPath } from "@/lib/config";
+import { eventTitle } from "@/lib/server/event-title";
+
+type Props = PageProps<"/e/[instance]/[id]">;
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { instance, id } = await params;
+  const path = parseEventPath(instance, id);
+  // A preview without a title beats a page that fails because the network did.
+  const title = path && (await eventTitle(path.instance, path.id).catch(() => null));
+  return title ? { title, openGraph: { title } } : {};
+}
+
+export default function Page({ params }: Props) {
+  return (
+    <Suspense fallback={<EventLoading />}>
+      <Event params={params} />
+    </Suspense>
+  );
+}
+
+async function Event({ params }: Pick<Props, "params">) {
+  const { instance, id } = await params;
+  const path = parseEventPath(instance, id);
+  if (!path) notFound();
+  return <EventPage {...path} />;
+}

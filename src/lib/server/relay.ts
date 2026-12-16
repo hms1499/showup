@@ -5,17 +5,10 @@ import {
 } from "@openzeppelin/relayer-plugin-channels";
 import { Address, hash, Keypair, xdr } from "@stellar/stellar-sdk";
 import { CONFIG } from "@/lib/config";
+import { payFromFriendbot } from "./payer";
+import { RelayRejected } from "./rejected";
 
-/** A request we will not pay for. */
-export class RelayRejected extends Error {
-  constructor(
-    message: string,
-    readonly status: number,
-    readonly code: string,
-  ) {
-    super(message);
-  }
-}
+export { RelayRejected };
 
 /** Door work gets its own allowance: a whole venue often shares one address. */
 type Group = "door" | "general";
@@ -100,25 +93,42 @@ export function createLimiter(limit: number, clock: () => number = Date.now) {
 
 type Send = (request: { func: string; auth: string[] }) => Promise<ChannelsTransactionResponse>;
 
+/** Refusals that come before anything is sent, so someone else can safely send it. */
+const NOT_SENT = new Set(["FEE_LIMIT_EXCEEDED", "POOL_CAPACITY", "FEE_SERVICE_UNAVAILABLE"]);
+
 /**
- * Submit, and once more if it failed on-chain. That happens when someone else's
+ * Submit through the fee service, or through the backup if the service won't
+ * pay right now.
+ *
+ * A failure on-chain is sent once more. It happens when someone else's
  * transaction changed what ours depended on, and a failed attempt does not use
  * up the signature. Any other error may hide a success, so it is not resent.
  */
 export async function submit(
   func: string,
   auth: string[],
-  send: Send = channels(),
+  send: Send = throughChannels,
+  backup: Send = payFromFriendbot,
 ): Promise<ChannelsTransactionResponse> {
   try {
-    return await send({ func, auth });
+    return await twice(send, { func, auth });
   } catch (error) {
-    if (errorCode(error) !== "ONCHAIN_FAILED") throw error;
-    return send({ func, auth });
+    if (!NOT_SENT.has(errorCode(error) ?? "")) throw error;
+    console.warn("relay: fee service refused, paying from Friendbot:", errorCode(error));
+    return twice(backup, { func, auth });
   }
 }
 
-function channels(): Send {
+async function twice(send: Send, request: Parameters<Send>[0]) {
+  try {
+    return await send(request);
+  } catch (error) {
+    if (errorCode(error) !== "ONCHAIN_FAILED") throw error;
+    return send(request);
+  }
+}
+
+const throughChannels: Send = async (request) => {
   const apiKey = process.env.CHANNELS_API_KEY;
   if (!apiKey) {
     throw new RelayRejected("Fee service unavailable", 503, "FEE_SERVICE_UNAVAILABLE");
@@ -127,8 +137,8 @@ function channels(): Send {
     baseUrl: "https://channels.openzeppelin.com/testnet",
     apiKey,
   });
-  return (request) => client.submitSorobanTransaction(request);
-}
+  return client.submitSorobanTransaction(request);
+};
 
 export function errorCode(error: unknown): string | undefined {
   if (error instanceof RelayRejected) return error.code;

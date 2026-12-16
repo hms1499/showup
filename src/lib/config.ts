@@ -15,3 +15,9 @@ export const CONFIG = {
 export function contractIdFor(instance: Instance): string {
   return CONFIG.showup[instance];
 }
+
+/** Reads `/e/[instance]/[id]`-style addresses. Null if they can't name an event. */
+export function parseEventPath(instance: string, id: string): { instance: Instance; id: number } | null {
+  const valid = (instance === "live" || instance === "fast") && /^\d{1,9}$/.test(id);
+  return valid ? { instance: instance as Instance, id: Number(id) } : null;
+}

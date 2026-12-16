@@ -1,0 +1,22 @@
+import { defineConfig, devices } from "@playwright/test";
+
+const url = process.env.E2E_URL ?? "http://localhost:3100";
+
+/** Every test talks to the real testnet, so allow for slow confirmations. */
+export default defineConfig({
+  testDir: "e2e",
+  outputDir: "test-results",
+  timeout: 240_000,
+  expect: { timeout: 90_000 },
+  fullyParallel: true,
+  workers: 4,
+  reporter: "list",
+  use: { baseURL: url, trace: "retain-on-failure", locale: "en-GB", timezoneId: "Europe/Berlin" },
+  projects: [
+    { name: "phone", use: { ...devices["Pixel 7"], viewport: { width: 390, height: 844 } } },
+    { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 860 } } },
+  ],
+  webServer: process.env.E2E_URL
+    ? undefined
+    : { command: "pnpm build && pnpm start -p 3100", url, timeout: 180_000, reuseExistingServer: true },
+});

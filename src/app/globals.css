@@ -6,6 +6,7 @@
   --color-white: #ffffff;
   --color-ink: #151a45;
   --color-pale: #e9ecfa; /* a free seat, quiet panels */
+  --color-quiet: #e9ecfa; /* notices; white on top of a pale panel */
   --color-taken: #2b4bdb;
   --color-mine: #ffb61a; /* your seat, and the one main action */
   --color-here: #0b7350; /* arrived, deposit returned */
@@ -18,7 +19,11 @@
   --text-lg: 1.25rem;
   --text-xl: 1.625rem;
   --text-2xl: 2.5rem;
-  --text-3xl: 4.75rem;
+  --text-2xl--line-height: 1;
+  --text-3xl: 3.5rem;
+  --text-3xl--line-height: 1;
+  --text-4xl: 4.75rem;
+  --text-4xl--line-height: 0.95;
 
   /* Every box is a seat seen from the front: round back, flat base. */
   --radius-seat: 34% 34% 14% 14%;
