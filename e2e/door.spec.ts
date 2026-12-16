@@ -1,0 +1,110 @@
+import type { Page } from "@playwright/test";
+import { call, showup, u32, who } from "../scripts/testnet.mjs";
+import { doorLink } from "../src/lib/client/door-store";
+import { createDoorKey } from "../src/lib/door";
+import { encodeTicket } from "../src/lib/ticket";
+import { expect, type MadeEvent, saveSpot, scriptedGuest, test } from "./fixtures";
+
+const linkFor = (event: MadeEvent) => doorLink("", "fast", event.id, event.door);
+const ticketFor = (event: MadeEvent, key: { publicKey(): string }, nickname?: string) =>
+  encodeTicket({ instance: "fast", eventId: event.id, attendee: key.publicKey(), nickname });
+
+/** On a phone the list sits behind a button. */
+async function openList(page: Page) {
+  const search = page.getByLabel("Find a spot number, or paste a ticket");
+  const button = page.getByRole("button", { name: "Guest list" });
+  await expect(search.or(button).first()).toBeVisible();
+  if (!(await search.isVisible())) await button.click();
+  return search;
+}
+async function paste(page: Page, text: string) {
+  const search = await openList(page);
+  await search.fill(text);
+  await search.press("Enter");
+}
+
+test("check in from the guest list, and the guest's ticket updates", async ({ person, makeEvent }) => {
+  const [guest, helper, event] = await Promise.all([person(), person(), makeEvent()]);
+  await saveSpot(guest.page, event.path);
+  await helper.page.goto(linkFor(event));
+  await openList(helper.page);
+  expect(helper.page.url()).not.toContain("#");
+  await helper.page.getByRole("button", { name: "Check in spot 1" }).click();
+  await expect(helper.page.getByText("1 of 1 arrived")).toBeVisible();
+  await expect(helper.page.getByRole("list", { name: "Guests" }).getByText("$5 returned")).toBeVisible();
+  await expect(guest.page.getByText("You’re checked in. Thanks for showing up.")).toBeVisible();
+});
+
+test("three tickets in quick succession, one needing a second try", async ({ person, makeEvent }) => {
+  const [{ page }, event] = await Promise.all([person(), makeEvent()]);
+  const guests = [await scriptedGuest(event), await scriptedGuest(event), await scriptedGuest(event)];
+  let blocked = "";
+  await page.route("**/api/relay", (route) =>
+    blocked && Buffer.from(JSON.parse(route.request().postData()!).func, "base64").includes(Buffer.from(blocked, "hex"))
+      ? route.fulfill({ status: 429, json: { success: false, error: "x", data: { code: "RATE_LIMITED" } } })
+      : route.continue());
+  blocked = Buffer.from(guests[2].rawPublicKey()).toString("hex");
+  await page.goto(linkFor(event));
+  for (const [i, name] of ["Ana", "Ben", "Zoë 🎉"].entries()) {
+    await paste(page, ticketFor(event, guests[i], name));
+    await expect(page.getByText(`${name} is here`)).toBeVisible({ timeout: 5_000 });
+  }
+  await expect(page.getByText("3 of 3 arrived")).toBeVisible();
+  await expect(page.getByText("Returning deposits: 3")).toBeVisible({ timeout: 1_000 });
+  await expect(page.getByText("Returning deposits: 0")).toBeVisible();
+  await expect(page.getByRole("list", { name: "Guests" }).getByText("$5 returned")).toHaveCount(2);
+  blocked = "";
+  await page.getByRole("button", { name: "Try spot 3 again" }).click();
+  await expect(page.getByRole("list", { name: "Guests" }).getByText("$5 returned")).toHaveCount(3);
+});
+
+test("tickets that won't do each say why", async ({ person, makeEvent }) => {
+  const [{ page }, event] = await Promise.all([person(), makeEvent()]);
+  const here = await scriptedGuest(event);
+  const gone = await scriptedGuest(event);
+  await call(gone, showup.fast, "cancel_reservation", u32(event.id), who(gone));
+  await page.goto(linkFor(event));
+  await paste(page, ticketFor(event, here));
+  await expect(page.getByText("Returning deposits: 0")).toBeVisible();
+  await paste(page, ticketFor(event, here));
+  await expect(page.getByText("Spot 1 is already checked in.")).toBeVisible();
+  await paste(page, ticketFor({ ...event, id: event.id + 1 }, here));
+  await expect(page.getByText("This ticket is for another event.")).toBeVisible();
+  await paste(page, ticketFor(event, gone));
+  await expect(page.getByText("This guest gave up their spot.")).toBeVisible();
+});
+
+test("a lost door key is replaced, and the old one stops working", async ({ person }) => {
+  const organizer = await person();
+  const helper = await person();
+  const { page } = organizer;
+  await page.goto("/new");
+  await page.getByLabel("Event name").fill("Lost key");
+  const soon = new Date(Date.now() + 3_600_000).toLocaleString("sv-SE", { timeZone: "Europe/Berlin" });
+  await page.getByLabel("Starts").fill(soon.slice(0, 16).replace(" ", "T"));
+  await page.getByLabel("Place").fill("Online");
+  await page.getByRole("button", { name: "Create event" }).click();
+  await expect(page).toHaveURL(/\/e\/live\/\d+$/, { timeout: 90_000 });
+  const id = Number(page.url().split("/").pop());
+  const [, secret] = await page.evaluate(() =>
+    Object.entries(localStorage).find(([name]) => name.startsWith("showup:door:"))!);
+  await scriptedGuest({ id } as MadeEvent, "live");
+
+  await helper.page.goto(`/door/live/${id}#key=${secret}`);
+  await expect(helper.page.getByText("0 of 1 arrived")).toBeVisible();
+
+  await page.evaluate(() => localStorage.clear());
+  await page.getByRole("link", { name: "Check people in" }).click();
+  await page.getByRole("button", { name: "Set up this device" }).click();
+  await openList(page);
+  await page.getByRole("button", { name: "Check in spot 1" }).click();
+  await expect(page.getByRole("list", { name: "Guests" }).getByText("$5 returned")).toBeVisible();
+
+  await expect(helper.page.getByRole("heading", { name: "This device can’t check people in" })).toBeVisible();
+});
+
+test("a stranger's key opens nothing", async ({ person, makeEvent }) => {
+  const [{ page }, event] = await Promise.all([person(), makeEvent()]);
+  await page.goto(doorLink("", "fast", event.id, createDoorKey()));
+  await expect(page.getByRole("heading", { name: "This device can’t check people in" })).toBeVisible();
+});

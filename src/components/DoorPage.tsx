@@ -1,0 +1,250 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { createDoorQueue, type DoorGuest, judge } from "@/lib/client/door-queue";
+import { doorLink, loadDoorKey, saveDoorKey, takeDoorKeyFromLink } from "@/lib/client/door-store";
+import { showup } from "@/lib/client/showup";
+import { contractIdFor, type Instance } from "@/lib/config";
+import { createDoorKey, type DoorKey, signDoor } from "@/lib/door";
+import { describe, graceEnds } from "@/lib/event-view";
+import { formatDollars } from "@/lib/money";
+import { formatWhen } from "@/lib/time";
+import { useAccount } from "./Account";
+import { Dead, EventLoading, EventMissing, EventOffline } from "./EventStates";
+import { GuestList } from "./GuestList";
+import { Scanner } from "./Scanner";
+import { SeatMap } from "./SeatMap";
+import { Button, Notice, TEXT_ACTION } from "./ui";
+import { useAction } from "./useAction";
+import { type EventData, useEvent, useNow } from "./useEvent";
+
+type Path = { instance: Instance; id: number };
+
+export function DoorPage({ instance, id }: Path) {
+  const { me } = useAccount();
+  const { data, offline, refresh } = useEvent(instance, id, undefined);
+  // Read after the link's key is stored, which has to happen in the browser.
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    try {
+      takeDoorKeyFromLink(window.location, window.history);
+    } catch {
+      // Storage is blocked. The page then explains that this device has no key.
+    }
+    void Promise.resolve().then(() => setReady(true));
+  }, []);
+
+  if (data === null) return <EventMissing />;
+  if (!data && offline) return <EventOffline retry={refresh} />;
+  if (!data || !ready) return <EventLoading />;
+  const key = loadDoorKey(data.event.door_key);
+  if (!key) return <NoKey {...{ instance, id, data, refresh }} organizer={me === data.event.organizer} signedOut={me === null} />;
+  return <Desk {...{ instance, id, data, refresh, offline }} doorKey={key} />;
+}
+
+function NoKey({
+  instance, id, data, refresh, organizer, signedOut,
+}: Path & { data: EventData; refresh: () => void; organizer: boolean; signedOut: boolean }) {
+  const action = useAction();
+  const [key] = useState(createDoorKey);
+
+  async function setUp() {
+    const api = showup(instance);
+    await action.start(
+      async () => {
+        saveDoorKey(key);
+        await api.rotateDoorKey(id, key.publicKey);
+      },
+      async () => String((await api.event(id))?.door_key) === String(key.publicKey),
+    );
+    refresh();
+  }
+
+  if (!organizer) {
+    return (
+      <Dead
+        title="This device can’t check people in"
+        action={<Link className={TEXT_ACTION} href={`/e/${instance}/${id}`}>See {data.event.input.title}</Link>}
+      >
+        {signedOut
+          ? "If you’re the organizer, sign in at the top of this page. If you’re helping, ask the organizer for the door link. An older link stops working when they make a new one."
+          : "Ask the organizer for the door link. An older link stops working when they make a new one."}
+      </Dead>
+    );
+  }
+  return (
+    <Dead
+      title="Set up this device"
+      action={
+        <>
+          <Button onClick={setUp} disabled={action.busy}>{action.busy ? "Setting up" : "Set up this device"}</Button>
+          <p role="status">
+            {action.state === "failed" ? action.message : action.busy ? "This takes about 10 seconds." : ""}
+          </p>
+        </>
+      }
+    >
+      Checking people in needs a key that isn’t on this device. Confirm once with your screen lock to make a new one.
+      Other devices at the door stop working until you send them the new door link.
+    </Dead>
+  );
+}
+
+function Desk({
+  instance, id, data, refresh, offline, doorKey,
+}: Path & { data: EventData; refresh: () => void; offline: boolean; doorKey: DoorKey }) {
+  const { event, config, guests } = data;
+  const now = useNow();
+  const view = describe(event, undefined, undefined, now, config);
+  const money = formatDollars(event.input.deposit);
+  const api = showup(instance);
+  const [queue] = useState(() =>
+    createDoorQueue(
+      (address) => api.checkIn(id, address, signDoor(doorKey, contractIdFor(instance), id, address)),
+      async (address) => (await api.reservation(id, address))?.status.tag === "CheckedIn",
+    ),
+  );
+  const items = useSyncExternalStore(queue.subscribe, queue.get, queue.get);
+  const returning = items.filter((item) => item.state === "returning").length;
+  const [latest, setLatest] = useState<string>();
+  const [problem, setProblem] = useState("");
+  const [screen, setScreen] = useState<"camera" | "list">("camera");
+  const [camera, setCamera] = useState<"unset" | "on" | "blocked">("unset");
+  const [copied, setCopied] = useState(false);
+
+  // A phone at the door wants the camera straight away. A computer asks first.
+  useEffect(() => {
+    if (!window.matchMedia("(min-width: 64rem)").matches) {
+      void Promise.resolve().then(() => setCamera((now) => (now === "unset" ? "on" : now)));
+    }
+  }, []);
+
+  // Closing the page now would leave deposits unreturned.
+  useEffect(() => {
+    if (returning === 0) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [returning]);
+
+  useEffect(() => {
+    if (items.length > 0 && returning === 0) refresh();
+  }, [items.length, returning, refresh]);
+
+  function admit(guest: DoorGuest) {
+    queue.add(guest);
+    setLatest(guest.address);
+    setProblem("");
+  }
+
+  async function take(text: string) {
+    const verdict = await judge(text, { instance, id }, (attendee) => api.reservation(id, attendee));
+    if (!verdict.ok) return setProblem(verdict.message);
+    // The ledger doesn't know yet about people we let in a moment ago.
+    const known = queue.get().find((item) => item.address === verdict.guest.address);
+    if (known && known.state !== "failed") {
+      return setProblem(`Spot ${verdict.guest.spot} is already checked in.`);
+    }
+    admit(verdict.guest);
+  }
+
+  const arrived = new Set(guests.filter((g) => g.status === "CheckedIn").map((g) => g.spot));
+  for (const item of items) if (item.state !== "failed") arrived.add(item.spot);
+  const spots = new Set(guests.map((guest) => guest.spot));
+  const newest = items.find((item) => item.address === latest);
+  const at = (unix: number) => formatWhen(unix, event.input.timezone);
+
+  return (
+    <main className="mx-auto grid w-full max-w-6xl flex-1 content-start gap-x-16 gap-y-5 px-5 pt-1 pb-8 lg:grid-cols-[minmax(0,1fr)_26rem] lg:pt-6">
+      <div className="flex flex-wrap items-center justify-between gap-x-6 lg:col-span-2">
+        <h1 className="text-lg lg:text-xl">{event.input.title}</h1>
+        <Link className={TEXT_ACTION} href={`/e/${instance}/${id}`}>Close check-in</Link>
+      </div>
+      {!view.canCheckIn && (
+        <div className="lg:col-span-2">
+          <Notice tone="warning">
+            {event.cancelled
+              ? "This event was cancelled, so there’s nobody to check in."
+              : now > graceEnds(event, config)
+                ? `Check-in closed at ${at(graceEnds(event, config))}.`
+                : `Check-in opens ${at(Number(event.input.starts_at) - 7_200)}.`}
+          </Notice>
+        </div>
+      )}
+
+      <section aria-label="At the door" className="flex flex-col gap-5">
+        {view.canCheckIn && camera === "on" && (
+          <div className={screen === "camera" ? "" : "hidden lg:block"}>
+            <Scanner onScan={take} onBlocked={() => { setCamera("blocked"); setScreen("list"); }} />
+          </div>
+        )}
+        {camera === "blocked" && <Notice>The camera isn’t available. Use the guest list instead.</Notice>}
+        <div role="status" aria-live="assertive" className="empty:hidden">
+          {problem ? (
+            <Notice tone="problem"><strong className="text-lg">{problem}</strong></Notice>
+          ) : (
+            newest && (
+              <div className="flex items-center gap-5">
+                <span className="seat size-24 shrink-0 bg-mine text-2xl font-extrabold">{newest.spot}</span>
+                <div className="min-w-0">
+                  <p className="text-xl font-extrabold tracking-tight [overflow-wrap:anywhere]">
+                    {newest.name || `Spot ${newest.spot}`} is here
+                  </p>
+                  <p className={`text-lg font-semibold ${newest.state === "failed" ? "text-alert" : "text-here"}`}>
+                    {newest.state === "returned"
+                      ? `${money} returned`
+                      : newest.state === "returning"
+                        ? `Returning ${money}`
+                        : newest.message}
+                  </p>
+                </div>
+              </div>
+            )
+          )}
+        </div>
+        <div className="flex flex-wrap items-baseline justify-between gap-x-6">
+          <p className="text-lg font-extrabold">{arrived.size} of {guests.length} arrived</p>
+          <p role="status">Returning deposits: {returning}</p>
+        </div>
+        {offline && <Notice tone="problem">Can’t reach the network. Keep this page open.</Notice>}
+        <Button look="dark" className="lg:hidden" onClick={() => setScreen(screen === "camera" ? "list" : "camera")}>
+          {screen === "camera" ? "Guest list" : "Scan tickets"}
+        </Button>
+        <div className={screen === "camera" ? "" : "hidden lg:block"}>
+          <SeatMap
+            capacity={event.input.capacity}
+            stateOf={(spot) =>
+              spot === newest?.spot ? "marked" : arrived.has(spot) ? "here" : spots.has(spot) ? "taken" : "free"
+            }
+            label={`Seat map. ${arrived.size} of ${guests.length} arrived.`}
+          />
+        </div>
+        {view.canCheckIn && camera !== "on" && (
+          <Button look="quiet" className="hidden lg:inline-flex" onClick={() => setCamera("on")}>
+            Scan with this computer’s camera
+          </Button>
+        )}
+      </section>
+
+      <section aria-label="Guest list" className={`flex flex-col gap-6 ${screen === "list" ? "" : "hidden lg:flex"}`}>
+        <GuestList {...{ guests, items, money }} closed={!view.canCheckIn} onCheckIn={admit} onTicket={take} />
+        <div>
+          <button
+            type="button"
+            className={TEXT_ACTION}
+            onClick={() =>
+              navigator.clipboard.writeText(doorLink(location.origin, instance, id, doorKey))
+                .then(() => setCopied(true), () => setCopied(false))
+            }
+          >
+            Copy a door link for a helper
+          </button>
+          <p role="status" className="text-sm">
+            {copied ? "Copied. Whoever has this link can check guests in, so send it only to people helping you." : ""}
+          </p>
+        </div>
+      </section>
+    </main>
+  );
+}

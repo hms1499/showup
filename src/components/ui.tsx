@@ -7,17 +7,22 @@ const LOOKS = {
   quiet: "bg-quiet text-ink hover:bg-[#d8def6]",
 };
 const SHAPE =
-  "inline-flex min-h-14 items-center justify-center rounded-control px-6 py-3 text-center text-lg font-semibold " +
+  "inline-flex items-center justify-center rounded-control text-center font-semibold " +
   "transition-colors disabled:cursor-not-allowed disabled:bg-quiet disabled:text-ink/75";
+
+const LARGE = "min-h-14 px-6 py-3 text-lg";
+const SMALL = "min-h-11 px-4 py-2";
 
 type Look = { look?: keyof typeof LOOKS };
 
-export function Button({ look = "main", className = "", ...props }: ComponentProps<"button"> & Look) {
-  return <button type="button" className={`${SHAPE} ${LOOKS[look]} ${className}`} {...props} />;
+export function Button({
+  look = "main", small = false, className = "", ...props
+}: ComponentProps<"button"> & Look & { small?: boolean }) {
+  return <button type="button" className={`${SHAPE} ${small ? SMALL : LARGE} ${LOOKS[look]} ${className}`} {...props} />;
 }
 
 export function ButtonLink({ look = "main", className = "", ...props }: ComponentProps<typeof Link> & Look) {
-  return <Link className={`${SHAPE} ${LOOKS[look]} ${className}`} {...props} />;
+  return <Link className={`${SHAPE} ${LARGE} ${LOOKS[look]} ${className}`} {...props} />;
 }
 
 /** A small action inside text or a header, still 44 px tall to touch. */
