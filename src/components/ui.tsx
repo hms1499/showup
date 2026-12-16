@@ -71,10 +71,11 @@ export function Field({
 }
 
 const TONES = {
-  info: "bg-quiet",
+  info: "bg-quiet text-ink",
   good: "bg-here text-white",
-  warning: "bg-mine",
-  problem: "bg-white ring-2 ring-inset ring-alert",
+  // Not filled: a filled amber box is a button.
+  warning: "bg-white text-ink ring-3 ring-inset ring-mine",
+  problem: "bg-white text-ink ring-3 ring-inset ring-alert",
 };
 
 export function Notice({ tone = "info", children }: { tone?: keyof typeof TONES; children: ReactNode }) {

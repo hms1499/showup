@@ -53,8 +53,9 @@ function open(instance: Instance) {
 
     checkIn: async (eventId: number, attendee: string, signature: Uint8Array) =>
       send(await client.check_in({ event_id: eventId, attendee, signature })),
+    /** Returns how many were paid. */
     refund: async (eventId: number, attendees: string[]) =>
-      send(await client.refund({ event_id: eventId, attendees })),
+      returned(await send(await client.refund({ event_id: eventId, attendees }))),
     settle: async (eventId: number) => send(await client.settle({ event_id: eventId })),
 
     /** Fixed at deployment, so one read is enough. */
@@ -68,7 +69,13 @@ function open(instance: Instance) {
       );
       return config;
     },
-    eventCount: async () => (await client.event_count()).result,
+    /** A door key is made for one event, so it shows whether creating that event worked. */
+    async findByDoorKey(doorKey: Uint8Array): Promise<number | undefined> {
+      const count = (await client.event_count()).result;
+      const newest = Array.from({ length: Math.min(count, 20) }, (_, i) => count - 1 - i);
+      const events = await Promise.all(newest.map((id) => this.event(id)));
+      return newest[events.findIndex((event) => String(event?.door_key) === String(doorKey))];
+    },
     /** Null when there is no such event. */
     async event(eventId: number): Promise<Event | null> {
       const { result } = await client.get_event({ event_id: eventId });

@@ -8,6 +8,7 @@ import { decodeTicket } from "@/lib/ticket";
 import { formatWhen } from "@/lib/time";
 import { useAccount } from "./Account";
 import { EventLoading, EventMissing, EventOffline } from "./EventStates";
+import { OrganizerPanel } from "./OrganizerPanel";
 import { ReservePanel } from "./ReservePanel";
 import { SeatKey, SeatMap, type SeatState } from "./SeatMap";
 import { Notice } from "./ui";
@@ -64,7 +65,13 @@ function Loaded({
   if (event.checked_in > 0) key.push(["here", "Arrived"]);
 
   const panel = (
-    <ReservePanel key="panel" {...{ instance, id, data, view, now, refresh, next, nickname }} attendee={viewer} />
+    <div
+      key="panel"
+      className="flex flex-col gap-6 self-start lg:sticky lg:top-6 lg:col-start-2 lg:row-span-2 lg:row-start-1"
+    >
+      {view.isOrganizer && <OrganizerPanel {...{ instance, id, data, view, refresh }} />}
+      <ReservePanel {...{ instance, id, data, view, now, refresh, next, nickname }} attendee={viewer} />
+    </div>
   );
   const room = (
     <section key="room" aria-label="The room" className="flex min-w-0 flex-col gap-4 lg:col-start-1">
@@ -99,7 +106,7 @@ function Loaded({
         </p>
       </div>
       {/* On a phone a ticket comes first; otherwise the room does. Keys keep the panel's state. */}
-      {view.spot === "held" ? [panel, room] : [room, panel]}
+      {view.spot === "held" || view.isOrganizer ? [panel, room] : [room, panel]}
     </main>
     </>
   );

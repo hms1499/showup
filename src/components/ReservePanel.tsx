@@ -171,7 +171,7 @@ export function ReservePanel({
             <p className="text-sm">Change of plans? You can give up your spot until {at(cutoff)}.</p>
           )}
           {status}
-          <SaveButton busy={action.busy} ready={known} money={money} onSave={() => save(signUp)} />
+          <SaveButton main={!view.isOrganizer} busy={action.busy} ready={known} money={money} onSave={() => save(signUp)} />
           {known && !me && !action.busy && (
             <button type="button" className={`${TEXT_ACTION} self-start text-sm`} onClick={() => save(signIn)}>
               I’ve used ShowUp before
@@ -204,7 +204,7 @@ function Panel({ children }: { children: React.ReactNode }) {
   return (
     <section
       aria-label="Your spot"
-      className="flex flex-col gap-4 self-start lg:sticky lg:top-6 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:[--color-quiet:#fff] lg:gap-5 lg:rounded-panel lg:bg-pale lg:p-8"
+      className="flex flex-col gap-4 lg:[--color-quiet:#fff] lg:gap-5 lg:rounded-panel lg:bg-pale lg:p-8"
     >
       {children}
     </section>
@@ -212,8 +212,10 @@ function Panel({ children }: { children: React.ReactNode }) {
 }
 
 function SaveButton({
-  busy, ready, money, onSave,
+  main, busy, ready, money, onSave,
 }: {
+  /** The page’s one main action, unless an organizer is looking. */
+  main: boolean;
   busy: boolean;
   ready: boolean;
   money: string;
@@ -235,8 +237,8 @@ function SaveButton({
   }
   return (
     // Stays within reach of a thumb while the seats scroll.
-    <div className="sticky bottom-0 -mx-5 bg-white px-5 py-3 lg:static lg:mx-0 lg:bg-transparent lg:p-0">
-      <Button className="w-full" onClick={onSave} disabled={busy || !ready}>
+    <div className={main ? "sticky bottom-0 -mx-5 bg-white px-5 py-3 lg:static lg:mx-0 lg:bg-transparent lg:p-0" : ""}>
+      <Button look={main ? "main" : "quiet"} className="w-full" onClick={onSave} disabled={busy || !ready}>
         {busy ? "Saving your spot" : `Save my spot, ${money}`}
       </Button>
     </div>
