@@ -1,0 +1,82 @@
+import Link from "next/link";
+import { type ComponentProps, type ReactNode, useId } from "react";
+
+const LOOKS = {
+  main: "bg-mine text-ink hover:bg-[#ffc547]",
+  dark: "bg-ink text-white hover:bg-[#2a3170]",
+  quiet: "bg-pale text-ink hover:bg-[#d8def6]",
+};
+const SHAPE =
+  "inline-flex min-h-14 items-center justify-center rounded-control px-6 py-3 text-center text-lg font-semibold " +
+  "transition-colors disabled:cursor-not-allowed disabled:bg-pale disabled:text-ink/75";
+
+type Look = { look?: keyof typeof LOOKS };
+
+export function Button({ look = "main", className = "", ...props }: ComponentProps<"button"> & Look) {
+  return <button type="button" className={`${SHAPE} ${LOOKS[look]} ${className}`} {...props} />;
+}
+
+export function ButtonLink({ look = "main", className = "", ...props }: ComponentProps<typeof Link> & Look) {
+  return <Link className={`${SHAPE} ${LOOKS[look]} ${className}`} {...props} />;
+}
+
+/** A small action inside text or a header, still 44 px tall to touch. */
+export const TEXT_ACTION =
+  "inline-flex min-h-11 items-center underline underline-offset-4 hover:decoration-2";
+
+export function Field({
+  label,
+  hint,
+  error,
+  children,
+}: {
+  label: string;
+  hint?: ReactNode;
+  error?: string;
+  /** Renders the control with the props that tie it to its label and messages. */
+  children: (control: {
+    id: string;
+    className: string;
+    "aria-invalid": boolean;
+    "aria-describedby": string | undefined;
+  }) => ReactNode;
+}) {
+  const id = useId();
+  const described = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(" ");
+  return (
+    <div className="flex min-w-0 flex-col gap-1.5">
+      <label htmlFor={id} className="font-semibold">
+        {label}
+      </label>
+      {children({
+        id,
+        className:
+          "min-h-14 w-full min-w-0 rounded-[14px_14px_6px_6px] border-2 border-ink bg-white px-4 text-lg " +
+          "aria-invalid:border-alert",
+        "aria-invalid": Boolean(error),
+        "aria-describedby": described || undefined,
+      })}
+      {hint && (
+        <p id={`${id}-hint`} className="text-sm">
+          {hint}
+        </p>
+      )}
+      {error && (
+        <p id={`${id}-error`} className="text-sm font-semibold text-alert">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
+const TONES = {
+  info: "bg-pale",
+  good: "bg-here text-white",
+  warning: "bg-mine",
+  problem: "bg-white ring-2 ring-inset ring-alert",
+};
+
+export function Notice({ tone = "info", children }: { tone?: keyof typeof TONES; children: ReactNode }) {
+  return <div className={`rounded-control px-5 py-4 ${TONES[tone]}`}>{children}</div>;
+}

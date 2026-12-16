@@ -1,26 +1,79 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* "Full house": an event is a room of numbered seats, and color is their state. */
+@theme {
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-ink: #151a45;
+  --color-pale: #e9ecfa; /* a free seat, quiet panels */
+  --color-taken: #2b4bdb;
+  --color-mine: #ffb61a; /* your seat, and the one main action */
+  --color-here: #0b7350; /* arrived, deposit returned */
+  --color-alert: #b3261e;
+
+  --font-sans: var(--font-bricolage), system-ui, sans-serif;
+
+  --text-sm: 0.9375rem;
+  --text-base: 1.0625rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.625rem;
+  --text-2xl: 2.5rem;
+  --text-3xl: 4.75rem;
+
+  /* Every box is a seat seen from the front: round back, flat base. */
+  --radius-seat: 34% 34% 14% 14%;
+  --radius-control: 16px 16px 8px 8px;
+  --radius-panel: 32px 32px 12px 12px;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    color-scheme: light;
+    /* Anchors and focus stay clear of the fixed action bar on phones. */
+    scroll-padding-bottom: 8rem;
+  }
+  body {
+    background: var(--color-white);
+    color: var(--color-ink);
+    line-height: 1.45;
+    font-size: var(--text-base);
+  }
+  h1,
+  h2 {
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-taken);
+    outline-offset: 3px;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* A seat fills when its state changes. Nothing moves by itself. */
+@utility seat {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  border-radius: var(--radius-seat);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  transition: background-color 300ms, color 300ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
 }
