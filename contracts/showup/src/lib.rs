@@ -24,6 +24,8 @@ const MAX_LEAD_SECS: u64 = 60 * DAY;
 const MAX_LENGTH_SECS: u64 = 7 * DAY;
 const MAX_CAPACITY: u32 = 200;
 const MAX_PAGE: u32 = 50;
+/// Each refund writes about two ledger entries; a transaction may write 200.
+const MAX_REFUNDS: u32 = 50;
 const DOORS_OPEN_EARLY_SECS: u64 = 7_200;
 
 #[contract]
@@ -190,6 +192,76 @@ impl ShowUp {
         message.extend_from_array(&event_id.to_be_bytes());
         message.append(&attendee.to_xdr(&env));
         message
+    }
+
+    /// Call the event off. Every deposit still held can then be refunded.
+    pub fn cancel_event(env: Env, event_id: u32) -> Result<(), Error> {
+        let mut event = storage::event(&env, event_id)?;
+        event.organizer.require_auth();
+        if event.cancelled {
+            return Err(Error::Cancelled);
+        }
+        let until = grace_ends(&env, &event);
+        if env.ledger().timestamp() > until {
+            return Err(Error::GraceOver);
+        }
+        event.cancelled = true;
+        storage::put(&env, &Key::Event(event_id), &event, until);
+        Ok(())
+    }
+
+    /// Return deposits after a cancelled event, or one where nobody was checked
+    /// in. Anyone may call this, for up to 50 guests at a time. Guests with no
+    /// deposit here are skipped. Returns how many were paid.
+    pub fn refund(env: Env, event_id: u32, attendees: Vec<Address>) -> Result<u32, Error> {
+        let mut event = storage::event(&env, event_id)?;
+        let until = grace_ends(&env, &event);
+        let nobody_came = env.ledger().timestamp() > until && event.checked_in == 0;
+        if !(event.cancelled || nobody_came) || attendees.len() > MAX_REFUNDS {
+            return Err(Error::NotRefundable);
+        }
+
+        let mut owed = Vec::new(&env);
+        for attendee in attendees {
+            if let Some(spot) = reserved_spot(&env, event_id, &attendee) {
+                set_reservation(&env, event_id, &attendee, spot, Status::Refunded, until);
+                owed.push_back(attendee);
+            }
+        }
+        event.held -= owed.len();
+        storage::put(&env, &Key::Event(event_id), &event, until);
+
+        for attendee in owed.iter() {
+            pay_out(&env, &attendee, event.input.deposit);
+        }
+        Ok(owed.len())
+    }
+
+    /// Once the grace period is over, send the deposits of people who didn't
+    /// come to the event's fund. Anyone may call this.
+    pub fn settle(env: Env, event_id: u32) -> Result<(), Error> {
+        let mut event = storage::event(&env, event_id)?;
+        if event.settled {
+            return Err(Error::AlreadySettled);
+        }
+        let until = grace_ends(&env, &event);
+        if event.cancelled || event.checked_in == 0 || env.ledger().timestamp() <= until {
+            return Err(Error::NotSettleable);
+        }
+        let unclaimed = event.input.deposit * i128::from(event.held);
+        event.held = 0;
+        event.settled = true;
+        storage::put(&env, &Key::Event(event_id), &event, until);
+
+        if unclaimed > 0 {
+            let funds = storage::config(&env).funds;
+            pay_out(
+                &env,
+                &funds.get_unchecked(event.input.fund).address,
+                unclaimed,
+            );
+        }
+        Ok(())
     }
 
     pub fn get_config(env: Env) -> Config {

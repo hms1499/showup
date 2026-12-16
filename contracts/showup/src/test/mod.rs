@@ -1,8 +1,11 @@
 extern crate std;
 
 mod check_in;
+mod closing;
+mod invariant;
 mod reserve;
 
+use ed25519_dalek::{Signer, SigningKey};
 use soroban_sdk::{
     testutils::{Address as _, Ledger as _},
     token::{StellarAssetClient, TokenClient},
@@ -96,4 +99,33 @@ impl World {
     pub fn pot(&self) -> i128 {
         self.token.balance(&self.app.address)
     }
+}
+
+pub struct Door(SigningKey);
+
+impl Door {
+    pub fn new(seed: u8) -> Self {
+        Door(SigningKey::from_bytes(&[seed; 32]))
+    }
+
+    pub fn public(&self, w: &World) -> BytesN<32> {
+        BytesN::from_array(&w.env, &self.0.verifying_key().to_bytes())
+    }
+
+    pub fn sign(&self, w: &World, app: &ShowUpClient, event: u32, guest: &Address) -> BytesN<64> {
+        let message: std::vec::Vec<u8> = app.door_message(&event, guest).iter().collect();
+        BytesN::from_array(&w.env, &self.0.sign(&message).to_bytes())
+    }
+}
+
+/// An event with `door` in charge and Ben on the list, with the doors open.
+pub fn scene(capacity: u32) -> (World, u32, Address, Door) {
+    let w = World::new();
+    let door = Door::new(1);
+    let event = w
+        .app
+        .create_event(&w.organizer, &w.input(capacity, 5 * USD), &door.public(&w));
+    let ben = w.guest();
+    w.app.reserve(&event, &ben);
+    (w, event, ben, door)
 }

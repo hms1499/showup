@@ -1,38 +1,8 @@
 use super::*;
 use crate::{Error, Status};
-use ed25519_dalek::{Signer, SigningKey};
 use soroban_sdk::testutils::MockAuth;
 use soroban_sdk::testutils::MockAuthInvoke;
 use soroban_sdk::IntoVal;
-
-struct Door(SigningKey);
-
-impl Door {
-    fn new(seed: u8) -> Self {
-        Door(SigningKey::from_bytes(&[seed; 32]))
-    }
-
-    fn public(&self, w: &World) -> BytesN<32> {
-        BytesN::from_array(&w.env, &self.0.verifying_key().to_bytes())
-    }
-
-    fn sign(&self, w: &World, app: &ShowUpClient, event: u32, guest: &Address) -> BytesN<64> {
-        let message: std::vec::Vec<u8> = app.door_message(&event, guest).iter().collect();
-        BytesN::from_array(&w.env, &self.0.sign(&message).to_bytes())
-    }
-}
-
-/// An event with `door` in charge and Ben on the list, with the doors open.
-fn scene(capacity: u32) -> (World, u32, Address, Door) {
-    let w = World::new();
-    let door = Door::new(1);
-    let event = w
-        .app
-        .create_event(&w.organizer, &w.input(capacity, 5 * USD), &door.public(&w));
-    let ben = w.guest();
-    w.app.reserve(&event, &ben);
-    (w, event, ben, door)
-}
 
 #[test]
 fn check_in_returns_deposit_at_once() {
