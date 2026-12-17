@@ -1,86 +1,135 @@
 @import "tailwindcss";
 
-/* The header joins a page that opens on ink, such as the home page. */
-@custom-variant ink-top (body:has([data-ink-top]) &);
+/* The home page's stage reaches behind the header. */
+@custom-variant on-stage (body:has([data-stage-top]) &);
 
-/* "Full house": an event is a room of numbered seats, and color is their state.
-   DESIGN.md explains the rules; /design shows every part. */
+/* "The room": chairs seen from above. They fill in when a spot is taken, and a
+   person sits down on arrival. DESIGN.md explains the rules; /design shows every part. */
 @theme {
   --color-*: initial;
   --color-white: #ffffff;
-  --color-canvas: #f5f6fd; /* behind cards */
-  --color-pale: #e9ecfa; /* a free seat, quiet fills */
-  --color-line: #d9def2; /* dividers and card edges */
-  --color-edge: #767da9; /* form controls: 3:1 on white */
-  --color-soft: #4b5079; /* secondary text */
-  --color-ink: #151a45;
-  --color-ink-raised: #262c63; /* a hovered ink button, a step on an ink panel */
-  --color-taken: #2b4bdb; /* a taken seat, links, focus */
-  --color-taken-tint: #e6ebfe;
-  --color-mine: #ffb61a; /* your seat, and the one main action */
-  --color-mine-strong: #ffa502;
-  --color-mine-tint: #fff4da;
-  --color-mine-text: #7a4b00;
-  --color-here: #0b7350; /* arrived, deposit returned */
-  --color-here-tint: #e0f4ec;
-  --color-alert: #b3261e;
+  --color-ink: #161c18; /* text, and the main button on the home page */
+  --color-ink-raised: #303a34; /* a hovered ink button */
+  --color-edge: #6c7f8b; /* form controls: 3:1 on white */
+  --color-mine: #d9330f; /* your chair, and the logo. Nothing else */
+  --color-warn: #7a4b00;
+  --color-warn-tint: #fff4da;
+  --color-alert: #b3261e; /* went wrong, or can't be undone */
   --color-alert-tint: #fdecea;
 
-  --font-sans: var(--font-bricolage), system-ui, sans-serif;
+  --font-sans: var(--font-reddit), system-ui, sans-serif;
+  --font-weight-bold: 650;
 
-  --text-sm: 0.875rem;
+  --text-sm: 0.9375rem;
   --text-sm--line-height: 1.45;
-  --text-base: 1rem;
+  --text-base: 1.0625rem;
   --text-base--line-height: 1.5;
-  --text-lg: 1.125rem;
-  --text-lg--line-height: 1.5;
-  --text-xl: 1.375rem;
+  --text-lg: 1.1875rem;
+  --text-lg--line-height: 1.45;
+  --text-xl: 1.5rem;
   --text-xl--line-height: 1.2;
-  --text-2xl: 1.75rem;
-  --text-2xl--line-height: 1.15;
-  --text-3xl: 2.25rem;
-  --text-3xl--line-height: 1.08;
-  --text-4xl: 3rem;
-  --text-4xl--line-height: 1.03;
+  --text-2xl: 2rem;
+  --text-2xl--line-height: 1.12;
+  --text-3xl: 2.125rem;
+  --text-3xl--line-height: 1.06;
+  --text-4xl: 2.75rem;
+  --text-4xl--line-height: 1.04;
   --text-5xl: 3.75rem;
-  --text-5xl--line-height: 1;
+  --text-5xl--line-height: 1.02;
 
-  /* Only seats are seat-shaped: round back, flat base. */
-  --radius-seat: 34% 34% 14% 14%;
   --radius-control: 12px;
   --radius-card: 20px;
 
-  --shadow-card: 0 1px 2px rgb(21 26 69 / 0.05), 0 12px 32px -16px rgb(21 26 69 / 0.18);
+  --shadow-card: 0 1px 4px rgb(22 28 24 / 0.07);
+  --shadow-room: 0 24px 48px -20px color-mix(in srgb, var(--room-chair) 45%, transparent);
 
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --animate-arrive: arrive 500ms var(--ease-out) backwards;
+  --animate-sit: sit 300ms var(--ease-out) backwards;
 
-  @keyframes arrive {
+  @keyframes sit {
     from {
-      background-color: var(--color-taken);
+      opacity: 0;
+      transform: translateY(-8px);
     }
   }
 }
 
+/* Each event has one of five rooms, and these follow it. */
+@theme inline {
+  --color-floor: var(--room-floor);
+  --color-stage: var(--room-stage); /* stages and tables */
+  --color-chair: var(--room-chair); /* a taken chair, links, the main button, focus */
+  --color-chair-strong: color-mix(in srgb, var(--room-chair) 82%, black);
+  --color-canvas: var(--room-tint); /* behind cards */
+  --color-soft: var(--room-soft); /* secondary text */
+  --color-line: var(--room-line); /* dividers and card edges */
+}
+
 @layer base {
+  :root,
+  [data-room="sky"],
+  body:has([data-page-room="sky"]) {
+    --room-floor: #a9d5f2;
+    --room-stage: #c6e4f7;
+    --room-chair: #1e4668;
+    --room-tint: #f0f7fc;
+    --room-soft: #46606f;
+    --room-line: #cfe0eb;
+  }
+  [data-room="mint"],
+  body:has([data-page-room="mint"]) {
+    --room-floor: #bfe3cf;
+    --room-stage: #d6efe0;
+    --room-chair: #1f5a41;
+    --room-tint: #f1faf5;
+    --room-soft: #456152;
+    --room-line: #cde4d8;
+  }
+  [data-room="butter"],
+  body:has([data-page-room="butter"]) {
+    --room-floor: #f7dc8a;
+    --room-stage: #fbe9b5;
+    --room-chair: #6b3f12;
+    --room-tint: #fefaed;
+    --room-soft: #6a5638;
+    --room-line: #eee2bf;
+  }
+  [data-room="blush"],
+  body:has([data-page-room="blush"]) {
+    --room-floor: #f5c3cc;
+    --room-stage: #f9d9df;
+    --room-chair: #7e2440;
+    --room-tint: #fdf4f6;
+    --room-soft: #74505a;
+    --room-line: #f1d7dd;
+  }
+  [data-room="stone"],
+  body:has([data-page-room="stone"]) {
+    --room-floor: #d9dee2;
+    --room-stage: #eaedef;
+    --room-chair: #33424e;
+    --room-tint: #f5f7f8;
+    --room-soft: #55616b;
+    --room-line: #dbe1e5;
+  }
+
   html {
     color-scheme: light;
     scroll-padding-block: 1.5rem;
   }
   body {
-    background: var(--color-canvas);
+    background: var(--room-tint);
     color: var(--color-ink);
-    font-optical-sizing: auto;
   }
   ::selection {
-    background: var(--color-mine);
-    color: var(--color-ink);
+    background: var(--room-chair);
+    color: var(--color-white);
   }
   h1,
   h2,
   h3 {
-    font-weight: 700;
-    letter-spacing: -0.02em;
+    font-weight: 650;
+    letter-spacing: -0.028em;
     text-wrap: balance;
     overflow-wrap: anywhere;
   }
@@ -89,14 +138,14 @@
   }
   input,
   select {
-    accent-color: var(--color-taken);
-    caret-color: var(--color-taken);
+    accent-color: var(--room-chair);
+    caret-color: var(--room-chair);
   }
   select {
     appearance: none;
     padding-right: 2.75rem !important;
     /* lucide's chevron-down, in ink */
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23151a45' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23161c18' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
       no-repeat right 0.875rem center / 1.25rem;
     text-overflow: ellipsis;
   }
@@ -108,35 +157,24 @@
     display: none;
   }
   :focus-visible {
-    outline: 3px solid var(--color-taken);
+    outline: 3px solid var(--room-chair);
     outline-offset: 2px;
   }
-  .on-ink :focus-visible,
-  body:has([data-ink-top]) header :focus-visible {
-    outline-color: var(--color-mine);
-  }
-}
-
-/* A seat fills when its state changes. */
-@utility seat {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  aspect-ratio: 1;
-  border-radius: var(--radius-seat);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  transition: background-color 250ms, color 250ms;
 }
 
 @utility page {
   width: 100%;
-  max-width: 72rem;
+  max-width: 64.25rem;
   margin-inline: auto;
   padding-inline: 1.25rem;
   @variant lg {
-    padding-inline: 2rem;
+    padding-inline: 1.5rem;
   }
+}
+
+/* Chairs glide to their new place when the room changes size. */
+@utility chair-place {
+  transition: transform 300ms var(--ease-out);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -146,4 +184,21 @@
     transition-duration: 0.01ms !important;
     animation: none !important;
   }
+}
+
+/* shortcut: names from the old design, for screens not rebuilt yet. Remove with the last of them. */
+@custom-variant ink-top (body:has([data-ink-top]) &);
+@theme inline {
+  --color-pale: var(--room-line);
+  --color-taken: var(--room-chair);
+  --color-here: var(--room-chair);
+  --color-here-tint: var(--room-tint);
+  --color-mine-text: var(--color-warn);
+}
+@utility seat {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  border-radius: 34% 34% 14% 14%;
 }

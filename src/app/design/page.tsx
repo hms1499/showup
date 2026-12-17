@@ -1,33 +1,38 @@
 import { CalendarDays, MapPin, Play } from "lucide-react";
 import type { Metadata } from "next";
 import { Logo } from "@/components/Logo";
-import { SeatKey, SeatMap, type SeatState } from "@/components/SeatMap";
+import { Chair, Room, RoomKey, type SeatState } from "@/components/Room";
 import { Button, CARD, Chip, Fact, Field, Notice } from "@/components/ui";
+import { ROOM_COLORS } from "@/lib/room";
 
 export const metadata: Metadata = { title: "Design system", robots: { index: false } };
 
 const COLORS: [string, string, string][] = [
-  ["Ink", "bg-ink", "Text, and panels that lead"],
-  ["Soft", "bg-soft", "Secondary text"],
+  ["Ink", "bg-ink", "Text, and the home page’s main button"],
+  ["Floor", "bg-floor", "The room, and a ticket"],
+  ["Stage", "bg-stage", "Stages and tables"],
+  ["Chair", "bg-chair", "A taken chair, links, the main button"],
   ["Canvas", "bg-canvas", "Behind cards"],
-  ["Pale", "bg-pale", "A free seat, quiet fills"],
+  ["Soft", "bg-soft", "Secondary text"],
   ["Line", "bg-line", "Dividers and card edges"],
-  ["Taken", "bg-taken", "A taken seat, links, focus"],
-  ["Mine", "bg-mine", "Your seat, and the one main action"],
-  ["Here", "bg-here", "Arrived, deposit returned"],
-  ["Alert", "bg-alert", "Something went wrong"],
+  ["Mine", "bg-mine", "Your chair and the logo, nothing else"],
+  ["Alert", "bg-alert", "Went wrong, or can’t be undone"],
 ];
 const TYPE: [string, string][] = [
   ["text-5xl font-bold tracking-tight", "5xl, the home page’s headline"],
   ["text-4xl font-bold tracking-tight", "4xl, page titles"],
   ["text-3xl font-bold tracking-tight", "3xl, page titles on a phone"],
-  ["text-2xl font-bold tracking-tight", "2xl, what a card is about"],
-  ["text-xl font-bold tracking-tight", "xl, section titles"],
+  ["text-2xl font-bold tracking-tight", "2xl, section titles"],
+  ["text-xl font-bold tracking-tight", "xl, what a card is about"],
   ["text-lg", "lg, introductions and large buttons"],
   ["text-base", "base, everything else"],
   ["text-sm text-soft", "sm, hints and fine print"],
 ];
-const SEATS: SeatState[] = ["here", "here", "taken", "marked", "taken", "free", "free", "free"];
+const CHAIRS: [SeatState, string][] = [
+  ["free", "Free: an outline"], ["taken", "Taken: filled in"], ["marked", "Yours: red"], ["here", "Arrived: someone sits down"],
+];
+const ROOMS: [string, number][] = [["Solo", 1], ["Founders’ breakfast", 12], ["Pottery for beginners", 30], ["A full hall", 200]];
+const example = (spot: number): SeatState => (spot === 3 ? "marked" : spot % 4 === 0 ? "free" : spot % 5 === 0 ? "taken" : "here");
 
 /** Every part of the interface, drawn by the code the app uses. The rules are in DESIGN.md. */
 export default function Page() {
@@ -36,19 +41,43 @@ export default function Page() {
       <header>
         <h1 className="text-3xl lg:text-4xl">Design system</h1>
         <p className="mt-4 max-w-prose text-lg text-soft">
-          An event is a room of numbered seats, and color is their state. Everything else stays out of the way.
+          An event is a room seen from above. Chairs fill in, then people sit down. Everything else stays out of the way.
         </p>
       </header>
 
-      <Part title="Seats" rule="Only seats are seat-shaped. Everything else has even corners.">
-        <div className="max-w-xl">
-          <SeatMap capacity={8} stateOf={(spot) => SEATS[spot - 1]} label="One seat in each state" />
-        </div>
-        <SeatKey items={[["free", "Free"], ["taken", "Taken"], ["marked", "Yours, or being looked at"], ["here", "Arrived"]]} />
+      <Part title="Chairs" rule="One drawing. Each state adds a layer, so it reads without color.">
+        <ul className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+          {CHAIRS.map(([state, text]) => (
+            <li key={state}>
+              <Chair state={state} number={19} className="w-full rounded-control bg-floor" />
+              <p className="mt-2 text-sm">{text}</p>
+            </li>
+          ))}
+        </ul>
+        <RoomKey items={CHAIRS.map(([state, text]) => [state, text.split(":")[0]])} />
         <Logo />
       </Part>
 
-      <Part title="Color" rule="Each color has one meaning. If a fill isn’t a state or the main action, it’s white, pale or ink.">
+      <Part title="Rooms" rule="The number of spots and the name decide the layout. The name picks one of five color pairs.">
+        <ul className="grid gap-5 sm:grid-cols-2">
+          {ROOMS.map(([title, capacity]) => (
+            <li key={title}>
+              <Room {...{ title, capacity }} stateOf={example} label={`A room with ${capacity} spots`} />
+              <p className="mt-2 text-sm text-soft">{title}, {capacity === 1 ? "1 spot" : `${capacity} spots`}</p>
+            </li>
+          ))}
+        </ul>
+        <ul className="grid grid-cols-3 gap-4 sm:grid-cols-5">
+          {ROOM_COLORS.map((color) => (
+            <li key={color}>
+              <Room title="Demo" capacity={12} color={color} stateOf={example} label={`The ${color} room`} />
+              <p className="mt-2 text-sm text-soft">{color}</p>
+            </li>
+          ))}
+        </ul>
+      </Part>
+
+      <Part title="Color" rule="White and ink everywhere. An event brings its own floor, tint and button.">
         <ul className="grid gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
           {COLORS.map(([name, fill, use]) => (
             <li key={name} className="flex items-center gap-4">
@@ -59,13 +88,13 @@ export default function Page() {
         </ul>
       </Part>
 
-      <Part title="Type" rule="One family, Bricolage Grotesque. Headings are bold, labels and actions semibold, the rest regular.">
+      <Part title="Type" rule="One family, Reddit Sans. Sizes stay modest, because the room does the talking.">
         <ul className="flex flex-col gap-4">
           {TYPE.map(([style, text]) => <li key={style} className={`${style} [overflow-wrap:anywhere]`}>{text}</li>)}
         </ul>
       </Part>
 
-      <Part title="Actions" rule="One amber button on a screen. The others are ink, outlined or plain.">
+      <Part title="Actions" rule="One solid button on a screen. The others are outlined or plain.">
         <div className="flex flex-wrap items-center gap-3">
           <Button icon={Play}>Main</Button>
           <Button look="dark">Dark</Button>

@@ -7,7 +7,7 @@ const LINK = "inline-flex min-h-11 items-center font-semibold underline-offset-4
 export function Footer() {
   return (
     <footer className="border-t border-line bg-white">
-      <div className="page flex flex-col gap-x-16 gap-y-6 py-8 md:flex-row md:items-center md:justify-between">
+      <div className="page flex flex-col gap-x-16 gap-y-6 py-10 md:flex-row md:items-center md:justify-between">
         <div className="max-w-md">
           <Logo />
           <p className="mt-2 text-sm text-soft">

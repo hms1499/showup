@@ -3,10 +3,10 @@ import Link from "next/link";
 import { type ComponentProps, type ReactNode, useId } from "react";
 
 const LOOKS = {
-  main: "bg-mine text-ink hover:bg-mine-strong",
+  main: "bg-chair text-white hover:bg-chair-strong",
   dark: "bg-ink text-white hover:bg-ink-raised",
-  quiet: "bg-white text-ink ring-1 ring-inset ring-edge/60 hover:bg-pale hover:ring-edge",
-  ghost: "text-ink hover:bg-pale",
+  quiet: "bg-white text-ink ring-1 ring-inset ring-edge hover:bg-canvas hover:ring-ink",
+  ghost: "text-chair hover:bg-chair/8",
   danger: "text-alert hover:bg-alert-tint",
 };
 const SIZES = {
@@ -16,7 +16,7 @@ const SIZES = {
 const SHAPE =
   "inline-flex items-center justify-center gap-2 rounded-control text-center font-semibold " +
   "transition-[background-color,box-shadow,transform] duration-150 active:translate-y-px " +
-  "disabled:cursor-not-allowed disabled:bg-pale disabled:text-soft disabled:ring-0 disabled:active:translate-y-0";
+  "disabled:cursor-not-allowed disabled:bg-line disabled:text-soft disabled:ring-0 disabled:active:translate-y-0";
 
 interface Look {
   look?: keyof typeof LOOKS;
@@ -48,7 +48,7 @@ export function ButtonLink({ look, size, icon: Icon, className, children, ...pro
 
 /** A link or small action beside text, still 44 px tall to touch. */
 export const TEXT_ACTION =
-  "inline-flex min-h-11 items-center gap-1.5 font-semibold text-taken underline-offset-4 hover:underline";
+  "inline-flex min-h-11 items-center gap-1.5 font-semibold text-chair underline-offset-4 hover:underline";
 
 /** White on the canvas. Never put one inside another. */
 export const CARD = "rounded-card bg-white p-5 shadow-card ring-1 ring-line sm:p-6";
@@ -101,17 +101,17 @@ export function Field({
 }
 
 const TONES = {
-  info: { box: "bg-pale", mark: "text-taken", Icon: Info },
-  good: { box: "bg-here-tint", mark: "text-here", Icon: CircleCheck },
-  warning: { box: "bg-mine-tint", mark: "text-mine-text", Icon: TriangleAlert },
-  problem: { box: "bg-alert-tint", mark: "text-alert", Icon: CircleAlert },
+  info: { box: "bg-canvas ring-line", mark: "text-chair", Icon: Info },
+  good: { box: "bg-canvas ring-line", mark: "text-chair", Icon: CircleCheck },
+  warning: { box: "bg-warn-tint ring-warn/20", mark: "text-warn", Icon: TriangleAlert },
+  problem: { box: "bg-alert-tint ring-alert/20", mark: "text-alert", Icon: CircleAlert },
 };
 type Tone = keyof typeof TONES;
 
 export function Notice({ tone = "info", children }: { tone?: Tone; children: ReactNode }) {
   const { box, mark, Icon } = TONES[tone];
   return (
-    <div className={`flex gap-3 rounded-control px-4 py-3 text-ink ${box}`}>
+    <div className={`flex gap-3 rounded-control px-4 py-3 text-ink ring-1 ring-inset ${box}`}>
       <Icon aria-hidden className={`mt-0.5 size-5 shrink-0 ${mark}`} />
       <div className="min-w-0 flex-1">{children}</div>
     </div>
@@ -122,7 +122,7 @@ export function Notice({ tone = "info", children }: { tone?: Tone; children: Rea
 export function Chip({ tone = "info", children }: { tone?: Tone; children: ReactNode }) {
   const { box, mark } = TONES[tone];
   return (
-    <span className={`inline-flex min-h-7 items-center rounded-full px-3 text-sm font-semibold ${box} ${mark}`}>
+    <span className={`inline-flex min-h-7 items-center rounded-full px-3 text-sm font-semibold ring-1 ring-inset ${box} ${mark}`}>
       {children}
     </span>
   );
@@ -132,7 +132,7 @@ export function Chip({ tone = "info", children }: { tone?: Tone; children: React
 export function Fact({ icon: Icon, children }: { icon: LucideIcon; children: ReactNode }) {
   return (
     <li className="flex gap-3">
-      <Icon aria-hidden className="mt-0.5 size-5 shrink-0 text-taken" />
+      <Icon aria-hidden className="mt-0.5 size-5 shrink-0 text-soft" />
       <div className="min-w-0 [overflow-wrap:anywhere]">{children}</div>
     </li>
   );

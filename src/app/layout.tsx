@@ -1,11 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque } from "next/font/google";
+import { Reddit_Sans } from "next/font/google";
 import { AccountProvider } from "@/components/Account";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import "./globals.css";
 
-const bricolage = Bricolage_Grotesque({ variable: "--font-bricolage", subsets: ["latin", "latin-ext"], axes: ["opsz"] });
+const reddit = Reddit_Sans({ variable: "--font-reddit", subsets: ["latin", "latin-ext", "vietnamese"] });
 
 const description = "Put down a deposit to save your spot. Show up and get it back.";
 
@@ -15,11 +15,11 @@ export const metadata: Metadata = {
   openGraph: { siteName: "ShowUp", description },
 };
 
-export const viewport: Viewport = { themeColor: "#ffffff" };
+export const viewport: Viewport = { themeColor: "#f0f7fc" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={bricolage.variable}>
+    <html lang="en" className={reddit.variable}>
       <body className="flex min-h-dvh flex-col">
         <AccountProvider>
           <Header />
