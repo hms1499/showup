@@ -30,14 +30,14 @@ export async function send(tx) {
   return { hash, ledger: result.ledger, value: scValToNative(result.returnValue) };
 }
 
-/** Prepares again if it fails: two calls in one ledger can need the same event number. */
+/** Prepares again if it fails: two calls in one ledger can need the same event number, or the public RPC is busy. */
 export async function call(...args) {
   for (let tries = 5; ; tries--) {
-    const tx = await prepare(...args);
     try {
-      return await send(tx);
+      return await send(await prepare(...args));
     } catch (error) {
       if (tries <= 1) throw error;
+      await new Promise((resolve) => setTimeout(resolve, 1_000));
     }
   }
 }

@@ -3,20 +3,12 @@ import { call, showup, u32, who } from "../scripts/testnet.mjs";
 import { doorLink } from "../src/lib/client/door-store";
 import { createDoorKey } from "../src/lib/door";
 import { encodeTicket } from "../src/lib/ticket";
-import { expect, type MadeEvent, saveSpot, scriptedGuest, test } from "./fixtures";
+import { expect, type MadeEvent, openList, saveSpot, scriptedGuest, test } from "./fixtures";
 
 const linkFor = (event: MadeEvent) => doorLink("", "fast", event.id, event.door);
 const ticketFor = (event: MadeEvent, key: { publicKey(): string }, nickname?: string) =>
   encodeTicket({ instance: "fast", eventId: event.id, attendee: key.publicKey(), nickname });
 
-/** On a phone the list sits behind a button. */
-async function openList(page: Page) {
-  const search = page.getByLabel("Find a spot number, or paste a ticket");
-  const button = page.getByRole("button", { name: "Guest list" });
-  await expect(search.or(button).first()).toBeVisible();
-  if (!(await search.isVisible())) await button.click();
-  return search;
-}
 async function paste(page: Page, text: string) {
   const search = await openList(page);
   await search.fill(text);

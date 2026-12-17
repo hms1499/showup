@@ -1,4 +1,4 @@
-import { expect, test } from "./fixtures";
+import { expect, openList, test } from "./fixtures";
 
 test("one person runs the whole demo", async ({ person }) => {
   test.setTimeout(600_000);
@@ -18,9 +18,8 @@ test("one person runs the whole demo", async ({ person }) => {
   await expect(page.getByText("You gave up your spot.")).toBeVisible();
 
   await step.getByRole("link", { name: "Open check-in" }).click();
-  const list = page.getByRole("button", { name: "Guest list" });
   await expect(page.getByText("0 of 2 arrived")).toBeVisible();
-  if (await list.isVisible()) await list.click();
+  await openList(page);
   await expect(page.getByText("Simulated guest")).toHaveCount(2);
   await page.getByRole("button", { name: /^Check in spot/ }).first().click();
   await expect(page.getByRole("list", { name: "Guests" }).getByText("$5 returned")).toBeVisible();

@@ -1,6 +1,6 @@
 import { doorLink } from "../src/lib/client/door-store";
 import { ask, showup, testDollar, u32, who } from "../scripts/testnet.mjs";
-import { expect, saveSpot, scriptedGuest, test } from "./fixtures";
+import { expect, openList, saveSpot, scriptedGuest, test } from "./fixtures";
 
 const DOLLAR = 10_000_000n;
 
@@ -24,9 +24,8 @@ test("one gives up, one shows up, one stays away, and a stranger closes the even
   const heading = await guest.page.getByRole("heading", { name: /^Spot \d/ }).textContent();
   const spot = /\d+/.exec(heading!)![0];
   await door.page.goto(doorLink("", "fast", event.id, event.door));
-  const list = door.page.getByRole("button", { name: "Guest list" });
   await expect(door.page.getByText("0 of 2 arrived")).toBeVisible();
-  if (await list.isVisible()) await list.click();
+  await openList(door.page);
   await door.page.getByRole("button", { name: `Check in spot ${spot}` }).click();
   await expect(guest.page.getByText("You’re checked in.")).toBeVisible();
 

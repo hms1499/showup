@@ -80,4 +80,14 @@ export async function saveSpot(page: Page, path: string) {
   await expect(page.getByText("$5 deposit held")).toBeVisible();
 }
 
+/** On a phone the list sits behind a button, and opens by itself when there is no camera. */
+export async function openList(page: Page) {
+  const search = page.getByLabel("Find a spot number, or paste a ticket");
+  await expect(async () => {
+    if (!(await search.isVisible())) await page.getByRole("button", { name: "Guest list" }).click({ timeout: 1_000 });
+    await expect(search).toBeVisible({ timeout: 1_000 });
+  }).toPass();
+  return search;
+}
+
 export { expect };
