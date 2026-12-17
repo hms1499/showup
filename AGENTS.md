@@ -24,7 +24,7 @@ Node 22.18 or newer and pnpm. Nothing to configure: the first `pnpm dev` creates
 pnpm install && pnpm dev   # http://localhost:3000
 pnpm verify                # checks the deployed contracts and sample transactions on testnet
 pnpm lint && pnpm test     # app
-cargo clippy --all-targets -- -D warnings && cargo test   # contracts, Rust 1.91.1 or newer
+cargo clippy --all-targets -- -D warnings && cargo test   # contracts, rustup installs the right Rust version
 pnpm playwright install chromium && pnpm test:e2e         # browser tests on real testnet, about 12 minutes
 ```
 

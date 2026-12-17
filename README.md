@@ -29,13 +29,13 @@ Use Chrome, Safari or Edge, because accounts are passkeys.
 ```bash
 pnpm verify             # reads testnet: contract code, rules, balances, sample transactions
 pnpm test               # app logic
-cargo test              # contracts (Rust 1.91.1 or newer)
+cargo test              # contracts (rustup installs the right Rust version)
 pnpm demo:headless      # a whole event on testnet, in about 5 minutes
 ```
 
 To run that last one against the live site, use `E2E_URL=https://goshowup.vercel.app pnpm demo:headless`.
 
-`pnpm demo:headless` needs a browser once: `pnpm playwright install chromium`. To compare the deployed code with this source, run `stellar contract build` and match the SHA-256 of the files in `target/wasm32v1-none/release/` with `deployments.json`.
+`pnpm demo:headless` needs a browser once: `pnpm playwright install chromium`. To compare the deployed code with this source, run `stellar contract build` with Stellar CLI 30.0.1 and match the SHA-256 of the files in `target/wasm32v1-none/release/` with `deployments.json`. Other compiler or CLI versions give other hashes.
 
 ## Where a deposit can go
 
