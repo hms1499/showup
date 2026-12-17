@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type FormValues, validateEvent } from "./event-form";
+import { spotsFrom, type FormValues, validateEvent } from "./event-form";
 
 const NOW = Date.parse("2027-01-10T12:00Z") / 1000;
 const limits = { min_deposit: 10_000_000n, max_deposit: 200_000_000n };
@@ -60,5 +60,14 @@ describe("validateEvent", () => {
     ["deposit", { deposit: "five" }],
   ] as [keyof FormValues, Partial<FormValues>][])("puts the error on %s for %o", (field, changes) => {
     expect(Object.keys(errorsOf(changes))).toEqual([field]);
+  });
+});
+
+describe("spotsFrom", () => {
+  it.each([["70", "70"], ["1", "1"], ["200", "200"]])("takes %s from a link", (value, spots) => {
+    expect(spotsFrom(value)).toBe(spots);
+  });
+  it.each(["0", "201", "999", "abc", "7.5", "-5", "", " ", null])("falls back to 30 for %j", (value) => {
+    expect(spotsFrom(value)).toBe("30");
   });
 });

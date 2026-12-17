@@ -19,6 +19,17 @@ type Limits = Pick<Config, "min_deposit" | "max_deposit">;
 const DAY = 86_400;
 const bytes = (text: string) => new TextEncoder().encode(text).length;
 
+const MOST_SPOTS = 200;
+const spotsIn = (text: string) => {
+  const spots = /^\d{1,3}$/.test(text.trim()) ? Number(text) : 0;
+  return spots <= MOST_SPOTS ? spots : 0;
+};
+
+/** The number of spots a link asks for, as in `/new?spots=70`. Anyone can write one. */
+export function spotsFrom(value: string | null): string {
+  return String(spotsIn(value ?? "") || 30);
+}
+
 /** The same rules as the contract's `check_input`, with an error for each field. */
 export function validateEvent(
   values: FormValues,
@@ -50,8 +61,8 @@ export function validateEvent(
     errors.timezone = "Choose a time zone from the list.";
   }
 
-  const capacity = /^\d{1,3}$/.test(values.capacity.trim()) ? Number(values.capacity) : 0;
-  if (capacity < 1 || capacity > 200) errors.capacity = "Choose 1 to 200 spots.";
+  const capacity = spotsIn(values.capacity);
+  if (!capacity) errors.capacity = "Choose 1 to 200 spots.";
 
   const deposit = parseDollars(values.deposit);
   if (deposit === null || deposit < limits.min_deposit || deposit > limits.max_deposit) {
