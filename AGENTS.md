@@ -15,3 +15,17 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Run and check ShowUp
+
+Node 22.18 or newer and pnpm. Nothing to configure: the first `pnpm dev` creates `.env.local`.
+
+```bash
+pnpm install && pnpm dev   # http://localhost:3000
+pnpm verify                # checks the deployed contracts and sample transactions on testnet
+pnpm lint && pnpm test     # app
+cargo clippy --all-targets -- -D warnings && cargo test   # contracts, Rust 1.91.1 or newer
+pnpm playwright install chromium && pnpm test:e2e         # browser tests on real testnet, about 12 minutes
+```
+
+The README explains the rules, the design and the known limits.

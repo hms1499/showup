@@ -6,6 +6,8 @@ People sign up for free events and then don't come. With ShowUp, each guest puts
 
 **For** organizers of meetups and workshops with 10 to 200 people, who plan food, chairs and waiting lists around guests who may not come.
 
+**Try it:** https://goshowup.vercel.app. Press **Try the 5-minute demo**.
+
 Everything runs on Stellar testnet with test money.
 
 ## Run it
@@ -30,6 +32,8 @@ pnpm test               # app logic
 cargo test              # contracts (Rust 1.91.1 or newer)
 pnpm demo:headless      # a whole event on testnet, in about 5 minutes
 ```
+
+To run that last one against the live site, use `E2E_URL=https://goshowup.vercel.app pnpm demo:headless`.
 
 `pnpm demo:headless` needs a browser once: `pnpm playwright install chromium`. To compare the deployed code with this source, run `stellar contract build` and match the SHA-256 of the files in `target/wasm32v1-none/release/` with `deployments.json`.
 
