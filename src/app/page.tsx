@@ -1,163 +1,128 @@
-import { ChevronDown, CircleCheck, Play } from "lucide-react";
 import { DepositRules } from "@/components/DepositRules";
+import { HomeRoom } from "@/components/HomeRoom";
 import { RecentEvents } from "@/components/RecentEvents";
-import { SeatKey, SeatMap, type SeatState } from "@/components/SeatMap";
-import { ButtonLink, CARD } from "@/components/ui";
+import { Chair, Room, type SeatState } from "@/components/Room";
+import { ButtonLink } from "@/components/ui";
 
-// A room on the night: most people came, two seats stayed empty.
-const room = (spot: number): SeatState => (spot === 8 || spot === 23 ? "taken" : spot > 26 ? "free" : "here");
-
-/** One seat, followed through an evening. */
-const STEPS = [
+/** One example event, told by its chairs. */
+const STORY: { when: string; chair: SeatState; title: string; text: string }[] = [
   {
-    seat: "bg-taken text-white",
-    title: "Save a spot",
-    text: "A guest opens the link and puts down $1 to $20. Their device’s screen lock is the whole account, so there’s no card to enter and nothing to install.",
+    when: "Mon 11 Jan",
+    chair: "free",
+    title: "You share one link.",
+    text: "Every chair is free. Guests need no app and no card, and their screen lock is the whole account.",
   },
   {
-    seat: "bg-mine text-ink",
-    title: "Show up",
-    text: "The organizer scans the ticket with a phone or laptop, or picks the spot from a list. The line doesn’t wait for the network.",
+    when: "Tue 12 Jan",
+    chair: "taken",
+    title: "A guest puts down $5 and gets spot 19.",
+    text: "If plans change, the guest can give the spot up until a day before the start, and the $5 goes back.",
   },
   {
-    seat: "bg-here text-white",
-    title: "Get it back",
-    text: "The deposit returns on its own within seconds of check-in. There’s nothing to claim and nobody to ask.",
+    when: "Wed 20 Jan",
+    chair: "here",
+    title: "You scan the ticket, and the $5 goes back.",
+    text: "It returns on its own within seconds. Helpers can scan too, and the line doesn’t wait for the network.",
+  },
+  {
+    when: "Thu 21 Jan",
+    chair: "taken",
+    title: "Two chairs stayed empty.",
+    text: "A day after the end, those two deposits go to the event’s fund. They never go to you.",
   },
 ];
 
-const SIDES = [
-  {
-    title: "If you run events",
-    points: [
-      "Create an event for up to 200 people and share one link.",
-      "See who has a spot and who has arrived, seat by seat.",
-      "Send helpers a door link so they can check people in too.",
-      "Cancel if you have to. Every guest gets the deposit back.",
-    ],
-  },
-  {
-    title: "If you’re a guest",
-    points: [
-      "Save your spot with your device’s screen lock.",
-      "Change of plans? Give the spot up to 24 hours before the start and get the deposit back.",
-      "Save the ticket as an image, and it works at the door without signing in.",
-      "Your name never goes online. It exists only inside your ticket.",
-    ],
-  },
+// Their names and sizes give five different rooms.
+const ROOMS: [title: string, capacity: number, taken: number][] = [
+  ["Clay night", 30, 24],
+  ["Founders’ breakfast", 12, 11],
+  ["Open mic", 25, 21],
+  ["Supper with strangers", 10, 8],
+  ["Rust meetup", 48, 41],
 ];
 
 const QUESTIONS = [
-  ["Is this real money?", "No. ShowUp runs on the Stellar test network with test dollars that are worth nothing. Each account can claim 100 a day."],
-  ["Can the organizer keep my deposit?", "No. A contract holds it, and no function in that contract pays the organizer. The rules can’t be changed while it holds money, because it has no admin and can’t be upgraded."],
-  ["What if I came but wasn’t checked in?", "Ask the organizer. They can still check you in until 24 hours after the event ends. After that the deposit goes to the event’s fund, and there’s no dispute process."],
-  ["What if nobody gets checked in?", "Then everyone gets their deposit back, 24 hours after the event ends."],
-  ["Where do no-show deposits go?", "To a fund that was fixed when the contract was deployed. Organizers can’t add their own address. In this version the fund is simulated."],
+  ["Is this real money?", "No. ShowUp runs on the Stellar test network with test dollars that are worth nothing."],
+  ["What if someone came but wasn’t checked in?", "You can still check them in until 24 hours after the event ends. After that the deposit goes to the fund, and there’s no dispute process."],
   ["Has the code been audited?", "No. Real money would first need an audit and legal advice in each country. The source code is public."],
 ];
 
 export default function Home() {
   return (
-    <main className="flex-1">
-      <section data-ink-top className="on-ink bg-ink text-white">
-        <div className="page grid items-center gap-x-16 gap-y-12 pt-10 pb-14 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:pt-16 lg:pb-24">
-          <div className="flex flex-col items-start gap-6">
-            <h1 className="text-4xl lg:text-5xl">
-              <span className="block">Put down a deposit to save your spot.</span>{" "}
-              <span className="block">Show up and get it back.</span>
-            </h1>
-            <p className="max-w-xl text-lg text-white/85">
-              Free events fill up with people who never come. With ShowUp, each guest puts down a few dollars and gets
-              them back at the door. The organizer never holds the money and can’t take it.
-            </p>
-            <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-              <ButtonLink href="/new">Create an event</ButtonLink>
-              <ButtonLink href="/demo" look="quiet" icon={Play}>Try the 5-minute demo</ButtonLink>
-            </div>
-            <p className="text-sm text-white/80">Test money only. Nothing here costs real dollars.</p>
-          </div>
-          <figure className="flex flex-col gap-5 [&_[role=img]]:grid-cols-6">
-            <SeatMap capacity={30} stateOf={room} label="An example room where 24 of 26 guests showed up" onInk arriving />
-            <figcaption className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
-              <span>An example room: 24 of 26 guests came.</span>
-              <SeatKey onInk items={[["here", "Deposit returned"], ["taken", "Didn’t come"], ["free", "Free"]]} />
-            </figcaption>
-          </figure>
-        </div>
-      </section>
-
+    <main className="flex-1 bg-white">
+      <HomeRoom />
       <RecentEvents />
 
-      <section className="page py-16 lg:py-24">
-        <h2 className="text-3xl lg:text-4xl">One seat, one evening</h2>
-        <ol className="relative mt-10 grid gap-10 lg:mt-14 lg:grid-cols-3 lg:gap-12">
-          {STEPS.map(({ seat, title, text }, i) => (
-            <li key={title} className="relative flex gap-5 lg:flex-col lg:gap-6">
-              {/* The evening runs on from one state of the seat to the next. */}
-              {i < STEPS.length - 1 && (
-                <span
-                  aria-hidden
-                  className="absolute top-16 -bottom-10 left-8 w-0.5 -translate-x-1/2 bg-line lg:top-12 lg:right-[-3rem] lg:bottom-auto lg:left-24 lg:h-0.5 lg:w-auto lg:translate-x-0"
-                />
-              )}
-              <span aria-hidden className={`seat relative size-16 shrink-0 text-2xl lg:size-24 lg:text-3xl ${seat}`}>19</span>
-              <div>
-                <h3 className="text-xl">{title}</h3>
-                <p className="mt-2 max-w-prose text-soft">{text}</p>
+      <section className="page py-16 lg:py-22">
+        <h2 className="text-2xl">One event, from the link to the day after</h2>
+        <ol className="mt-8">
+          {STORY.map(({ when, chair, title, text }) => (
+            <li key={when} className="grid grid-cols-[4.5rem_minmax(0,1fr)] items-center gap-x-5 gap-y-2 border-t border-line py-5 sm:grid-cols-[8rem_5.25rem_minmax(0,1fr)] sm:gap-x-7">
+              <span className="text-soft max-sm:col-start-2">{when}</span>
+              <Chair state={chair} className="w-full rounded-control bg-floor max-sm:row-span-2 max-sm:row-start-1 max-sm:self-start" />
+              <div className="max-sm:col-start-2">
+                <h3 className="text-lg font-semibold tracking-tight">{title}</h3>
+                <p className="mt-1 max-w-prose text-soft">{text}</p>
               </div>
             </li>
           ))}
         </ol>
+        <p className="text-sm text-soft">An example event with a $5 deposit.</p>
       </section>
 
-      <section className="border-y border-line bg-white">
-        <div className="page grid gap-x-16 gap-y-8 py-16 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:py-24">
-          <div>
-            <h2 className="text-3xl lg:text-4xl">Five ways out, and none lead to the organizer</h2>
-            <p className="mt-5 max-w-prose text-lg text-soft">
-              A deposit can leave the contract in these ways and no others. Each one links to a public record of it
-              happening on the test network.
-            </p>
-          </div>
+      <section className="bg-canvas py-16 lg:py-22">
+        <div className="page">
+          <h2 className="text-2xl">Every event draws its own room</h2>
+          <p className="mt-3 max-w-xl text-lg text-soft">
+            There’s no cover to design. The name and the number of spots decide the room and its color, and chairs fill
+            in as people sign up.
+          </p>
+        </div>
+        {/* On a phone the rooms pass by sideways. */}
+        <ul
+          tabIndex={0}
+          aria-label="Example rooms"
+          className="mx-auto mt-9 grid max-w-7xl snap-x auto-cols-[min(70vw,15rem)] grid-flow-col gap-5 overflow-x-auto px-5 pb-2 lg:auto-cols-fr lg:px-6"
+        >
+          {ROOMS.map(([title, capacity, taken]) => (
+            <li key={title} className="snap-center">
+              <Room
+                {...{ title, capacity }}
+                label={`${title}: ${taken} of ${capacity} spots taken`}
+                stateOf={(spot) => (spot > taken ? "free" : (spot * 37) % 100 < 82 ? "here" : "taken")}
+              />
+              <p className="mt-3 font-semibold">{title}</p>
+              <p className="text-sm text-soft">{capacity} spots, {taken} taken</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="page py-16 lg:py-22">
+        <h2 className="text-2xl">
+          <span className="block">Five ways a deposit ends.</span> <span className="block">None of them pays you.</span>
+        </h2>
+        <p className="mt-3 max-w-xl text-lg text-soft">Each one links to a public record of it happening on the test network.</p>
+        <div className="mt-7">
           <DepositRules />
         </div>
-      </section>
-
-      <section className="page grid gap-x-16 gap-y-12 py-16 lg:grid-cols-2 lg:py-24">
-        {SIDES.map(({ title, points }) => (
-          <div key={title}>
-            <h2 className="text-2xl lg:text-3xl">{title}</h2>
-            <ul className="mt-6 flex flex-col gap-4 text-lg">
-              {points.map((point) => (
-                <li key={point} className="flex gap-3">
-                  <CircleCheck aria-hidden className="mt-0.5 size-6 shrink-0 text-here" />
-                  {point}
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </section>
-
-      <section className="page grid gap-x-16 gap-y-6 pb-16 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:pb-24">
-        <h2 className="text-3xl lg:text-4xl">Fair questions</h2>
-        <div className={`${CARD} divide-y divide-line py-1! sm:py-2!`}>
-          {QUESTIONS.map(([question, answer], i) => (
-            <details key={question} open={i === 0} className="group">
-              <summary className="flex min-h-14 items-center justify-between gap-4 py-3 text-lg font-semibold">
-                {question}
-                <ChevronDown aria-hidden className="size-5 shrink-0 text-soft transition-transform group-open:rotate-180" />
-              </summary>
-              <p className="max-w-prose pb-5 text-soft">{answer}</p>
-            </details>
+        <div className="mt-16 grid gap-x-10 gap-y-8 md:grid-cols-3">
+          {QUESTIONS.map(([question, answer]) => (
+            <div key={question}>
+              <h3 className="text-lg font-semibold tracking-tight">{question}</h3>
+              <p className="mt-2 text-soft">{answer}</p>
+            </div>
           ))}
         </div>
       </section>
 
-      <section className="bg-mine">
-        <div className="page flex flex-col items-start gap-x-16 gap-y-6 py-14 md:flex-row md:items-center md:justify-between lg:py-20">
-          <h2 className="max-w-2xl text-3xl lg:text-4xl">See a whole event happen in five minutes, from both sides</h2>
-          <ButtonLink href="/demo" look="dark" icon={Play}>Start with the demo</ButtonLink>
+      <section className="bg-floor">
+        <div className="page flex flex-col items-start gap-x-16 gap-y-6 py-14 md:flex-row md:items-center md:justify-between">
+          <div>
+            <h2 className="text-2xl">Run a whole event in five minutes</h2>
+            <p className="mt-2 text-lg">You play both sides: the guest and the person at the door.</p>
+          </div>
+          <ButtonLink href="/demo" look="dark" className="min-h-14">Try the demo</ButtonLink>
         </div>
       </section>
     </main>

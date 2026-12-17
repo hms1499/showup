@@ -124,7 +124,7 @@ export function Room({
 export function Audience({ count, size, className }: { count: number; size: "wide" | "narrow"; className: string }) {
   const { width, height, stage, places } = planAudience(count, size);
   return (
-    <svg aria-hidden viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="xMidYMin slice" className={className}>
+    <svg aria-hidden viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="xMidYMin meet" className={className}>
       <circle cx={stage.x} cy={stage.y} r={stage.r} className="fill-stage" />
       {places.map((place, i) => {
         // Most people came, a few chairs wait, and one is yours.
