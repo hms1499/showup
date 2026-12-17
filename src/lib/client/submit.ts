@@ -25,6 +25,8 @@ export function createSubmit(ledger: Pick<rpc.Server, "pollTransaction">) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ func, auth }),
       });
+      // The Vercel Firewall answers in plain text, before the relay sees the call.
+      if (response.status === 429) throw new ActionError("RATE_LIMITED", "Too many requests");
       const { success, error, data } = await response.json();
       if (!success) throw new ActionError(data?.code ?? "UNSURE", error);
 

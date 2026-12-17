@@ -23,10 +23,15 @@ describe("submit", () => {
   });
 
   it("passes on a refusal, which is certain", async () => {
-    fetchStub.mockResolvedValue(answer(429, { success: false, error: "slow down", data: { code: "RATE_LIMITED" } }));
+    fetchStub.mockResolvedValue(answer(403, { success: false, error: "no", data: { code: "NOT_SPONSORED" } }));
     const error = await failure();
-    expect(error).toMatchObject({ code: "RATE_LIMITED", message: "slow down" });
+    expect(error).toMatchObject({ code: "NOT_SPONSORED", message: "no" });
     expect(isUnsure(error)).toBe(false);
+  });
+
+  it("knows the firewall's plain-text refusal sent nothing", async () => {
+    fetchStub.mockResolvedValue(new Response("Too Many Requests", { status: 429 }));
+    expect(await failure()).toMatchObject({ code: "RATE_LIMITED" });
   });
 
   it("is sure about a failure on the ledger", async () => {
