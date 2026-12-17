@@ -107,7 +107,7 @@ function Loaded({
       <div className="mx-auto grid w-full max-w-6xl lg:grid-rows-[auto_1fr] gap-x-16 gap-y-6 px-5 pt-2 pb-5 lg:grid-cols-[minmax(0,1fr)_23rem] lg:gap-y-9 lg:pt-8 lg:pb-16">
         <div className="min-w-0">
           <h1 className="text-2xl lg:text-4xl">{title}</h1>
-          <p className="mt-3 lg:mt-5 lg:text-lg">
+          <p className="mt-3 [overflow-wrap:anywhere] lg:mt-5 lg:text-lg">
             {formatWhen(startsAt, timezone)}
             <br />
             <LocalTime at={startsAt} timezone={timezone} />

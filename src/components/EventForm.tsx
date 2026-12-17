@@ -28,6 +28,7 @@ export function EventForm() {
   const [values, setValues] = useState(EMPTY);
   const [errors, setErrors] = useState<FormErrors>({});
   const [config, setConfig] = useState<Config>();
+  const [offline, setOffline] = useState(false);
   const [zones, setZones] = useState<string[]>([]);
   const form = useRef<HTMLFormElement>(null);
   // One key per form, so a second try can tell whether the first one worked.
@@ -57,7 +58,9 @@ export function EventForm() {
   async function create(enter: () => Promise<string>) {
     const api = showup("live");
     const limits = config ?? (await api.config().catch(() => undefined));
+    setOffline(!limits);
     if (!limits) return;
+    setConfig(limits);
     const checked = validateEvent(values, Date.now() / 1000, limits);
     if ("errors" in checked) {
       setErrors(checked.errors);
@@ -133,8 +136,9 @@ export function EventForm() {
             <Notice>Confirming. The network is slow to answer, so we’re checking. You won’t get two events.</Notice>
           )}
           {action.state === "failed" && <Notice tone="problem">{action.message}</Notice>}
+          {offline && <Notice tone="problem">Can’t reach the network. Check your connection and try again.</Notice>}
         </div>
-        <Button type="submit" disabled={action.busy || action.state === "done" || me === undefined || !config}>
+        <Button type="submit" disabled={action.busy || action.state === "done" || me === undefined}>
           {action.busy || action.state === "done" ? "Creating your event" : "Create event"}
         </Button>
         {me === null && !action.busy && (
@@ -163,7 +167,7 @@ function Preview({ values }: { values: FormValues }) {
     <aside aria-label="Preview" className="hidden self-start rounded-panel bg-pale p-8 lg:sticky lg:top-6 lg:block">
       <p className="text-sm">What guests will see</p>
       <p className="mt-4 text-2xl font-extrabold tracking-tight [overflow-wrap:anywhere]">{values.title.trim() || "Your event"}</p>
-      <p className="mt-3 text-lg">
+      <p className="mt-3 text-lg [overflow-wrap:anywhere]">
         {Number.isNaN(starts) ? "Date and time" : formatWhen(starts, values.timezone)}
         <br />
         {values.place.trim() || "Place"}

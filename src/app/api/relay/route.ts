@@ -1,7 +1,7 @@
-import { checkSubmission, createLimiter, errorCode, RelayRejected, submit } from "@/lib/server/relay";
+import { checkSubmission, createLimiter, errorCode, errorText, RelayRejected, submit } from "@/lib/server/relay";
 
 const MAX_BODY_BYTES = 64 * 1024;
-const limits = { door: createLimiter(300), general: createLimiter(60) };
+const limits = { door: createLimiter(300), general: createLimiter(300) };
 
 /** Pay the network fee for one of our own calls. The passkey SDK posts here too. */
 export async function POST(request: Request): Promise<Response> {
@@ -13,7 +13,7 @@ export async function POST(request: Request): Promise<Response> {
     const { transactionId, hash, status } = await submit(func, auth);
     return Response.json({ success: true, data: { transactionId, hash, status } });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Could not submit";
+    const message = errorText(error);
     const code = errorCode(error);
     // Never log the request: it holds signatures.
     if (!(error instanceof RelayRejected)) console.error("relay:", code, message);

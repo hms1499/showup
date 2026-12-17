@@ -39,14 +39,15 @@ export function DoorPage({ instance, id }: Path) {
   if (data === null) return <EventMissing />;
   if (!data && offline) return <EventOffline retry={refresh} />;
   if (!data || !ready) return <EventLoading />;
-  const key = loadDoorKey(data.event.door_key);
-  if (!key) return <NoKey {...{ instance, id, data, refresh }} organizer={me === data.event.organizer} signedOut={me === null} />;
-  return <Desk {...{ instance, id, data, refresh, offline }} doorKey={key} />;
+  const doorKey = loadDoorKey(data.event.door_key);
+  const organizer = me === data.event.organizer;
+  if (!doorKey) return <NoKey {...{ instance, id, data, refresh, organizer }} signedOut={me === null} />;
+  // A replaced key starts a new desk, because the old one signs with the old key.
+  return <Desk key={String(doorKey.publicKey)} {...{ instance, id, data, refresh, offline, doorKey, organizer }} />;
 }
 
-function NoKey({
-  instance, id, data, refresh, organizer, signedOut,
-}: Path & { data: EventData; refresh: () => void; organizer: boolean; signedOut: boolean }) {
+/** Give this device a new key. Every older door link stops working. */
+function useNewDoorKey({ instance, id, refresh }: Path & { refresh: () => void }) {
   const action = useAction();
   const [key] = useState(createDoorKey);
 
@@ -61,6 +62,13 @@ function NoKey({
     );
     refresh();
   }
+  return { action, setUp };
+}
+
+function NoKey({
+  instance, id, data, refresh, organizer, signedOut,
+}: Path & { data: EventData; refresh: () => void; organizer: boolean; signedOut: boolean }) {
+  const { action, setUp } = useNewDoorKey({ instance, id, refresh });
 
   if (!organizer) {
     return (
@@ -93,8 +101,8 @@ function NoKey({
 }
 
 function Desk({
-  instance, id, data, refresh, offline, doorKey,
-}: Path & { data: EventData; refresh: () => void; offline: boolean; doorKey: DoorKey }) {
+  instance, id, data, refresh, offline, doorKey, organizer,
+}: Path & { data: EventData; refresh: () => void; offline: boolean; doorKey: DoorKey; organizer: boolean }) {
   const { event, config, guests } = data;
   const now = useNow();
   const view = describe(event, undefined, undefined, now, config);
@@ -247,8 +255,34 @@ function Desk({
           <p role="status" className="text-sm">
             {copied ? "Copied. Whoever has this link can check guests in, so send it only to people helping you." : ""}
           </p>
+          {organizer && view.canCheckIn && <ReplaceLink {...{ instance, id, refresh }} waiting={returning > 0} />}
         </div>
       </section>
     </main>
+  );
+}
+
+/** For a door link that reached the wrong person, or a helper's lost phone. */
+function ReplaceLink({ instance, id, refresh, waiting }: Path & { refresh: () => void; waiting: boolean }) {
+  const { action, setUp } = useNewDoorKey({ instance, id, refresh });
+  const [asking, setAsking] = useState(false);
+  if (!asking) {
+    return <button type="button" className={TEXT_ACTION} onClick={() => setAsking(true)}>Replace the door link</button>;
+  }
+  return (
+    <div className="mt-3 flex flex-col gap-3">
+      <p>Replace the door link? Links you sent before stop working, and your helpers need the new one.</p>
+      <Button look="dark" onClick={setUp} disabled={action.busy || waiting}>Replace the door link</Button>
+      <Button look="quiet" onClick={() => setAsking(false)} disabled={action.busy}>Keep the current link</Button>
+      <p role="status">
+        {action.state === "failed"
+          ? action.message
+          : action.busy
+            ? "Confirm with your device’s screen lock. It then takes about 10 seconds."
+            : waiting
+              ? "Wait until every deposit is returned."
+              : ""}
+      </p>
+    </div>
   );
 }

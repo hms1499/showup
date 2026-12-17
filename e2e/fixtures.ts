@@ -19,6 +19,7 @@ export interface MadeEvent {
 interface EventOptions {
   capacity?: number;
   title?: string;
+  place?: string;
   instance?: "live" | "fast";
   startsIn?: number;
   length?: number;
@@ -49,12 +50,12 @@ export const test = base.extend<{
     await Promise.all(contexts.map((context) => context.close()));
   },
   makeEvent: async ({}, provide) => {
-    await provide(async ({ capacity = 4, title = "Test night", instance = "fast", startsIn = 600, length = 600 } = {}) => {
+    await provide(async ({ capacity = 4, title = "Test night", place = "Testnet", instance = "fast", startsIn = 600, length = 600 } = {}) => {
       const organizer = await newKey();
       const door = createDoorKey();
       const startsAt = Math.floor(Date.now() / 1000) + startsIn;
       const id = await createEvent(organizer, showup[instance], Buffer.from(door.publicKey), {
-        capacity, title, starts_at: startsAt, ends_at: startsAt + length,
+        capacity, title, place, starts_at: startsAt, ends_at: startsAt + length,
       });
       return { id, path: `/e/${instance}/${id}`, organizer, door, startsAt };
     });

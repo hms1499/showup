@@ -101,6 +101,19 @@ test("a lost door key is replaced, and the old one stops working", async ({ pers
   await expect(page.getByRole("list", { name: "Guests" }).getByText("$5 returned")).toBeVisible();
 
   await expect(helper.page.getByRole("heading", { name: "This device can’t check people in" })).toBeVisible();
+
+  // The link got into the wrong hands, and this device still has the key.
+  const copy = page.getByRole("button", { name: "Copy a door link for a helper" });
+  const keys = () => page.evaluate(() => Object.entries(localStorage).filter(([name]) => name.startsWith("showup:door:")));
+  const [[, leaked]] = await keys();
+  await helper.page.goto(`/door/live/${id}?again#key=${leaked}`);
+  await expect(helper.page.getByText("1 of 1 arrived")).toBeVisible();
+  await expect(helper.page.getByRole("button", { name: "Replace the door link" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Replace the door link" }).click();
+  await page.getByRole("button", { name: "Replace the door link" }).click();
+  await expect(helper.page.getByRole("heading", { name: "This device can’t check people in" })).toBeVisible();
+  await openList(page);
+  await expect(copy).toBeVisible();
 });
 
 test("a stranger's key opens nothing", async ({ person, makeEvent }) => {

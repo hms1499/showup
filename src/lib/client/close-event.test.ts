@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { Event } from "@/bindings/showup/types";
+import { ActionError } from "../errors";
 import { closeEvent } from "./close-event";
 import type { Guest } from "./showup";
 
@@ -59,5 +60,16 @@ describe("closeEvent", () => {
     });
     expect(await closeEvent(a, 7, END)).toEqual({ settled: false, refunded: 59 });
     expect(a.refund).toHaveBeenCalledTimes(1 + 50 + 1);
+  });
+
+  it("says so when no deposit could be returned", async () => {
+    const a = api({ cancelled: true }, guests(2), async () => { throw new Error("can't be paid"); });
+    await expect(closeEvent(a, 7, END)).rejects.toThrow("can't be paid");
+  });
+
+  it.each(["RATE_LIMITED", "FEE_LIMIT_EXCEEDED"])("stops at once when nobody pays the fees: %s", async (code) => {
+    const a = api({ cancelled: true }, guests(60), async () => { throw new ActionError(code, "x"); });
+    await expect(closeEvent(a, 7, END)).rejects.toMatchObject({ code });
+    expect(a.refund).toHaveBeenCalledTimes(1);
   });
 });

@@ -1,3 +1,4 @@
+import { nobodyPays } from "../errors";
 import { graceEnds } from "../event-view";
 import type { showup } from "./showup";
 
@@ -26,15 +27,24 @@ export async function closeEvent(
     .filter((guest) => guest.status === "Reserved")
     .map((guest) => guest.address);
   let refunded = 0;
+  let problem: unknown;
   for (let i = 0; i < owed.length; i += BATCH) {
     const batch = owed.slice(i, i + BATCH);
     try {
       refunded += await api.refund(eventId, batch);
-    } catch {
+    } catch (error) {
+      if (nobodyPays(error)) throw error;
       // Someone in here can't be paid, or it timed out. Guests already paid are
       // skipped by the contract, so going one by one is safe.
-      for (const guest of batch) refunded += await api.refund(eventId, [guest]).catch(() => 0);
+      for (const guest of batch) {
+        try {
+          refunded += await api.refund(eventId, [guest]);
+        } catch (reason) {
+          problem = reason;
+        }
+      }
     }
   }
+  if (problem && refunded === 0) throw problem;
   return { settled: false, refunded };
 }

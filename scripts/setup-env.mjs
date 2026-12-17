@@ -15,10 +15,10 @@ if (!process.env.CHANNELS_API_KEY && !/^CHANNELS_API_KEY=.+/m.test(saved)) {
     appendFileSync(FILE, `${gap}CHANNELS_API_KEY=${apiKey}\n`);
     console.log(`Saved a free testnet fee key to ${FILE}.`);
   } catch (error) {
-    // Don't block: events and tickets can still be viewed without a key.
+    // Don't block: the relay has a backup payer.
     console.warn(
-      `Could not get a testnet fee key (${error.message}). The app will start, but ` +
-        `saving spots won't work until you add CHANNELS_API_KEY to ${FILE}. Get one at ${KEY_PAGE}`,
+      `Could not get a testnet fee key (${error.message}). The app still works: ` +
+        `it pays fees from a free testnet account, which is slower. To get a key later, visit ${KEY_PAGE}`,
     );
   }
 }

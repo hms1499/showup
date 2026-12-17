@@ -30,6 +30,11 @@ const BY_CODE: Record<string, string> = {
   NOT_SIGNED_IN: "You've been signed out. Sign in and try again.",
 };
 
+/** True when no call will be paid for right now, so trying another is pointless. */
+export function nobodyPays(error: unknown): boolean {
+  return error instanceof ActionError && (error.code === "RATE_LIMITED" || BY_CODE[error.code] === FEES_DOWN);
+}
+
 /** Numbers come from the contract's `Error`; 100 is the deposit money itself. */
 const BY_CONTRACT: Record<string, string> = {
   1: "We can't find this event.",

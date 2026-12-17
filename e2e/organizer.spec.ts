@@ -46,6 +46,18 @@ test("create an event, share it, cancel it, and everyone is refunded", async ({ 
   }
 });
 
+test("a form opened offline works once the network is back", async ({ page }) => {
+  await page.route("https://soroban-testnet.stellar.org/**", (route) => route.abort());
+  await page.goto("/new");
+  const create = page.getByRole("button", { name: "Create event" });
+  await create.click();
+  await expect(page.getByText("Can’t reach the network. Check your connection and try again.")).toBeVisible();
+  await page.unroute("https://soroban-testnet.stellar.org/**");
+  await create.click();
+  await expect(page.getByText("Give the event a name.")).toBeVisible();
+  await expect(page.getByText("Can’t reach the network.")).toHaveCount(0);
+});
+
 test("creating twice after a lost answer makes one event", async ({ person }) => {
   const { page } = await person();
   await page.route("**/api/relay", async (route) => {

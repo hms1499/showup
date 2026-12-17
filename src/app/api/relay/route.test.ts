@@ -2,6 +2,7 @@ import { PluginExecutionError } from "@openzeppelin/relayer-plugin-channels";
 import { Contract } from "@stellar/stellar-sdk";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { CONFIG } from "@/lib/config";
+import { ActionError, messageFor } from "@/lib/errors";
 
 const send = vi.fn();
 vi.mock("@openzeppelin/relayer-plugin-channels", async (original) => ({
@@ -56,7 +57,7 @@ describe("POST /api/relay", () => {
   });
 
   it("limits door work and everything else separately", async () => {
-    for (let i = 0; i < 60; i++) expect((await post(reserve())).status).toBe(200);
+    for (let i = 0; i < 300; i++) expect((await post(reserve())).status).toBe(200);
     const limited = await post(reserve());
     expect(limited.status).toBe(429);
     expect(limited.json.data.code).toBe("RATE_LIMITED");
@@ -79,5 +80,15 @@ describe("POST /api/relay", () => {
     const { status, json } = await post(reserve());
     expect(status).toBe(502);
     expect(json).toEqual({ success: false, error: "spent", data: { code: "SIMULATION_FAILED" } });
+  });
+
+  it("passes the contract's own reason on", async () => {
+    // As the service answered on 17 December 2026.
+    send.mockRejectedValue(new PluginExecutionError("Simulation failed", {
+      code: "SIMULATION_FAILED",
+      details: { authMode: "enforce", error: "HostError: Error(Contract, #8)" },
+    }));
+    const { json } = await post(reserve());
+    expect(messageFor(new ActionError(json.data.code, json.error)).text).toMatch(/^The last spot was just taken/);
   });
 });

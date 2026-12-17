@@ -146,3 +146,10 @@ export function errorCode(error: unknown): string | undefined {
   if (error instanceof RelayRejected) return error.code;
   if (error instanceof PluginExecutionError) return error.errorDetails?.code;
 }
+
+/** The contract's own reason if there is one. The service's message is only "Simulation failed". */
+export function errorText(error: unknown): string {
+  const reason = error instanceof PluginExecutionError && error.errorDetails?.details?.error;
+  if (typeof reason === "string") return reason;
+  return error instanceof Error ? error.message : "Could not submit";
+}

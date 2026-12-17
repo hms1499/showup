@@ -20,7 +20,7 @@ People sign up for free events and then don't come. Organizers of meetups and wo
 
 With ShowUp, a guest puts down $1 to $20 to save a spot and gets it back the moment they are checked in. If they stay away, the deposit goes to a fund that was fixed when the contract was deployed. The organizer never holds the money, and the contract has no function that pays it to them.
 
-**A guest needs no wallet, no crypto and no card.** An account is a passkey, so saving a spot takes one screen-lock prompt. We pay the network fees.
+**A guest needs no wallet, no crypto and no card.** An account is a passkey: one screen-lock prompt makes it, and one more confirms the deposit. We pay the network fees.
 
 **Try it in five minutes.** The demo on the live site puts you in both roles. You save a spot, give it up, check someone in, and see where a no-show's deposit goes. It runs the same contract code as normal events, with shorter deadlines.
 

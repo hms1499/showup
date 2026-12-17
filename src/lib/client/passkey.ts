@@ -61,40 +61,53 @@ export async function signIn(): Promise<string> {
   throw new ActionError("SIGN_IN_UNAVAILABLE", "No account for this passkey");
 }
 
+const ALREADY_EXISTS = /ExistingValue|already exists/i;
+
 /** Make a passkey and its account. The first test money arrives at the same time. */
 export async function signUp(): Promise<string> {
   const { kit, storage } = open();
-  // A passkey whose account never got created, because the connection dropped.
+  // A passkey whose account we never heard back about, because the connection dropped.
   const [unfinished] = await kit.credentials.getPending();
-  const { credentialId, contractId, relayerPayload } = unfinished
-    ? { credentialId: unfinished.credentialId, ...(await kit.credentials.deploy(unfinished.credentialId)) }
-    : await kit.createWallet("ShowUp", "ShowUp", {
-        autoSubmit: false,
-        // Without a discoverable passkey nobody could sign in on another device.
-        authenticatorSelection: { residentKey: "required" },
-      });
-  if (!relayerPayload) throw new Error("The passkey SDK returned no account to create");
+  if (unfinished) {
+    const { credentialId } = unfinished;
+    try {
+      return await createAccount({ credentialId, ...(await kit.credentials.deploy(credentialId)) });
+    } catch (error) {
+      if (!ALREADY_EXISTS.test(String(error))) throw error;
+    }
+    // It was created after all. The SDK may still be unable to verify it.
+    const found = await kit.connectWallet({ credentialId }).catch(() => null);
+    if (found) return found.contractId;
+    // Nobody ever used that account, so starting afresh loses nothing.
+    await storage.delete(credentialId);
+  }
+  return createAccount(
+    await kit.createWallet("ShowUp", "ShowUp", {
+      autoSubmit: false,
+      // Without a discoverable passkey nobody could sign in on another device.
+      authenticatorSelection: { residentKey: "required" },
+    }),
+  );
+}
 
+async function createAccount({ credentialId, contractId, relayerPayload }: {
+  credentialId: string;
+  contractId: string;
+  relayerPayload?: { func: string; auth: string[] };
+}): Promise<string> {
+  const { kit, storage } = open();
+  if (!relayerPayload) throw new Error("The passkey SDK returned no account to create");
   const [created] = await Promise.allSettled([
     submit(relayerPayload.func, relayerPayload.auth),
     claimTestMoney(contractId),
   ]);
-  if (created.status === "fulfilled") {
-    await storage.update(credentialId, {
-      deploymentStatus: "deployed",
-      creationTransactionHash: created.value.hash,
-      creationLedger: created.value.ledger,
-    });
-  } else if (!/ExistingValue|already exists/i.test(String(created.reason))) {
-    throw nothingCharged(created.reason);
-  }
-  try {
-    await kit.connectWallet({ credentialId });
-  } catch (error) {
-    // The account exists but can't be verified. Let the next try start afresh.
-    if (created.status === "rejected") await storage.delete(credentialId);
-    throw error;
-  }
+  if (created.status === "rejected") throw nothingCharged(created.reason);
+  await storage.update(credentialId, {
+    deploymentStatus: "deployed",
+    creationTransactionHash: created.value.hash,
+    creationLedger: created.value.ledger,
+  });
+  await kit.connectWallet({ credentialId });
   return contractId;
 }
 

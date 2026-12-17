@@ -37,7 +37,7 @@ test("pages anyone can open", async ({ page }) => {
 
 test("a ticket and the door", async ({ person, makeEvent }) => {
   const [guest, door, event] = await Promise.all([
-    person(), person(), makeEvent({ capacity: 200, title: "Donaudampfschifffahrtsgesellschaftskapitänsabend" }),
+    person(), person(), makeEvent({ capacity: 200, title: "Donaudampfschifffahrtsgesellschaftskapitänsabend", place: `https://example.com/${"x".repeat(90)}` }),
   ]);
   await guest.page.goto(event.path);
   await expect(guest.page.getByRole("button", { name: /^Save my spot/ })).toBeEnabled();

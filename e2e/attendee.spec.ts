@@ -77,6 +77,37 @@ test("a lost answer doesn't charge twice", async ({ person, makeEvent }) => {
   await expect(page.getByRole("heading", { name: "Spot 1" })).toBeVisible();
 });
 
+test("a lost answer while signing up doesn't lock anyone out", async ({ person, makeEvent }) => {
+  const [{ page }, event] = await Promise.all([person(), makeEvent()]);
+  await page.route("**/api/relay", async (route) => {
+    const body = route.request().postData()!;
+    if (Buffer.from(JSON.parse(body).func, "base64").includes("faucet")) return route.continue();
+    // The account gets made, but this browser never hears back.
+    await fetch(route.request().url(), { method: "POST", body });
+    await route.abort();
+  });
+  await page.goto(event.path);
+  const save = page.getByRole("button", { name: /^Save my spot/ });
+  await save.click();
+  await expect(page.getByText(/didn't go through/)).toBeVisible();
+  await page.unroute("**/api/relay");
+  await save.click();
+  await expect(page.getByText("$5 deposit held")).toBeVisible();
+});
+
+test("the last spot goes while I confirm", async ({ person, makeEvent }) => {
+  const [{ page }, event] = await Promise.all([person(), makeEvent({ capacity: 1 })]);
+  await page.route("**/api/relay", async (route) => {
+    const func = Buffer.from(JSON.parse(route.request().postData()!).func, "base64");
+    if (func.includes("reserve")) await scriptedGuest(event);
+    await route.continue();
+  });
+  await page.goto(event.path);
+  await page.getByRole("button", { name: /^Save my spot/ }).click();
+  await expect(page.getByText("The last spot was just taken. Nothing was charged.")).toBeVisible();
+  await expect(page.getByText("0 of 1 spots left")).toBeVisible();
+});
+
 test("closing the passkey prompt changes nothing", async ({ person, makeEvent }) => {
   const [{ page, cdp, authenticatorId }, event] = await Promise.all([person(), makeEvent()]);
   await cdp.send("WebAuthn.setUserVerified", { authenticatorId, isUserVerified: false });
