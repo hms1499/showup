@@ -32,6 +32,8 @@ export function EventForm() {
   const [offline, setOffline] = useState(false);
   const [zones, setZones] = useState<string[]>([]);
   const form = useRef<HTMLFormElement>(null);
+  // The page is kept when someone looks elsewhere, so each link may only set the spots once.
+  const linkUsed = useRef<string>(null);
   // One key per form, so a second try can tell whether the first one worked.
   const door = useRef<DoorKey>(null);
 
@@ -41,8 +43,11 @@ export function EventForm() {
     // The zone list belongs to this browser, so it can't come from the server.
     void Promise.resolve().then(() => {
       setZones([...new Set([here, "UTC", ...Intl.supportedValuesOf("timeZone")])]);
+      setValues((now) => ({ ...now, timezone: now.timezone || here }));
+      if (linkUsed.current === location.search) return;
+      linkUsed.current = location.search;
       const capacity = spotsFrom(new URLSearchParams(location.search).get("spots"));
-      setValues((now) => ({ ...now, capacity, timezone: now.timezone || here }));
+      setValues((now) => ({ ...now, capacity }));
       setShown((now) => ({ ...now, capacity: Number(capacity) }));
     });
   }, []);

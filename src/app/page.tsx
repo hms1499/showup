@@ -28,7 +28,7 @@ const STORY: { when: string; chair: SeatState; title: string; text: string }[] =
     when: "Thu 21 Jan",
     chair: "taken",
     title: "Two chairs stayed empty.",
-    text: "A day after the end, those two deposits go to the event’s fund. They never go to you.",
+    text: "A day after the end, anyone can close the event. Those two deposits then go to its fund, never to you.",
   },
 ];
 
@@ -42,7 +42,7 @@ const ROOMS: [title: string, capacity: number, taken: number][] = [
 ];
 
 const QUESTIONS = [
-  ["Is this real money?", "No. ShowUp runs on the Stellar test network with test dollars that are worth nothing."],
+  ["Is this real money?", "No. ShowUp runs on the Stellar test network with test dollars that are worth nothing, and the fund is simulated."],
   ["What if someone came but wasn’t checked in?", "You can still check them in until 24 hours after the event ends. After that the deposit goes to the fund, and there’s no dispute process."],
   ["Has the code been audited?", "No. Real money would first need an audit and legal advice in each country. The source code is public."],
 ];

@@ -19,7 +19,7 @@ export function Header() {
     action().catch((error) => setProblem(messageFor(error).text));
   };
   return (
-    <header className="relative z-10 on-stage:absolute on-stage:inset-x-0">
+    <header className="relative z-10">
       <div className="flex min-h-16 items-center justify-between gap-4 px-5 lg:px-6">
         <Link href="/" className="inline-flex min-h-11 items-center">
           <Logo />

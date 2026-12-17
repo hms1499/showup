@@ -13,7 +13,8 @@ const STEP =
 export function HomeRoom() {
   const [spots, setSpots] = useState(50);
   return (
-    <section data-stage-top className="relative overflow-hidden bg-floor xl:min-h-205">
+    // The stage reaches up behind the header, which is 4rem tall.
+    <section className="relative -mt-16 overflow-hidden bg-floor xl:min-h-205">
       <div data-audience className="absolute inset-x-0 top-0 h-200 max-xl:hidden">
         <Audience count={spots} size="wide" className="size-full overflow-visible" />
       </div>

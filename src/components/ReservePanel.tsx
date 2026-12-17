@@ -1,7 +1,7 @@
 "use client";
 
 import { Copy, Fingerprint, Undo2 } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { showup } from "@/lib/client/showup";
 import type { Instance } from "@/lib/config";
 import { cutoffAt, type describe, graceEnds } from "@/lib/event-view";
@@ -48,9 +48,19 @@ export function ReservePanel({
 
   const statusOf = async () => (who.current ? (await api.reservation(id, who.current))?.status.tag : undefined);
 
+  // On a phone the room moves below the ticket, and the page would end up past it.
+  const saving = useRef(false);
+  useEffect(() => {
+    if (view.spot !== "held" || !saving.current) return;
+    saving.current = false;
+    const card = document.getElementById("your-spot");
+    if (card && card.getBoundingClientRect().top < 0) card.scrollIntoView();
+  }, [view.spot]);
+
   async function save(enter: () => Promise<string>) {
     setDoing("save");
     setHash(undefined);
+    saving.current = true;
     await action.start(
       async () => {
         setStep("Follow your device’s prompt. Setting up takes about 10 seconds.");

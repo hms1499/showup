@@ -1,8 +1,5 @@
 @import "tailwindcss";
 
-/* The home page's stage reaches behind the header. */
-@custom-variant on-stage (body:has([data-stage-top]) &);
-
 /* "The room": chairs seen from above. They fill in when a spot is taken, and a
    person sits down on arrival. DESIGN.md explains the rules; /design shows every part. */
 @theme {
@@ -65,10 +62,11 @@
   --color-line: var(--room-line); /* dividers and card edges */
 }
 
+/* Next keeps pages you left in the document, hidden by an inline style. They must not color this one. */
 @layer base {
   :root,
   [data-room="sky"],
-  body:has([data-page-room="sky"]) {
+  body:has(main[data-page-room="sky"]:not([style*="none"])) {
     --room-floor: #a9d5f2;
     --room-stage: #c6e4f7;
     --room-chair: #1e4668;
@@ -77,7 +75,7 @@
     --room-line: #cfe0eb;
   }
   [data-room="mint"],
-  body:has([data-page-room="mint"]) {
+  body:has(main[data-page-room="mint"]:not([style*="none"])) {
     --room-floor: #bfe3cf;
     --room-stage: #d6efe0;
     --room-chair: #1f5a41;
@@ -86,7 +84,7 @@
     --room-line: #cde4d8;
   }
   [data-room="butter"],
-  body:has([data-page-room="butter"]) {
+  body:has(main[data-page-room="butter"]:not([style*="none"])) {
     --room-floor: #f7dc8a;
     --room-stage: #fbe9b5;
     --room-chair: #6b3f12;
@@ -95,7 +93,7 @@
     --room-line: #eee2bf;
   }
   [data-room="blush"],
-  body:has([data-page-room="blush"]) {
+  body:has(main[data-page-room="blush"]:not([style*="none"])) {
     --room-floor: #f5c3cc;
     --room-stage: #f9d9df;
     --room-chair: #7e2440;
@@ -104,7 +102,7 @@
     --room-line: #f1d7dd;
   }
   [data-room="stone"],
-  body:has([data-page-room="stone"]) {
+  body:has(main[data-page-room="stone"]:not([style*="none"])) {
     --room-floor: #d9dee2;
     --room-stage: #eaedef;
     --room-chair: #33424e;
