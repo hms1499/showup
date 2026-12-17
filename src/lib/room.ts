@@ -1,6 +1,7 @@
 /** Which room an event gets, and where its chairs stand. `Room.tsx` draws it. */
 
-export const ROOM_COLORS = ["sky", "mint", "butter", "blush", "stone"] as const;
+// The order decides who gets what: moving one repaints events people already know.
+export const ROOM_COLORS = ["stone", "mint", "butter", "blush", "sky"] as const;
 export type RoomColor = (typeof ROOM_COLORS)[number];
 export type RoomLayout = "circle" | "long" | "tables" | "arcs" | "rows";
 /** A chair at scale 1 fits in a circle of radius 17. At angle 0 it faces up. */

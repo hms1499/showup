@@ -1,23 +1,20 @@
 import { CloudOff, type LucideIcon, RotateCw, SearchX } from "lucide-react";
 import type { ReactNode } from "react";
+import { Chair } from "./Room";
 import { Button, ButtonLink, CARD } from "./ui";
 
 /** The shape of the event page, so nothing jumps when the event arrives. */
 export function EventLoading() {
   return (
-    <main className="page flex-1 pt-6 pb-16 lg:pt-10" aria-busy>
+    <main className="page flex-1 pt-2 pb-16 lg:pt-5" aria-busy>
       <p role="status" className="sr-only">Loading the event</p>
-      <div aria-hidden className="grid animate-pulse gap-x-10 gap-y-6 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-y-8">
+      <div aria-hidden className="grid animate-pulse gap-x-10 gap-y-7 lg:grid-cols-[minmax(0,23.75rem)_minmax(0,1fr)]">
+        <div className="aspect-square rounded-card bg-line" />
         <div>
-          <div className="h-10 w-3/4 max-w-md rounded-control bg-line" />
-          <div className="mt-6 h-5 w-64 rounded bg-line" />
-          <div className="mt-3 h-5 w-40 rounded bg-line" />
-        </div>
-        <div className={`${CARD} h-72 lg:row-span-2`} />
-        <div className={`${CARD} grid grid-cols-6 gap-2 sm:grid-cols-10 sm:gap-2.5`}>
-          {Array.from({ length: 30 }, (_, i) => (
-            <span key={i} className="seat bg-pale" />
-          ))}
+          <div className="h-11 w-3/4 max-w-md rounded-control bg-line" />
+          <div className="mt-8 h-5 w-64 rounded bg-line" />
+          <div className="mt-4 h-5 w-40 rounded bg-line" />
+          <div className={`${CARD} mt-8 h-64`} />
         </div>
       </div>
     </main>
@@ -34,7 +31,10 @@ export function Dead({
 }) {
   return (
     <main className="page flex flex-1 flex-col items-center justify-center gap-4 py-16 text-center">
-      <span aria-hidden className="seat size-20 bg-pale text-taken"><Icon className="size-9" /></span>
+      <span aria-hidden className="relative">
+        <Chair state="free" className="size-32 rounded-card bg-floor" />
+        <Icon className="absolute top-[35%] left-1/2 size-8 -translate-x-1/2 text-chair" />
+      </span>
       <h1 className="mt-2 text-2xl lg:text-3xl">{title}</h1>
       <p className="max-w-md text-soft">{children}</p>
       <div className="mt-2 flex flex-col items-center gap-3">{action}</div>

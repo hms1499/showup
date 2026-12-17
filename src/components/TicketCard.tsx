@@ -6,6 +6,7 @@ import { saveTicketImage } from "@/lib/client/ticket-image";
 import type { Instance } from "@/lib/config";
 import { encodeTicket, MAX_NICKNAME } from "@/lib/ticket";
 import { QrCode } from "./QrCode";
+import { Chair } from "./Room";
 import { Button, Field } from "./ui";
 
 const NICKNAME = "showup:nickname";
@@ -55,14 +56,14 @@ export function TicketCard({
   return (
     <div className="flex flex-col gap-4">
       {/* The stub runs to the card's edges and tears off along the dashes. */}
-      <div className="relative -mx-5 -mt-5 flex items-center gap-4 bg-ink p-5 text-white sm:-mx-6 sm:-mt-6 sm:p-6">
-        <span aria-hidden className="seat size-16 shrink-0 bg-mine text-2xl font-bold text-ink">{spot}</span>
+      <div className="relative -mx-5 -mt-5 flex items-center gap-3 bg-floor p-4 pb-5 sm:-mx-6 sm:-mt-6 sm:px-5">
+        <Chair state="marked" number={spot} className="size-20 shrink-0 sm:size-26" />
         <div className="min-w-0">
-          <h2 className="text-2xl">Spot {spot} is yours</h2>
-          <p className="mt-1 truncate text-sm text-white/85">{title}</p>
-          <p className="text-sm text-white/85">{when}</p>
+          <h2 className="text-xl sm:text-2xl">Spot {spot} is yours</h2>
+          <p className="mt-1 truncate text-sm">{title}</p>
+          <p className="text-sm">{when}</p>
         </div>
-        <span aria-hidden className="absolute inset-x-5 bottom-0 border-b-2 border-dashed border-white/50" />
+        <span aria-hidden className="absolute inset-x-5 bottom-0 border-b-2 border-dashed border-chair/40" />
         <span aria-hidden className="absolute -bottom-2.5 -left-2.5 size-5 rounded-full bg-canvas" />
         <span aria-hidden className="absolute -right-2.5 -bottom-2.5 size-5 rounded-full bg-canvas" />
       </div>

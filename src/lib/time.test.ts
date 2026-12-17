@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { formatWhen, zonedToUnix } from "./time";
+import { dayOf, formatWhen, zonedToUnix } from "./time";
 
 const utc = (iso: string) => Date.parse(iso) / 1000;
 const machineZone = process.env.TZ;
@@ -48,5 +48,16 @@ describe("formatWhen", () => {
 
   it("falls back to UTC for a zone this browser doesn't know", () => {
     expect(formatWhen(utc("2027-01-20T17:00Z"), "Mars/Olympus", "en-GB")).toContain("UTC");
+  });
+});
+
+describe("dayOf", () => {
+  const late = utc("2027-01-20T23:30Z");
+  it("reads the calendar of the event's zone", () => {
+    expect(dayOf(late, "Europe/London", "en")).toEqual({ month: "Jan", day: "20" });
+    expect(dayOf(late, "Asia/Ho_Chi_Minh", "en")).toEqual({ month: "Jan", day: "21" });
+  });
+  it("falls back to UTC for a zone that doesn't exist", () => {
+    expect(dayOf(late, "Mars/Olympus", "en")).toEqual({ month: "Jan", day: "20" });
   });
 });

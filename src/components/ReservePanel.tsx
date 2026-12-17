@@ -9,6 +9,7 @@ import { formatDollars } from "@/lib/money";
 import { formatWhen } from "@/lib/time";
 import { useAccount } from "./Account";
 import { Proof } from "./Proof";
+import { Chair } from "./Room";
 import { TicketCard } from "./TicketCard";
 import { Button, CARD, Notice } from "./ui";
 import { useAction } from "./useAction";
@@ -172,8 +173,8 @@ export function ReservePanel({
       {view.canReserve && next && (
         <>
           <div className="flex items-center gap-4">
-            <span aria-hidden className="seat size-16 shrink-0 bg-mine text-2xl font-bold">{next}</span>
-            <h2 className="text-2xl">Spot {next} is free</h2>
+            <Chair state="marked" number={next} className="size-18 shrink-0 rounded-control bg-floor" />
+            <h2 className="text-xl">Spot {next} is free</h2>
           </div>
           <p>
             Put down {money} to save your spot. Show up and get it back. If you don’t come, it goes to {fund}.

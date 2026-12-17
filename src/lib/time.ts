@@ -20,17 +20,30 @@ function offsetMs(instant: number, timeZone: string): number {
   );
 }
 
-/** Date and time on the clocks of `timeZone`, with the zone's short name. With `until`, from one to the other. */
-export function formatWhen(unix: number, timeZone: string, locale?: string, until = unix): string {
-  const format = (zone: string) =>
-    new Intl.DateTimeFormat(locale, {
-      timeZone: zone, weekday: "short", day: "numeric", month: "short",
-      hour: "numeric", minute: "2-digit", timeZoneName: "short",
-    }).formatRange(unix * 1000, until * 1000);
+/** The zone comes from the event, so anyone could have written it. */
+function inZone<T>(timeZone: string, format: (zone: string) => T): T {
   try {
     return format(timeZone);
   } catch {
-    // The zone comes from the event, so anyone could have written it.
     return format("UTC");
   }
+}
+
+/** Date and time on the clocks of `timeZone`, with the zone's short name. With `until`, from one to the other. */
+export function formatWhen(unix: number, timeZone: string, locale?: string, until = unix): string {
+  return inZone(timeZone, (zone) =>
+    new Intl.DateTimeFormat(locale, {
+      timeZone: zone, weekday: "short", day: "numeric", month: "short",
+      hour: "numeric", minute: "2-digit", timeZoneName: "short",
+    }).formatRange(unix * 1000, until * 1000),
+  );
+}
+
+/** A leaf from the event's calendar. */
+export function dayOf(unix: number, timeZone: string, locale?: string): { month: string; day: string } {
+  return inZone(timeZone, (zone) => {
+    const part = (options: Intl.DateTimeFormatOptions) =>
+      new Intl.DateTimeFormat(locale, { timeZone: zone, ...options }).format(unix * 1000);
+    return { month: part({ month: "short" }), day: part({ day: "numeric" }) };
+  });
 }

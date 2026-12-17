@@ -51,6 +51,13 @@ test("a ticket and the door", async ({ person, makeEvent }) => {
   await inspect(door.page, "the door");
 });
 
+test("a Vietnamese name in a small room", async ({ page, makeEvent }) => {
+  const event = await makeEvent({ capacity: 12, title: "Đêm nhạc ở Quận 3, gặp gỡ những người bạn mới", place: "12 Lê Quý Đôn" });
+  await page.goto(event.path);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Đêm nhạc ở Quận 3, gặp gỡ những người bạn mới");
+  await inspect(page, "a Vietnamese event");
+});
+
 test("save a spot with the keyboard alone", async ({ person, makeEvent }) => {
   const [{ page }, event] = await Promise.all([person(), makeEvent()]);
   await page.goto(event.path);

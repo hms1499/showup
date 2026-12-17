@@ -6,7 +6,7 @@ import { addPretendGuests, pretendGuests } from "@/lib/client/pretend-guests";
 import type { Guest } from "@/lib/client/showup";
 import { demoSteps, type DemoStep, formatLeft } from "@/lib/demo";
 import { cutoffAt, type describe, graceEnds } from "@/lib/event-view";
-import { Button, ButtonLink } from "./ui";
+import { Button, ButtonLink, CARD } from "./ui";
 import type { EventData } from "./useEvent";
 
 /** Walks one person through both sides of an event that lasts minutes. */
@@ -33,10 +33,10 @@ export function DemoGuide({
   const finished = steps.every((step) => step.state === "done" || step.state === "missed");
 
   return (
-    <section aria-label="Demo guide" className="on-ink mb-8 grid gap-x-12 gap-y-5 rounded-card bg-ink p-5 text-white shadow-card sm:p-6 lg:mb-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:p-8">
+    <section aria-label="Demo guide" className={`${CARD} mb-8 grid gap-x-12 gap-y-5 lg:mb-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:p-8`}>
       <div>
       <h2 className="text-2xl">{finished ? "That’s the whole life of an event" : "Run this event yourself"}</h2>
-      <p className="mt-3 max-w-prose text-white/85">
+      <p className="mt-3 max-w-prose text-soft">
         {finished
           ? "A real event works the same way, with a day instead of seconds for each deadline."
           : "It starts 3 minutes after you made it and lasts 30 seconds. Real events give people a day where this one gives them seconds."}
@@ -53,11 +53,11 @@ export function DemoGuide({
           <li
             key={step.id}
             aria-current={step.state === "now" ? "step" : undefined}
-            className={`flex gap-4 rounded-control px-3 ${step.state === "now" ? "bg-white py-4 text-ink" : "py-1.5"}`}
+            className={`flex gap-4 rounded-control px-3 ${step.state === "now" ? "bg-canvas py-4 ring-1 ring-line" : "py-1.5"}`}
           >
             <span
-              className={`seat size-9 shrink-0 ${
-                step.state === "done" ? "bg-here text-white" : step.state === "now" ? "bg-mine" : "bg-white/12"
+              className={`grid size-9 shrink-0 place-items-center rounded-full font-semibold ${
+                step.state === "done" ? "bg-chair text-white" : step.state === "now" ? "bg-ink text-white" : "bg-line text-soft"
               }`}
             >
               {step.state === "done" ? (
@@ -71,7 +71,7 @@ export function DemoGuide({
             <div className="min-w-0 flex-1">
               <div className="flex min-h-9 flex-wrap items-center justify-between gap-x-4">
                 <strong className="font-semibold">{TITLES[step.id]}</strong>
-                <span className={`text-sm tabular-nums ${step.state === "now" ? "text-soft" : "text-white/80"}`}>{clock(step, now)}</span>
+                <span className="text-sm text-soft tabular-nums">{clock(step, now)}</span>
               </div>
               {step.state === "now" && <Now {...{ step, id, refresh }} />}
             </div>

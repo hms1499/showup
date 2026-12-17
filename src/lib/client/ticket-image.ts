@@ -14,20 +14,27 @@ export async function saveTicketImage(ticket: {
   const font = getComputedStyle(document.body).fontFamily;
   pen.fillStyle = "#fff";
   pen.fillRect(0, 0, 1080, 1600);
-  // The same stub as on the page: ink, with the seat in amber.
-  pen.fillStyle = "#151a45";
+  // The same stub as on the page: the event's floor, with the guest's chair on it.
+  pen.fillStyle = getComputedStyle(document.body).getPropertyValue("--room-floor");
   pen.fillRect(0, 0, 1080, 480);
-  pen.fillStyle = "#ffb61a";
+  pen.save();
+  pen.translate(220, 235);
+  pen.scale(9.5, 9.5);
+  pen.fillStyle = pen.strokeStyle = "#d9330f";
   pen.beginPath();
-  pen.roundRect(80, 90, 300, 300, [102, 102, 42, 42]);
+  pen.roundRect(-12.2, -12.7, 24.4, 20.4, 6.5);
   pen.fill();
-  pen.fillStyle = "#151a45";
-  pen.textAlign = "center";
-  pen.font = `700 150px ${font}`;
-  pen.fillText(String(ticket.spot), 230, 292, 270);
-  pen.textAlign = "left";
+  pen.lineWidth = 4.6;
+  pen.lineCap = "round";
+  pen.stroke(new Path2D("M-12.5 11Q0 19 12.5 11"));
+  pen.restore();
   pen.fillStyle = "#fff";
-  pen.font = `700 84px ${font}`;
+  pen.textAlign = "center";
+  pen.font = `600 124px ${font}`;
+  pen.fillText(String(ticket.spot), 220, 255, 190);
+  pen.textAlign = "left";
+  pen.fillStyle = "#161c18";
+  pen.font = `650 84px ${font}`;
   pen.fillText(`Spot ${ticket.spot}`, 430, 190, 570);
   pen.font = `600 48px ${font}`;
   pen.fillText(ticket.title, 430, 275, 570);
