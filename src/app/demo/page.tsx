@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Try the demo" };
 
 export default function Page() {
   return (
-    <main className="page grid flex-1 content-start items-start gap-x-16 gap-y-12 pt-8 pb-16 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:pt-14 lg:pb-24">
+    <main className="page grid flex-1 content-start items-start gap-x-16 gap-y-12 pt-6 pb-16 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:pt-12 lg:pb-22">
       <section className="flex flex-col items-start gap-6">
         <h1 className="text-3xl lg:text-4xl">See a whole event in five minutes</h1>
         <p className="max-w-prose text-lg text-soft">

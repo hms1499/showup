@@ -185,20 +185,3 @@
     animation: none !important;
   }
 }
-
-/* shortcut: names from the old design, for screens not rebuilt yet. Remove with the last of them. */
-@custom-variant ink-top (body:has([data-ink-top]) &);
-@theme inline {
-  --color-pale: var(--room-line);
-  --color-taken: var(--room-chair);
-  --color-here: var(--room-chair);
-  --color-here-tint: var(--room-tint);
-  --color-mine-text: var(--color-warn);
-}
-@utility seat {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  aspect-ratio: 1;
-  border-radius: 34% 34% 14% 14%;
-}

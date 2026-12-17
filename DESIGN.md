@@ -1,70 +1,61 @@
 ---
 name: ShowUp
-description: An event is a room of numbered seats, and color is their state.
+description: An event is a room seen from above. Chairs fill in, then people sit down.
 colors:
-  ink: "#151a45"
-  ink-raised: "#262c63"
-  soft: "#4b5079"
-  edge: "#767da9"
-  line: "#d9def2"
-  pale: "#e9ecfa"
-  canvas: "#f5f6fd"
+  ink: "#161c18"
+  ink-raised: "#303a34"
+  edge: "#6c7f8b"
   white: "#ffffff"
-  taken: "#2b4bdb"
-  mine: "#ffb61a"
-  mine-strong: "#ffa502"
-  mine-tint: "#fff4da"
-  mine-text: "#7a4b00"
-  here: "#0b7350"
-  here-tint: "#e0f4ec"
+  mine: "#d9330f"
   alert: "#b3261e"
   alert-tint: "#fdecea"
+  warn: "#7a4b00"
+  warn-tint: "#fff4da"
+  sky-floor: "#a9d5f2"
+  sky-stage: "#c6e4f7"
+  sky-chair: "#1e4668"
+  sky-tint: "#f0f7fc"
+  sky-soft: "#46606f"
+  sky-line: "#cfe0eb"
 typography:
   display:
-    fontFamily: "Bricolage Grotesque, system-ui, sans-serif"
+    fontFamily: "Reddit Sans, system-ui, sans-serif"
     fontSize: "3.75rem"
-    fontWeight: 700
-    lineHeight: 1
-    letterSpacing: "-0.02em"
+    fontWeight: 650
+    lineHeight: 1.02
+    letterSpacing: "-0.028em"
   headline:
-    fontFamily: "Bricolage Grotesque, system-ui, sans-serif"
-    fontSize: "3rem"
-    fontWeight: 700
-    lineHeight: 1.03
-    letterSpacing: "-0.02em"
+    fontFamily: "Reddit Sans, system-ui, sans-serif"
+    fontSize: "2.75rem"
+    fontWeight: 650
+    lineHeight: 1.04
+    letterSpacing: "-0.028em"
   title:
-    fontFamily: "Bricolage Grotesque, system-ui, sans-serif"
-    fontSize: "1.375rem"
-    fontWeight: 700
+    fontFamily: "Reddit Sans, system-ui, sans-serif"
+    fontSize: "1.5rem"
+    fontWeight: 650
     lineHeight: 1.2
-    letterSpacing: "-0.02em"
+    letterSpacing: "-0.028em"
   body:
-    fontFamily: "Bricolage Grotesque, system-ui, sans-serif"
-    fontSize: "1rem"
+    fontFamily: "Reddit Sans, system-ui, sans-serif"
+    fontSize: "1.0625rem"
     fontWeight: 400
     lineHeight: 1.5
   label:
-    fontFamily: "Bricolage Grotesque, system-ui, sans-serif"
-    fontSize: "1rem"
+    fontFamily: "Reddit Sans, system-ui, sans-serif"
+    fontSize: "1.0625rem"
     fontWeight: 600
     lineHeight: 1.5
 rounded:
   control: "12px"
   card: "20px"
-spacing:
-  tight: "8px"
-  group: "20px"
-  card: "24px"
-  section: "96px"
 components:
   button-main:
-    backgroundColor: "{colors.mine}"
-    textColor: "{colors.ink}"
+    backgroundColor: "{colors.sky-chair}"
+    textColor: "{colors.white}"
     rounded: "{rounded.control}"
     height: "52px"
     padding: "12px 24px"
-  button-main-hover:
-    backgroundColor: "{colors.mine-strong}"
   button-dark:
     backgroundColor: "{colors.ink}"
     textColor: "{colors.white}"
@@ -86,79 +77,89 @@ components:
 
 # Design System: ShowUp
 
-The tokens live in `src/app/globals.css` and the shared parts in `src/components/ui.tsx`. Open `/design` to see them drawn by the app's own code.
+Tokens live in `src/app/globals.css`, the room in `src/lib/room.ts` (where chairs stand) and `src/components/Room.tsx` (how they look), and the shared parts in `src/components/ui.tsx`. Open `/design` to see all of it drawn by the app's own code.
 
 ## Overview
 
-**Creative North Star: "Full house"**
+**Creative North Star: "The room"**
 
-An event is a room of numbered seats. Anyone who looks at the room sees how it's going: which seats are free, which are taken, which one is theirs, who has arrived. That picture is the one loud thing in the product. Forms, cards and buttons are calm and familiar, because people use them while standing at a door or putting money down.
+An event is a room seen from above. Chairs stand empty, fill in as spots are taken, and then people sit down. That picture is the one loud thing in the product. Type, forms and buttons stay quiet, because people use them while standing at a door or putting money down.
 
-The theme is light only. People read this on phones in daylight and in bright lobbies, and a ticket has to scan.
+Luma set the bar for calm: narrow pages, modest type, a square picture beside the facts, and color that comes from the event. The theme is light only, because people read this in daylight and a ticket has to scan.
+
+## The chair
+
+| State | Drawing |
+|---|---|
+| Free | An outline |
+| Taken | The chair fills in |
+| Yours, or the next free one | Red, with its number |
+| Arrived | Someone sits in it |
+
+**The One Layer Rule.** The chair never changes. Each state adds a layer, so the room reads without color.
+
+**The Red Chair Rule.** `mine` red belongs to one chair, yours, and to the logo. Buttons, links and errors never use it.
+
+People's clothes and hair come from the spot's number. They say nothing about the guest.
+
+## The room
+
+The number of spots and the name decide the layout: up to 12 a circle or a long table, up to 30 tables, curved rows or rows, above that rows. The name picks one of five color pairs. Nothing is stored, so `planRoom` must keep giving the same answer: changing its hash, its thresholds or the order of `ROOM_COLORS` repaints events people already know.
+
+The room is a picture with a text label, never a set of buttons. Numbers show up to 40 spots, up to 80 on larger screens. Words beside it always name the guest's own spot.
 
 ## Colors
 
-Cool paper, deep ink, and three saturated colors that each mean one thing.
+White and ink everywhere. Each room brings six colors: **floor**, **stage** (stages and tables), **chair** (taken chairs, links, the main button, focus rings), **tint** (behind cards), **soft** (secondary text) and **line** (dividers).
 
-- **Taken** (#2b4bdb): a taken seat, links, focus rings.
-- **Mine** (#ffb61a): your seat, the seat being looked at, and the main action.
-- **Here** (#0b7350): a guest who arrived, a deposit that went back.
-- **Alert** (#b3261e): something went wrong, or can't be undone.
-- **Ink** (#151a45): text, and the few panels that lead: the home page's room, a ticket's stub, the demo guide.
-- **Soft** (#4b5079): secondary text. **Edge** (#767da9): borders of form controls. **Line** (#d9def2): dividers. **Pale** (#e9ecfa): free seats and quiet fills. **Canvas** (#f5f6fd): behind cards.
+| Room | Floor | Stage | Chair |
+|---|---|---|---|
+| Sky | `#a9d5f2` | `#c6e4f7` | `#1e4668` |
+| Mint | `#bfe3cf` | `#d6efe0` | `#1f5a41` |
+| Butter | `#f7dc8a` | `#fbe9b5` | `#6b3f12` |
+| Blush | `#f5c3cc` | `#f9d9df` | `#7e2440` |
+| Stone | `#d9dee2` | `#eaedef` | `#33424e` |
 
-**The One Meaning Rule.** If a saturated fill isn't a state or the main action, it's the wrong color. The home page's closing band is the only exception.
+`data-page-room` on a page's `<main>` colors the whole page. `data-room` colors one picture. Pages that aren't about one event are sky. `room-colors.test.ts` checks the contrast of every pair.
 
-**The Never Color Alone Rule.** Every state also has words or an icon beside it. An arrived seat carries a check mark in rooms of up to 40; above that, the count and the guest list say it.
+**Alert** red means something went wrong or can't be undone. **Warn** means a deadline. Both always come with an icon and words.
 
 ## Typography
 
-**Font:** Bricolage Grotesque for everything, with its optical sizes on, so small text stays plain and large text gets its character.
+Reddit Sans for everything, in regular, semibold and 650 for headings. It covers Vietnamese, because event names can be in any language.
 
-- **Display** (700, 60 px): the home page's headline. 48 px on a phone.
-- **Headline** (700, 48 px): page titles. 36 px on a phone.
-- **Title** (700, 28 px and 22 px): what a card is about, and section titles.
-- **Body** (400, 16 px): no line longer than 65 characters. Introductions are 18 px.
-- **Label** (600, 16 px): field labels, buttons, links that act.
-- **Fine print** (400, 14 px, Soft): hints and deadlines. Nothing is smaller.
-
-Numbers that change or line up use tabular figures.
+- **Display** 60 px, 38 px on a phone: the home page's headline.
+- **Headline** 44 px, 34 px on a phone: page titles.
+- **Section** 32 px and **title** 24 px: sections, and what a card is about.
+- **Body** 17 px, introductions 19 px, lines up to 65 characters.
+- **Fine print** 15 px, in soft. Nothing is smaller, except numbers drawn on chairs.
 
 ## Layout
 
-One column up to 1024 px, then content on the left and a 24 to 28 rem panel on the right. The `page` utility sets the width (72 rem) and the side padding (20 px, 32 px on a computer). Cards are 20 px apart. Things that belong together are 8 to 16 px apart.
+Pages are 980 px wide. An event has its room on the left, 380 px and staying in view, and facts, cards and rules on the right. On a phone the room comes first, until the person has a ticket or runs the event: then their card does.
 
-On a phone, the panel with the main action comes before the room.
-
-## Elevation & Depth
-
-Cards are white on the canvas, with a 1 px Line ring and one soft shadow: `0 1px 2px rgb(21 26 69 / 0.05), 0 12px 32px -16px rgb(21 26 69 / 0.18)`. There is one level, and cards never sit inside cards.
-
-## Shapes
-
-**The Seat Rule.** Only seats have the seat's shape: round back, flat base (34% above, 14% below). The logo is a seat, and so is the mark on an empty page. Controls have even 12 px corners, cards 20 px, chips are round.
+Controls have 12 px corners, cards and rooms 20 px. Cards are white with a 1 px line and almost no shadow, and never sit inside cards. Only the room casts a real shadow, in its own color.
 
 ## Components
 
-- **Buttons:** 52 px tall, or 44 px for secondary places. Main (amber), dark (ink), quiet (outlined), ghost (plain), danger (red text). Hover changes the fill, pressing moves it 1 px, and `busy` shows a spinner and blocks a second press.
-- **Fields:** label above, hint below, then the error with an icon. 48 px tall, Edge border. An invalid field has an Alert border and tint.
-- **Notices and chips:** a tint, an icon and words. Four tones: info, good, warning, problem.
-- **Seat map:** a picture, never a set of buttons. Lists carry the actions.
-- **Ticket:** an ink stub with the seat in amber, torn along the dashes from the code below it. The saved image looks the same.
-- **Icons:** Lucide, 20 px, in the color of the text. Always beside words.
-- **Motion:** 150 to 300 ms, only when something changes. The one arranged moment is the home page's room filling up once. Nothing moves with "reduce motion" on.
+- **Buttons:** 52 px tall, or 44 px in secondary places. Main (chair color), dark (ink), quiet (outlined), ghost (plain), danger (alert text). `busy` shows a spinner and blocks a second press.
+- **Fields:** label above, hint below, then the error with an icon. White with an edge border.
+- **Notices and chips:** a tint, an icon and words.
+- **Ticket:** the event's floor with your red chair, torn along the dashes from the code. The saved image looks the same.
+- **Icons:** Lucide, 20 px, always beside words.
+- **Motion:** people take their seats once when the home page opens, chairs glide when their number changes, and at the door a guest sits down when scanned. Everything else is 150 to 300 ms and only when something changes. With reduced motion everything is in place at once.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** have one amber button on a screen.
+- **Do** have one solid button on a screen.
 - **Do** say what happens to the money, next to the button that moves it.
 - **Do** keep every touch target at least 44 px tall.
 - **Do** use the words "deposit", "spot" and "returned".
 
 ### Don't:
 - **Don't** write "wallet", "gas", "token" or "sign transaction" in a task.
-- **Don't** use the seat's shape for buttons, fields or cards.
+- **Don't** use the red of your chair for anything else.
 - **Don't** put a small label above a heading.
-- **Don't** underline links that stand alone. Blue and semibold is enough.
+- **Don't** add a cover image, a gradient or an illustration next to a room. The room is the picture.
 - **Don't** show a spinner for a page that's loading. Show its shape.

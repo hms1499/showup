@@ -8,6 +8,8 @@ import { expect, saveSpot, scriptedGuest, test } from "./fixtures";
 async function inspect(page: Page, name: string) {
   for (const width of [390, 768, 1280]) {
     await page.setViewportSize({ width, height: 860 });
+    // A button that has just been enabled is still changing color.
+    await page.waitForFunction(() => !document.getAnimations().some((a) => a instanceof CSSTransition));
     const { violations } = await new AxeBuilder({ page }).analyze();
     expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(" | ")}`), `${name} at ${width}`).toEqual([]);
     const extra = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
