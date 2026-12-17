@@ -46,10 +46,18 @@ function ChairShape({ state, spot, delay }: { state: SeatState; spot: number; de
 const inkOn = (state: SeatState) => (state === "free" ? "fill-chair" : "fill-white");
 
 /** One chair by itself, beside words that say the same. Put it on the floor: `bg-floor`. */
-export function Chair({ state, number, className }: { state: SeatState; number?: number; className?: string }) {
+export function Chair({
+  state, number, lively = false, className,
+}: {
+  state: SeatState;
+  number?: number;
+  /** The person sits down, instead of just being there. */
+  lively?: boolean;
+  className?: string;
+}) {
   return (
     <svg aria-hidden viewBox="-22 -22 44 44" className={className}>
-      <ChairShape state={state} spot={number ?? 4} />
+      <ChairShape state={state} spot={number ?? 4} delay={lively ? 0 : undefined} />
       {number !== undefined && state !== "here" && (
         <text y="1.7" textAnchor="middle" fontSize={number > 99 ? 11 : 13} className={`font-semibold ${inkOn(state)}`}>{number}</text>
       )}

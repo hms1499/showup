@@ -11,12 +11,13 @@ import { contractIdFor, type Instance } from "@/lib/config";
 import { createDoorKey, type DoorKey, signDoor } from "@/lib/door";
 import { describe, graceEnds } from "@/lib/event-view";
 import { formatDollars } from "@/lib/money";
+import { planRoom } from "@/lib/room";
 import { formatWhen } from "@/lib/time";
 import { useAccount } from "./Account";
 import { Dead, EventLoading, EventMissing, EventOffline } from "./EventStates";
 import { GuestList } from "./GuestList";
+import { Chair, Room } from "./Room";
 import { Scanner } from "./Scanner";
-import { SeatMap } from "./SeatMap";
 import { Button, CARD, Notice, TEXT_ACTION } from "./ui";
 import { useAction } from "./useAction";
 import { type EventData, useEvent, useNow } from "./useEvent";
@@ -171,13 +172,16 @@ function Desk({
   const at = (unix: number) => formatWhen(unix, event.input.timezone);
 
   return (
-    <main className="page grid flex-1 content-start items-start gap-x-8 gap-y-5 pt-4 pb-16 lg:grid-cols-[minmax(0,1fr)_28rem] lg:pt-8">
+    <main
+      data-page-room={planRoom(event.input.title, event.input.capacity).color}
+      className="page grid flex-1 content-start items-start gap-x-8 gap-y-5 pb-16 lg:grid-cols-2 lg:pt-2"
+    >
       <div className="lg:col-span-2">
         <Link className={`${TEXT_ACTION} text-sm`} href={`/e/${instance}/${id}`}>
           <ArrowLeft aria-hidden className="size-4" />
           Close check-in
         </Link>
-        <h1 className="text-2xl lg:text-3xl">{event.input.title}</h1>
+        <h1 className="text-xl lg:text-3xl">{event.input.title}</h1>
       </div>
       {!view.canCheckIn && (
         <div className="lg:col-span-2">
@@ -208,13 +212,17 @@ function Desk({
             <Notice tone="problem"><strong className="text-lg">{problem}</strong></Notice>
           ) : (
             newest && (
-              <div className={`flex items-center gap-4 rounded-control p-4 ${newest.state === "failed" ? "bg-alert-tint" : "bg-here-tint"}`}>
-                <span aria-hidden className="seat size-16 shrink-0 bg-mine text-2xl font-bold">{newest.spot}</span>
+              <div
+                key={newest.address}
+                className={`flex items-center gap-4 rounded-control p-3 ${newest.state === "failed" ? "bg-alert-tint" : "bg-floor"}`}
+              >
+                <Chair state={newest.state === "failed" ? "taken" : "here"} number={newest.spot} lively className="size-24 shrink-0" />
                 <div className="min-w-0">
-                  <p className="text-xl font-bold tracking-tight [overflow-wrap:anywhere]">
+                  <p className="text-xl font-bold tracking-tight [overflow-wrap:anywhere] sm:text-2xl">
                     {newest.name || `Spot ${newest.spot}`} is here
                   </p>
-                  <p className={`font-semibold ${newest.state === "failed" ? "text-alert" : "text-here"}`}>
+                  <p className={`mt-1 font-semibold ${newest.state === "failed" ? "text-alert" : ""}`}>
+                    {newest.name && `Spot ${newest.spot}. `}
                     {newest.state === "returned"
                       ? `${money} returned`
                       : newest.state === "returning"
@@ -226,15 +234,19 @@ function Desk({
             )
           )}
         </div>
-        <div>
-          <div className="flex flex-wrap items-baseline justify-between gap-x-6">
-            <p className="text-xl font-bold tracking-tight tabular-nums">{arrived.size} of {guests.length} arrived</p>
-            <p role="status" className="text-sm text-soft tabular-nums">Returning deposits: {returning}</p>
+        {/* The room fills up as people come in: beside the count on a phone, under it on a computer. */}
+        <div className="flex items-center gap-5 lg:flex-col lg:items-stretch">
+          <div className="lg:flex lg:flex-wrap lg:items-baseline lg:justify-between lg:gap-x-6">
+            <p className="text-2xl font-bold tracking-tight tabular-nums">{arrived.size} of {guests.length} arrived</p>
+            <p role="status" className="text-sm text-soft tabular-nums max-lg:mt-1">Returning deposits: {returning}</p>
           </div>
-          <div aria-hidden className="mt-3 h-2 overflow-hidden rounded-full bg-pale">
-            <div
-              className="h-full origin-left rounded-full bg-here transition-transform duration-300 ease-out"
-              style={{ transform: `scaleX(${guests.length ? arrived.size / guests.length : 0})` }}
+          <div className="w-36 shrink-0 max-lg:order-first lg:w-full">
+            <Room
+              title={event.input.title}
+              capacity={event.input.capacity}
+              stateOf={(spot) => (arrived.has(spot) ? "here" : spots.has(spot) ? "taken" : "free")}
+              label={`Seat map. ${arrived.size} of ${guests.length} arrived.`}
+              lively
             />
           </div>
         </div>
@@ -247,15 +259,6 @@ function Desk({
         >
           {screen === "camera" ? "Guest list" : "Scan tickets"}
         </Button>
-        <div className={screen === "camera" ? "" : "hidden lg:block"}>
-          <SeatMap
-            capacity={event.input.capacity}
-            stateOf={(spot) =>
-              spot === newest?.spot ? "marked" : arrived.has(spot) ? "here" : spots.has(spot) ? "taken" : "free"
-            }
-            label={`Seat map. ${arrived.size} of ${guests.length} arrived.`}
-          />
-        </div>
       </section>
 
       <section aria-label="Guest list" className={`${CARD} min-w-0 flex-col gap-5 ${screen === "list" ? "flex" : "hidden lg:flex"}`}>

@@ -5,6 +5,7 @@ import { type FormEvent, useState } from "react";
 import type { DoorGuest, DoorItem } from "@/lib/client/door-queue";
 import type { Guest } from "@/lib/client/showup";
 import { decodeTicket } from "@/lib/ticket";
+import { Chair } from "./Room";
 import { Button, Field } from "./ui";
 
 export function GuestList({
@@ -51,15 +52,21 @@ export function GuestList({
       <ul aria-label="Guests" className="divide-y divide-line">
         {shown.map((guest) => {
           const item = itemOf.get(guest.address);
+          const name = item?.name || names.get(guest.address);
           const returned = guest.status !== "Reserved" || item?.state === "returned";
           return (
-            <li key={guest.spot} className="flex min-h-16 items-center gap-4 py-2">
-              <span className={`seat size-11 shrink-0 text-white ${returned || item?.state === "returning" ? "bg-here" : "bg-taken"}`}>
-                {guest.spot}
+            <li key={guest.spot} className="flex min-h-16 items-center gap-3 py-2">
+              <Chair
+                state={returned || item?.state === "returning" ? "here" : "taken"}
+                number={guest.spot}
+                className="size-13 shrink-0 rounded-control bg-floor"
+              />
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="truncate font-semibold">{name || `Spot ${guest.spot}`}</span>
+                {name && <span className="text-sm text-soft">Spot {guest.spot}</span>}
               </span>
-              <span className="min-w-0 flex-1 truncate">{item?.name || names.get(guest.address) || `Spot ${guest.spot}`}</span>
               {returned ? (
-                <span className="inline-flex items-center gap-1.5 font-semibold text-here">
+                <span className="inline-flex items-center gap-1.5 font-semibold text-chair">
                   <Check aria-hidden className="size-5" />
                   {money} returned
                 </span>
