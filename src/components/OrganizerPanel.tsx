@@ -1,5 +1,6 @@
 "use client";
 
+import { Check, Copy, ScanLine } from "lucide-react";
 import { useState } from "react";
 import { closeEvent } from "@/lib/client/close-event";
 import { showup } from "@/lib/client/showup";
@@ -7,7 +8,7 @@ import type { Instance } from "@/lib/config";
 import { type describe, graceEnds } from "@/lib/event-view";
 import { formatDollars } from "@/lib/money";
 import { formatWhen } from "@/lib/time";
-import { Button, ButtonLink, Field, Notice, TEXT_ACTION } from "./ui";
+import { Button, ButtonLink, CARD, Field, Notice } from "./ui";
 import { useAction } from "./useAction";
 import type { EventData } from "./useEvent";
 
@@ -49,16 +50,17 @@ export function OrganizerPanel({
   }
 
   return (
-    <section aria-label="Your event" className="flex flex-col gap-5 rounded-panel bg-ink p-6 text-white lg:p-8">
+    <section aria-label="Your event" className={`${CARD} flex flex-col gap-5`}>
       <h2 className="text-xl">You’re the organizer</h2>
-      <dl className="grid grid-cols-2 gap-4">
+      <dl className="grid grid-cols-3 gap-3">
         {[
           ["Spots taken", `${event.held + event.checked_in} of ${capacity}`],
           ["Arrived", String(event.checked_in)],
+          ["Held", formatDollars(deposit * BigInt(event.held))],
         ].map(([name, value]) => (
-          <div key={name} className="flex flex-col-reverse">
-            <dt className="text-sm">{name}</dt>
-            <dd className="text-xl font-extrabold">{value}</dd>
+          <div key={name} className="flex flex-col-reverse justify-end">
+            <dt className="text-sm text-soft">{name}</dt>
+            <dd className="text-xl font-bold tabular-nums">{value}</dd>
           </div>
         ))}
       </dl>
@@ -93,16 +95,16 @@ export function OrganizerPanel({
       {!over && (
         <>
           {view.canCheckIn ? (
-            <ButtonLink href={`/door/${instance}/${id}`}>Check people in</ButtonLink>
+            <ButtonLink href={`/door/${instance}/${id}`} icon={ScanLine}>Check people in</ButtonLink>
           ) : (
-            <p>Check-in opens {at(Number(starts_at) - 7_200)}.</p>
+            <p className="text-soft">Check-in opens {at(Number(starts_at) - 7_200)}.</p>
           )}
           {view.phase === "open" && (
             <Field label="Link for your guests" hint={<span role="status">{copied ? "Copied." : ""}</span>}>
               {(control) => (
                 <div className="flex gap-2">
-                  <input {...control} readOnly value={link} className={`${control.className} text-base text-ink`} onFocus={(e) => e.target.select()} />
-                  <Button look="quiet" onClick={() => navigator.clipboard.writeText(link).then(() => setCopied(true), () => {})}>
+                  <input {...control} readOnly value={link} className={`${control.className} truncate text-soft`} onFocus={(e) => e.target.select()} />
+                  <Button look="quiet" size="medium" icon={copied ? Check : Copy} onClick={() => navigator.clipboard.writeText(link).then(() => setCopied(true), () => {})}>
                     Copy
                   </Button>
                 </div>
@@ -113,25 +115,23 @@ export function OrganizerPanel({
       )}
 
       <div role="status" className="empty:hidden">
-        {action.state === "working" && <p>Confirm with your device’s screen lock. It then takes about 10 seconds.</p>}
-        {action.state === "confirming" && <p>Confirming. The network is slow to answer, so we’re checking.</p>}
+        {action.state === "working" && <Notice>Confirm with your device’s screen lock. It then takes about 10 seconds.</Notice>}
+        {action.state === "confirming" && <Notice>Confirming. The network is slow to answer, so we’re checking.</Notice>}
         {action.state === "failed" && (
           <Notice tone="problem">{action.message}</Notice>
         )}
       </div>
       {!over && (asking ? (
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-3 border-t border-line pt-4">
           <p>
             Cancel this event? Everyone gets their {money} back, and nobody can save a spot anymore. This can’t be
             undone.
           </p>
-          <Button onClick={cancel} disabled={action.busy}>Cancel the event</Button>
-          <Button look="quiet" onClick={() => setAsking(false)} disabled={action.busy}>Keep the event</Button>
+          <Button look="dark" size="medium" onClick={cancel} busy={action.busy}>Cancel the event</Button>
+          <Button look="quiet" size="medium" onClick={() => setAsking(false)} disabled={action.busy}>Keep the event</Button>
         </div>
       ) : (
-        <button type="button" className={`${TEXT_ACTION} self-start`} onClick={() => setAsking(true)}>
-          Cancel event
-        </button>
+        <Button look="danger" size="medium" className="-ml-4 self-start" onClick={() => setAsking(true)}>Cancel event</Button>
       ))}
     </section>
   );

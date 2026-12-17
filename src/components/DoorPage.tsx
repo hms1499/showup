@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowLeft, Camera, Check, KeyRound, List, RefreshCw, ScanLine, UserPlus } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { createDoorQueue, type DoorGuest, judge } from "@/lib/client/door-queue";
@@ -16,7 +17,7 @@ import { Dead, EventLoading, EventMissing, EventOffline } from "./EventStates";
 import { GuestList } from "./GuestList";
 import { Scanner } from "./Scanner";
 import { SeatMap } from "./SeatMap";
-import { Button, Notice, TEXT_ACTION } from "./ui";
+import { Button, CARD, Notice, TEXT_ACTION } from "./ui";
 import { useAction } from "./useAction";
 import { type EventData, useEvent, useNow } from "./useEvent";
 
@@ -73,6 +74,7 @@ function NoKey({
   if (!organizer) {
     return (
       <Dead
+        icon={KeyRound}
         title="This device can’t check people in"
         action={<Link className={TEXT_ACTION} href={`/e/${instance}/${id}`}>See {data.event.input.title}</Link>}
       >
@@ -84,11 +86,12 @@ function NoKey({
   }
   return (
     <Dead
+      icon={KeyRound}
       title="Set up this device"
       action={
         <>
-          <Button onClick={setUp} disabled={action.busy}>{action.busy ? "Setting up" : "Set up this device"}</Button>
-          <p role="status">
+          <Button onClick={setUp} busy={action.busy}>{action.busy ? "Setting up" : "Set up this device"}</Button>
+          <p role="status" className={action.state === "failed" ? "font-semibold text-alert" : "text-soft"}>
             {action.state === "failed" ? action.message : action.busy ? "This takes about 10 seconds." : ""}
           </p>
         </>
@@ -168,10 +171,13 @@ function Desk({
   const at = (unix: number) => formatWhen(unix, event.input.timezone);
 
   return (
-    <main className="mx-auto grid w-full max-w-6xl flex-1 content-start gap-x-16 gap-y-5 px-5 pt-1 pb-8 lg:grid-cols-[minmax(0,1fr)_26rem] lg:pt-6">
-      <div className="flex flex-wrap items-center justify-between gap-x-6 lg:col-span-2">
-        <h1 className="text-lg lg:text-xl">{event.input.title}</h1>
-        <Link className={TEXT_ACTION} href={`/e/${instance}/${id}`}>Close check-in</Link>
+    <main className="page grid flex-1 content-start items-start gap-x-8 gap-y-5 pt-4 pb-16 lg:grid-cols-[minmax(0,1fr)_28rem] lg:pt-8">
+      <div className="lg:col-span-2">
+        <Link className={`${TEXT_ACTION} text-sm`} href={`/e/${instance}/${id}`}>
+          <ArrowLeft aria-hidden className="size-4" />
+          Close check-in
+        </Link>
+        <h1 className="text-2xl lg:text-3xl">{event.input.title}</h1>
       </div>
       {!view.canCheckIn && (
         <div className="lg:col-span-2">
@@ -185,11 +191,16 @@ function Desk({
         </div>
       )}
 
-      <section aria-label="At the door" className="flex flex-col gap-5">
+      <section aria-label="At the door" className={`${CARD} flex min-w-0 flex-col gap-5`}>
         {view.canCheckIn && camera === "on" && (
           <div className={screen === "camera" ? "" : "hidden lg:block"}>
             <Scanner onScan={take} onBlocked={() => { setCamera("blocked"); setScreen("list"); }} />
           </div>
+        )}
+        {view.canCheckIn && camera === "unset" && (
+          <Button look="quiet" className="max-lg:hidden" icon={Camera} onClick={() => setCamera("on")}>
+            Scan with this computer’s camera
+          </Button>
         )}
         {camera === "blocked" && <Notice>The camera isn’t available. Use the guest list instead.</Notice>}
         <div role="status" aria-live="assertive" className="empty:hidden">
@@ -197,13 +208,13 @@ function Desk({
             <Notice tone="problem"><strong className="text-lg">{problem}</strong></Notice>
           ) : (
             newest && (
-              <div className="flex items-center gap-5">
-                <span className="seat size-24 shrink-0 bg-mine text-2xl font-extrabold">{newest.spot}</span>
+              <div className={`flex items-center gap-4 rounded-control p-4 ${newest.state === "failed" ? "bg-alert-tint" : "bg-here-tint"}`}>
+                <span aria-hidden className="seat size-16 shrink-0 bg-mine text-2xl font-bold">{newest.spot}</span>
                 <div className="min-w-0">
-                  <p className="text-xl font-extrabold tracking-tight [overflow-wrap:anywhere]">
+                  <p className="text-xl font-bold tracking-tight [overflow-wrap:anywhere]">
                     {newest.name || `Spot ${newest.spot}`} is here
                   </p>
-                  <p className={`text-lg font-semibold ${newest.state === "failed" ? "text-alert" : "text-here"}`}>
+                  <p className={`font-semibold ${newest.state === "failed" ? "text-alert" : "text-here"}`}>
                     {newest.state === "returned"
                       ? `${money} returned`
                       : newest.state === "returning"
@@ -215,12 +226,25 @@ function Desk({
             )
           )}
         </div>
-        <div className="flex flex-wrap items-baseline justify-between gap-x-6">
-          <p className="text-lg font-extrabold">{arrived.size} of {guests.length} arrived</p>
-          <p role="status">Returning deposits: {returning}</p>
+        <div>
+          <div className="flex flex-wrap items-baseline justify-between gap-x-6">
+            <p className="text-xl font-bold tracking-tight tabular-nums">{arrived.size} of {guests.length} arrived</p>
+            <p role="status" className="text-sm text-soft tabular-nums">Returning deposits: {returning}</p>
+          </div>
+          <div aria-hidden className="mt-3 h-2 overflow-hidden rounded-full bg-pale">
+            <div
+              className="h-full origin-left rounded-full bg-here transition-transform duration-300 ease-out"
+              style={{ transform: `scaleX(${guests.length ? arrived.size / guests.length : 0})` }}
+            />
+          </div>
         </div>
         {offline && <Notice tone="problem">Can’t reach the network. Keep this page open.</Notice>}
-        <Button look="dark" className="lg:hidden" onClick={() => setScreen(screen === "camera" ? "list" : "camera")}>
+        <Button
+          look="dark"
+          className="lg:hidden"
+          icon={screen === "camera" ? List : ScanLine}
+          onClick={() => setScreen(screen === "camera" ? "list" : "camera")}
+        >
           {screen === "camera" ? "Guest list" : "Scan tickets"}
         </Button>
         <div className={screen === "camera" ? "" : "hidden lg:block"}>
@@ -232,27 +256,24 @@ function Desk({
             label={`Seat map. ${arrived.size} of ${guests.length} arrived.`}
           />
         </div>
-        {view.canCheckIn && camera !== "on" && (
-          <Button look="quiet" className="hidden lg:inline-flex" onClick={() => setCamera("on")}>
-            Scan with this computer’s camera
-          </Button>
-        )}
       </section>
 
-      <section aria-label="Guest list" className={`flex flex-col gap-6 ${screen === "list" ? "" : "hidden lg:flex"}`}>
+      <section aria-label="Guest list" className={`${CARD} min-w-0 flex-col gap-5 ${screen === "list" ? "flex" : "hidden lg:flex"}`}>
         <GuestList {...{ guests, items, names, money }} closed={!view.canCheckIn} onCheckIn={admit} onTicket={take} />
-        <div>
-          <button
-            type="button"
-            className={TEXT_ACTION}
+        <div className="border-t border-line pt-3">
+          <Button
+            look="ghost"
+            size="medium"
+            className="-ml-4"
+            icon={copied ? Check : UserPlus}
             onClick={() =>
               navigator.clipboard.writeText(doorLink(location.origin, instance, id, doorKey))
                 .then(() => setCopied(true), () => setCopied(false))
             }
           >
             Copy a door link for a helper
-          </button>
-          <p role="status" className="text-sm">
+          </Button>
+          <p role="status" className="text-sm text-soft">
             {copied ? "Copied. Whoever has this link can check guests in, so send it only to people helping you." : ""}
           </p>
           {organizer && view.canCheckIn && <ReplaceLink {...{ instance, id, refresh }} waiting={returning > 0} />}
@@ -267,14 +288,18 @@ function ReplaceLink({ instance, id, refresh, waiting }: Path & { refresh: () =>
   const { action, setUp } = useNewDoorKey({ instance, id, refresh });
   const [asking, setAsking] = useState(false);
   if (!asking) {
-    return <button type="button" className={TEXT_ACTION} onClick={() => setAsking(true)}>Replace the door link</button>;
+    return (
+      <Button look="ghost" size="medium" className="-ml-4" icon={RefreshCw} onClick={() => setAsking(true)}>
+        Replace the door link
+      </Button>
+    );
   }
   return (
     <div className="mt-3 flex flex-col gap-3">
       <p>Replace the door link? Links you sent before stop working, and your helpers need the new one.</p>
-      <Button look="dark" onClick={setUp} disabled={action.busy || waiting}>Replace the door link</Button>
-      <Button look="quiet" onClick={() => setAsking(false)} disabled={action.busy}>Keep the current link</Button>
-      <p role="status">
+      <Button look="dark" size="medium" onClick={setUp} busy={action.busy} disabled={waiting}>Replace the door link</Button>
+      <Button look="quiet" size="medium" onClick={() => setAsking(false)} disabled={action.busy}>Keep the current link</Button>
+      <p role="status" className={action.state === "failed" ? "font-semibold text-alert" : "text-sm text-soft"}>
         {action.state === "failed"
           ? action.message
           : action.busy

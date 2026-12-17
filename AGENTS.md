@@ -28,4 +28,6 @@ cargo clippy --all-targets -- -D warnings && cargo test   # contracts, rustup in
 pnpm playwright install chromium && pnpm test:e2e         # browser tests on real testnet, about 12 minutes
 ```
 
+Read `DESIGN.md` before changing the interface, and check `/design` afterwards.
+
 The README explains the rules, the design and the known limits.

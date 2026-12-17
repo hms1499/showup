@@ -40,6 +40,12 @@ describe("formatWhen", () => {
     expect(text).toMatch(/CET|GMT\+1/);
   });
 
+  it("gives a range when there is an end", () => {
+    const text = formatWhen(utc("2027-01-20T17:00Z"), "Europe/Berlin", "en-GB", utc("2027-01-20T20:30Z"));
+    expect(text).toMatch(/18:00\s*–\s*21:30/);
+    expect(text.match(/20 Jan/g)).toHaveLength(1);
+  });
+
   it("falls back to UTC for a zone this browser doesn't know", () => {
     expect(formatWhen(utc("2027-01-20T17:00Z"), "Mars/Olympus", "en-GB")).toContain("UTC");
   });

@@ -1,9 +1,9 @@
 "use client";
 
+import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { type RecentEvent, recentEvents } from "@/lib/client/recent";
-import { TEXT_ACTION } from "./ui";
 
 export function RecentEvents() {
   const [events, setEvents] = useState<RecentEvent[]>([]);
@@ -11,15 +11,23 @@ export function RecentEvents() {
   useEffect(() => void Promise.resolve().then(() => setEvents(recentEvents())), []);
   if (events.length === 0) return null;
   return (
-    <section>
-      <h2 className="text-lg">Opened on this device</h2>
-      <ul>
-        {events.map(({ instance, id, title }) => (
-          <li key={`${instance}${id}`}>
-            <Link className={TEXT_ACTION} href={`/e/${instance}/${id}`}>{title}</Link>
-          </li>
-        ))}
-      </ul>
+    <section className="border-b border-line bg-white">
+      <div className="page py-8">
+        <h2 className="text-xl">Opened on this device</h2>
+        <ul className="mt-3 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
+          {events.map(({ instance, id, title }) => (
+            <li key={`${instance}${id}`}>
+              <Link
+                className="-mx-3 flex min-h-12 items-center justify-between gap-3 rounded-control px-3 font-semibold transition-colors hover:bg-pale"
+                href={`/e/${instance}/${id}`}
+              >
+                <span className="truncate">{title}</span>
+                <ChevronRight aria-hidden className="size-5 shrink-0 text-soft" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
     </section>
   );
 }

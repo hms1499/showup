@@ -36,7 +36,7 @@ export function Scanner({ onScan, onBlocked }: { onScan: (text: string) => void;
   }, []);
 
   return (
-    <div className="relative h-64 overflow-hidden rounded-[24px_24px_10px_10px] bg-ink lg:h-72">
+    <div className="relative h-64 overflow-hidden rounded-control bg-ink lg:h-72">
       <video ref={video} muted playsInline aria-label="Camera" className="size-full object-cover" />
       <svg
         aria-hidden viewBox="0 0 100 100" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round"

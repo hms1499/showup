@@ -14,13 +14,25 @@ export async function saveTicketImage(ticket: {
   const font = getComputedStyle(document.body).fontFamily;
   pen.fillStyle = "#fff";
   pen.fillRect(0, 0, 1080, 1600);
+  // The same stub as on the page: ink, with the seat in amber.
   pen.fillStyle = "#151a45";
-  pen.font = `800 64px ${font}`;
-  pen.fillText(ticket.title, 80, 130, 920);
+  pen.fillRect(0, 0, 1080, 480);
+  pen.fillStyle = "#ffb61a";
+  pen.beginPath();
+  pen.roundRect(80, 90, 300, 300, [102, 102, 42, 42]);
+  pen.fill();
+  pen.fillStyle = "#151a45";
+  pen.textAlign = "center";
+  pen.font = `700 150px ${font}`;
+  pen.fillText(String(ticket.spot), 230, 292, 270);
+  pen.textAlign = "left";
+  pen.fillStyle = "#fff";
+  pen.font = `700 84px ${font}`;
+  pen.fillText(`Spot ${ticket.spot}`, 430, 190, 570);
+  pen.font = `600 48px ${font}`;
+  pen.fillText(ticket.title, 430, 275, 570);
   pen.font = `400 40px ${font}`;
-  pen.fillText(ticket.when, 80, 200, 920);
-  pen.font = `800 200px ${font}`;
-  pen.fillText(`Spot ${ticket.spot}`, 80, 440, 920);
+  pen.fillText(ticket.when, 430, 340, 570);
 
   const { size, data } = encode(ticket.code, { border: 2 });
   const cell = Math.floor(920 / size);

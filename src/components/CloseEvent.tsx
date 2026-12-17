@@ -5,7 +5,7 @@ import { showup } from "@/lib/client/showup";
 import type { Instance } from "@/lib/config";
 import { type describe, graceEnds } from "@/lib/event-view";
 import { formatDollars } from "@/lib/money";
-import { Button, Notice } from "./ui";
+import { Button, CARD, Notice } from "./ui";
 import { useAction } from "./useAction";
 import type { EventData } from "./useEvent";
 
@@ -44,14 +44,14 @@ export function CloseEvent({
   }
 
   return (
-    <div id="close-event" className="flex flex-col items-start gap-4 rounded-panel bg-pale p-6 [--color-quiet:#fff]">
+    <div id="close-event" className={`${CARD} flex flex-col items-start gap-4`}>
       <h2 className="text-xl">{settling ? "Close this event" : "Return the deposits"}</h2>
-      <p>
+      <p className="max-w-prose text-soft">
         {settling
           ? `${several ? `${event.held} guests weren’t` : "1 guest wasn’t"} checked in. Closing the event sends their ${total} to ${fund}. Anyone can do this.`
           : `${several ? `${event.held} deposits of ${money} are` : `1 deposit of ${money} is`} due back. Anyone can send ${several ? "them" : "it"}.`}
       </p>
-      <Button onClick={close} disabled={action.busy || tooSoon}>
+      <Button onClick={close} busy={action.busy} disabled={tooSoon}>
         {action.busy ? "Working on it" : settling ? "Close this event" : several ? "Return all deposits" : "Return the deposit"}
       </Button>
       <div role="status" className="empty:hidden">

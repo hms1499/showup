@@ -20,6 +20,7 @@ test("pages anyone can open", async ({ page }) => {
     ["/", "Create an event"],
     ["/new", "What guests will see"],
     ["/demo", "Start the demo"],
+    ["/design", "Design system"],
     [`/e/fast/${deployments.finishedDemo}`, "This event is over."],
     ["/e/nope/1", "We can’t find this event"],
   ];

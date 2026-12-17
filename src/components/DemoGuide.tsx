@@ -1,12 +1,12 @@
 "use client";
 
-import Link from "next/link";
+import { ArrowDown, Check, ScanLine, X } from "lucide-react";
 import { useState } from "react";
 import { addPretendGuests, pretendGuests } from "@/lib/client/pretend-guests";
 import type { Guest } from "@/lib/client/showup";
 import { demoSteps, type DemoStep, formatLeft } from "@/lib/demo";
 import { cutoffAt, type describe, graceEnds } from "@/lib/event-view";
-import { Button, ButtonLink, TEXT_ACTION } from "./ui";
+import { Button, ButtonLink } from "./ui";
 import type { EventData } from "./useEvent";
 
 /** Walks one person through both sides of an event that lasts minutes. */
@@ -33,43 +33,51 @@ export function DemoGuide({
   const finished = steps.every((step) => step.state === "done" || step.state === "missed");
 
   return (
-    <section aria-label="Demo guide" className="mt-4 mb-8 rounded-panel bg-ink p-6 text-white lg:p-8">
-      <h2 className="text-xl">{finished ? "That’s the whole life of an event" : "Run this event yourself"}</h2>
-      <p className="mt-3 max-w-prose">
+    <section aria-label="Demo guide" className="on-ink mb-8 grid gap-x-12 gap-y-5 rounded-card bg-ink p-5 text-white shadow-card sm:p-6 lg:mb-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:p-8">
+      <div>
+      <h2 className="text-2xl">{finished ? "That’s the whole life of an event" : "Run this event yourself"}</h2>
+      <p className="mt-3 max-w-prose text-white/85">
         {finished
           ? "A real event works the same way, with a day instead of seconds for each deadline."
           : "It starts 3 minutes after you made it and lasts 30 seconds. Real events give people a day where this one gives them seconds."}
       </p>
-      <ol className="mt-5 flex flex-col gap-1">
+      {finished && (
+        <div className="mt-5 flex flex-wrap gap-3">
+          <ButtonLink size="medium" href="/new">Create a real event</ButtonLink>
+          <ButtonLink size="medium" href="/demo" look="quiet">Run the demo again</ButtonLink>
+        </div>
+      )}
+      </div>
+      <ol className="flex flex-col gap-1">
         {steps.map((step, i) => (
           <li
             key={step.id}
             aria-current={step.state === "now" ? "step" : undefined}
-            className={`flex gap-4 rounded-control p-3 ${step.state === "now" ? "bg-white text-ink" : ""}`}
+            className={`flex gap-4 rounded-control px-3 ${step.state === "now" ? "bg-white py-4 text-ink" : "py-1.5"}`}
           >
             <span
               className={`seat size-9 shrink-0 ${
-                step.state === "done" ? "bg-here text-white" : step.state === "now" ? "bg-mine" : "bg-white/15"
+                step.state === "done" ? "bg-here text-white" : step.state === "now" ? "bg-mine" : "bg-white/12"
               }`}
             >
-              {i + 1}
+              {step.state === "done" ? (
+                <Check aria-hidden className="size-5" />
+              ) : step.state === "missed" ? (
+                <X aria-hidden className="size-5" />
+              ) : (
+                i + 1
+              )}
             </span>
             <div className="min-w-0 flex-1">
               <div className="flex min-h-9 flex-wrap items-center justify-between gap-x-4">
-                <strong>{TITLES[step.id]}</strong>
-                <span className="tabular-nums">{clock(step, now)}</span>
+                <strong className="font-semibold">{TITLES[step.id]}</strong>
+                <span className={`text-sm tabular-nums ${step.state === "now" ? "text-soft" : "text-white/80"}`}>{clock(step, now)}</span>
               </div>
               {step.state === "now" && <Now {...{ step, id, refresh }} />}
             </div>
           </li>
         ))}
       </ol>
-      {finished && (
-        <div className="mt-5 flex flex-wrap gap-3">
-          <ButtonLink href="/new">Create a real event</ButtonLink>
-          <ButtonLink href="/demo" look="quiet">Run the demo again</ButtonLink>
-        </div>
-      )}
     </section>
   );
 }
@@ -102,41 +110,45 @@ function Now({ step, id, refresh }: { step: DemoStep; id: number; refresh: () =>
       return (
         <>
           <p>They’re simulated: two throwaway accounts that put down real test deposits.</p>
-          <Button small className="mt-3" onClick={add} disabled={state === "busy"}>
+          <Button size="medium" className="mt-3" onClick={add} busy={state === "busy"}>
             {state === "busy" ? "Adding them, about 20 seconds" : "Add two pretend guests"}
           </Button>
-          <p role="status">{state === "failed" ? "That didn’t work. Try again." : ""}</p>
+          <p role="status" className="text-sm font-semibold text-alert">{state === "failed" ? "That didn’t work. Try again." : ""}</p>
         </>
       );
     case "save":
       return (
         <>
           <p>You’re the organizer and a guest at once, so use the same button your guests would.</p>
-          <a className={TEXT_ACTION} href="#your-spot">Go to “Save my spot”</a>
+          <Go href="#your-spot">Go to “Save my spot”</Go>
         </>
       );
     case "give-up":
       return (
         <>
           <p>Or keep it, if you’d like to be the one who shows up.</p>
-          <a className={TEXT_ACTION} href="#your-spot">Go to your ticket</a>
+          <Go href="#your-spot">Go to your ticket</Go>
         </>
       );
     case "check-in":
       return (
         <>
           <p>Open check-in, pick a guest from the list, and watch their $5 go back. Leave the other one out.</p>
-          <Link className={TEXT_ACTION} href={`/door/fast/${id}`}>Open check-in</Link>
+          <ButtonLink className="mt-3" size="medium" icon={ScanLine} href={`/door/fast/${id}`}>Open check-in</ButtonLink>
         </>
       );
     case "close":
       return (
         <>
           <p>The missing guest’s $5 goes to the fund, not to you.</p>
-          <a className={TEXT_ACTION} href="#close-event">Go to “Close this event”</a>
+          <Go href="#close-event">Go to “Close this event”</Go>
         </>
       );
   }
+}
+
+function Go({ href, children }: { href: string; children: string }) {
+  return <ButtonLink className="mt-3" size="medium" look="quiet" icon={ArrowDown} href={href}>{children}</ButtonLink>;
 }
 
 function countPretend(id: number, guests: Guest[]): number {

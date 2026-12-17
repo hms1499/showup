@@ -1,5 +1,6 @@
 "use client";
 
+import { Copy, Fingerprint, Undo2 } from "lucide-react";
 import { useRef, useState } from "react";
 import { showup } from "@/lib/client/showup";
 import type { Instance } from "@/lib/config";
@@ -9,7 +10,7 @@ import { formatWhen } from "@/lib/time";
 import { useAccount } from "./Account";
 import { Proof } from "./Proof";
 import { TicketCard } from "./TicketCard";
-import { Button, Notice, TEXT_ACTION } from "./ui";
+import { Button, CARD, Notice } from "./ui";
 import { useAction } from "./useAction";
 import type { EventData } from "./useEvent";
 
@@ -105,15 +106,15 @@ export function ReservePanel({
     return (
       <Panel>
         <TicketCard {...{ instance, id, attendee, nickname }} spot={mine.spot} title={event.input.title} when={at(Number(event.input.starts_at))}>
-        <p className="flex flex-wrap items-center justify-between gap-x-4">
-          <strong>{money} deposit held</strong>
+        <p className="flex flex-wrap items-center justify-between gap-x-4 border-t border-line pt-3">
+          <strong className="text-lg">{money} deposit held</strong>
           <Proof {...{ instance, hash }} />
         </p>
         {view.phase === "needs-refunds" ? (
           <Notice tone="warning">
             {event.cancelled ? "The organizer cancelled this event." : "Nobody was checked in at this event."} Your{" "}
             {money} is due back to you.
-            <Button className="mt-3 w-full" onClick={claim} disabled={action.busy}>Get my {money} back</Button>
+            <Button className="mt-3 w-full" onClick={claim} busy={action.busy}>Get my {money} back</Button>
           </Notice>
         ) : view.phase === "closing" ? (
           <Notice tone="warning">
@@ -121,24 +122,26 @@ export function ReservePanel({
             {view.forfeitsAt ? ` After that, your ${money} goes to ${fund}.` : ""}
           </Notice>
         ) : (
-          <p>Show this at the door and get your {money} back.</p>
+          <p className="text-soft">Show this at the door and get your {money} back.</p>
         )}
         </TicketCard>
         {status}
         {view.canGiveUp &&
           (asking ? (
-            <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-3 border-t border-line pt-4">
               <p>Give up spot {mine.spot}? Your {money} comes straight back, and someone else can take the spot.</p>
-              <Button look="dark" onClick={giveUp} disabled={action.busy}>Give up my spot</Button>
-              <Button look="quiet" onClick={() => setAsking(false)} disabled={action.busy}>Keep my spot</Button>
+              <Button look="dark" size="medium" onClick={giveUp} busy={action.busy}>Give up my spot</Button>
+              <Button look="quiet" size="medium" onClick={() => setAsking(false)} disabled={action.busy}>Keep my spot</Button>
             </div>
           ) : (
-            <p className="text-sm">
-              Change of plans? You can give up your spot until {at(cutoff)}.{" "}
-              <button type="button" className={TEXT_ACTION} onClick={() => setAsking(true)}>Give up my spot</button>
-            </p>
+            <div className="border-t border-line pt-4">
+              <p className="text-sm text-soft">Change of plans? You can give up your spot until {at(cutoff)}.</p>
+              <Button look="ghost" size="medium" icon={Undo2} className="mt-1 -ml-4" onClick={() => setAsking(true)}>
+                Give up my spot
+              </Button>
+            </div>
           ))}
-        {!view.canGiveUp && view.phase === "open" && <p className="text-sm">This spot can’t be given up anymore.</p>}
+        {!view.canGiveUp && view.phase === "open" && <p className="text-sm text-soft">This spot can’t be given up anymore.</p>}
         <TestMoney />
       </Panel>
     );
@@ -168,9 +171,9 @@ export function ReservePanel({
       )}
       {view.canReserve && next && (
         <>
-          <div className="hidden items-center gap-5 lg:flex">
-            <span className="seat size-24 bg-mine text-2xl font-extrabold">{next}</span>
-            <strong className="text-xl leading-tight">This spot<br />is free</strong>
+          <div className="flex items-center gap-4">
+            <span aria-hidden className="seat size-16 shrink-0 bg-mine text-2xl font-bold">{next}</span>
+            <h2 className="text-2xl">Spot {next} is free</h2>
           </div>
           <p>
             Put down {money} to save your spot. Show up and get it back. If you don’t come, it goes to {fund}.
@@ -178,20 +181,18 @@ export function ReservePanel({
           {lastCall ? (
             <Notice tone="warning">This spot can’t be given up. It’s too close to the start.</Notice>
           ) : (
-            <p className="text-sm">Change of plans? You can give up your spot until {at(cutoff)}.</p>
+            <p className="text-sm text-soft">Change of plans? You can give up your spot until {at(cutoff)}.</p>
           )}
           {status}
           <SaveButton main={!view.isOrganizer} busy={action.busy} ready={known} money={money} onSave={() => save(signUp)} />
           {known && !me && !action.busy && (
-            <button type="button" className={`${TEXT_ACTION} self-start text-sm`} onClick={() => save(signIn)}>
-              I’ve used ShowUp before
-            </button>
+            <Button look="ghost" size="medium" onClick={() => save(signIn)}>I’ve used ShowUp before</Button>
           )}
         </>
       )}
       {!view.canReserve && view.spot === "none" && (
         <>
-          <p className="text-lg font-semibold">{CLOSED[view.phase] ?? "Every spot is taken."}</p>
+          <p className="text-xl font-bold tracking-tight">{CLOSED[view.phase] ?? "Every spot is taken."}</p>
           {view.phase === "settled" && <Outcome {...{ data, money, fund }} />}
           {view.phase !== "open" && <Proof instance={instance} />}
           {view.phase === "open" && <p>If someone gives up their spot before {at(cutoff)}, it shows here.</p>}
@@ -210,7 +211,7 @@ function Outcome({ data: { event, guests }, money, fund }: { data: EventData; mo
   const people = (n: number) => (n === 1 ? "1 guest" : `${n} guests`);
   if (guests.length === 0) return null;
   return (
-    <p>
+    <p className="text-soft">
       {back > 0 && `${people(back)} got their ${money} back. `}
       {missed > 0 && `${people(missed)} didn’t come, so ${missed === 1 ? `that ${money}` : `${money} each`} went to ${fund}.`}
     </p>
@@ -231,7 +232,7 @@ function Panel({ children }: { children: React.ReactNode }) {
     <section
       id="your-spot"
       aria-label="Your spot"
-      className="flex flex-col gap-4 lg:[--color-quiet:#fff] lg:gap-5 lg:rounded-panel lg:bg-pale lg:p-8"
+      className={`${CARD} flex flex-col gap-4 overflow-hidden`}
     >
       {children}
     </section>
@@ -252,26 +253,25 @@ function SaveButton({
     return (
       <Notice tone="problem">
         This browser can’t save a spot. Copy the link and open it in Safari or Chrome.
-        <button
-          type="button"
-          className={`${TEXT_ACTION} block`}
+        <Button
+          look="quiet"
+          size="medium"
+          icon={Copy}
+          className="mt-3"
           onClick={() => void navigator.clipboard?.writeText(location.href)}
         >
           Copy the link
-        </button>
+        </Button>
       </Notice>
     );
   }
   return (
-    // Stays within reach of a thumb while the seats scroll.
-    <div className={main ? "sticky bottom-0 -mx-5 bg-white px-5 py-3 lg:static lg:mx-0 lg:bg-transparent lg:p-0" : ""}>
-      <Button look={main ? "main" : "quiet"} className="w-full" onClick={onSave} disabled={busy || !ready}>
-        {busy ? "Saving your spot" : `Save my spot, ${money}`}
-      </Button>
-    </div>
+    <Button look={main ? "main" : "quiet"} icon={Fingerprint} className="w-full" onClick={onSave} busy={busy} disabled={!ready}>
+      {busy ? "Saving your spot" : `Save my spot, ${money}`}
+    </Button>
   );
 }
 
 function TestMoney() {
-  return <p className="text-sm">Test money only</p>;
+  return <p className="text-sm text-soft">Test money only</p>;
 }

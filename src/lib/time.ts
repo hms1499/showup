@@ -20,13 +20,13 @@ function offsetMs(instant: number, timeZone: string): number {
   );
 }
 
-/** Date and time on the clocks of `timeZone`, with the zone's short name. */
-export function formatWhen(unix: number, timeZone: string, locale?: string): string {
+/** Date and time on the clocks of `timeZone`, with the zone's short name. With `until`, from one to the other. */
+export function formatWhen(unix: number, timeZone: string, locale?: string, until = unix): string {
   const format = (zone: string) =>
     new Intl.DateTimeFormat(locale, {
       timeZone: zone, weekday: "short", day: "numeric", month: "short",
       hour: "numeric", minute: "2-digit", timeZoneName: "short",
-    }).format(unix * 1000);
+    }).formatRange(unix * 1000, until * 1000);
   try {
     return format(timeZone);
   } catch {

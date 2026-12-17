@@ -67,7 +67,7 @@ Browser ── passkey ──► the guest's own contract account
 | `contracts/showup` | The deposit rules, with tests for each path and a randomized balance check |
 | `contracts/test-dollar` | Play money with a daily faucet |
 | `src/lib` | App logic. `client/` runs in the browser, `server/` on the server |
-| `src/components` | The interface |
+| `src/components` | The interface. The rules are in [DESIGN.md](DESIGN.md), and [/design](https://goshowup.vercel.app/design) shows every part |
 | `e2e` | Playwright tests that use real testnet and virtual passkeys |
 
 ## What Stellar makes possible

@@ -1,33 +1,57 @@
+import { CircleAlert, CircleCheck, Info, LoaderCircle, type LucideIcon, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { type ComponentProps, type ReactNode, useId } from "react";
 
 const LOOKS = {
-  main: "bg-mine text-ink hover:bg-[#ffc547]",
-  dark: "bg-ink text-white hover:bg-[#2a3170]",
-  quiet: "bg-quiet text-ink hover:bg-[#d8def6]",
+  main: "bg-mine text-ink hover:bg-mine-strong",
+  dark: "bg-ink text-white hover:bg-ink-raised",
+  quiet: "bg-white text-ink ring-1 ring-inset ring-edge/60 hover:bg-pale hover:ring-edge",
+  ghost: "text-ink hover:bg-pale",
+  danger: "text-alert hover:bg-alert-tint",
+};
+const SIZES = {
+  large: "min-h-13 px-6 py-3 text-lg",
+  medium: "min-h-11 px-4 py-2",
 };
 const SHAPE =
-  "inline-flex items-center justify-center rounded-control text-center font-semibold " +
-  "transition-colors disabled:cursor-not-allowed disabled:bg-quiet disabled:text-ink/75";
+  "inline-flex items-center justify-center gap-2 rounded-control text-center font-semibold " +
+  "transition-[background-color,box-shadow,transform] duration-150 active:translate-y-px " +
+  "disabled:cursor-not-allowed disabled:bg-pale disabled:text-soft disabled:ring-0 disabled:active:translate-y-0";
 
-const LARGE = "min-h-14 px-6 py-3 text-lg";
-const SMALL = "min-h-11 px-4 py-2";
-
-type Look = { look?: keyof typeof LOOKS };
+interface Look {
+  look?: keyof typeof LOOKS;
+  size?: keyof typeof SIZES;
+  icon?: LucideIcon;
+}
+const buttonClass = ({ look = "main", size = "large" }: Look, extra = "") =>
+  `${SHAPE} ${SIZES[size]} ${LOOKS[look]} ${extra}`;
 
 export function Button({
-  look = "main", small = false, className = "", ...props
-}: ComponentProps<"button"> & Look & { small?: boolean }) {
-  return <button type="button" className={`${SHAPE} ${small ? SMALL : LARGE} ${LOOKS[look]} ${className}`} {...props} />;
+  look, size, icon: Icon, busy = false, className, children, disabled, ...props
+}: ComponentProps<"button"> & Look & { /** Working on it: can't be pressed, and shows so. */ busy?: boolean }) {
+  return (
+    <button type="button" className={buttonClass({ look, size }, className)} disabled={disabled || busy} {...props}>
+      {busy ? <LoaderCircle aria-hidden className="size-5 shrink-0 animate-spin" /> : Icon && <Icon aria-hidden className="size-5 shrink-0" />}
+      {children}
+    </button>
+  );
 }
 
-export function ButtonLink({ look = "main", className = "", ...props }: ComponentProps<typeof Link> & Look) {
-  return <Link className={`${SHAPE} ${LARGE} ${LOOKS[look]} ${className}`} {...props} />;
+export function ButtonLink({ look, size, icon: Icon, className, children, ...props }: ComponentProps<typeof Link> & Look) {
+  return (
+    <Link className={buttonClass({ look, size }, className)} {...props}>
+      {Icon && <Icon aria-hidden className="size-5 shrink-0" />}
+      {children}
+    </Link>
+  );
 }
 
-/** A small action inside text or a header, still 44 px tall to touch. */
+/** A link or small action beside text, still 44 px tall to touch. */
 export const TEXT_ACTION =
-  "inline-flex min-h-11 items-center underline underline-offset-4 hover:decoration-2";
+  "inline-flex min-h-11 items-center gap-1.5 font-semibold text-taken underline-offset-4 hover:underline";
+
+/** White on the canvas. Never put one inside another. */
+export const CARD = "rounded-card bg-white p-5 shadow-card ring-1 ring-line sm:p-6";
 
 export function Field({
   label,
@@ -56,18 +80,19 @@ export function Field({
       {children({
         id,
         className:
-          "min-h-14 w-full min-w-0 rounded-[14px_14px_6px_6px] border-2 border-ink bg-white px-4 text-lg " +
-          "aria-invalid:border-alert",
+          "min-h-12 w-full min-w-0 rounded-control border border-edge bg-white px-3.5 transition-colors " +
+          "hover:border-ink aria-invalid:border-alert aria-invalid:bg-alert-tint",
         "aria-invalid": Boolean(error),
         "aria-describedby": described || undefined,
       })}
       {hint && (
-        <p id={`${id}-hint`} className="text-sm">
+        <p id={`${id}-hint`} className="text-sm text-soft empty:hidden">
           {hint}
         </p>
       )}
       {error && (
-        <p id={`${id}-error`} className="text-sm font-semibold text-alert">
+        <p id={`${id}-error`} className="flex items-start gap-1.5 text-sm font-semibold text-alert">
+          <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
           {error}
         </p>
       )}
@@ -76,13 +101,39 @@ export function Field({
 }
 
 const TONES = {
-  info: "bg-quiet text-ink",
-  good: "bg-here text-white",
-  // Not filled: a filled amber box is a button.
-  warning: "bg-white text-ink ring-3 ring-inset ring-mine",
-  problem: "bg-white text-ink ring-3 ring-inset ring-alert",
+  info: { box: "bg-pale", mark: "text-taken", Icon: Info },
+  good: { box: "bg-here-tint", mark: "text-here", Icon: CircleCheck },
+  warning: { box: "bg-mine-tint", mark: "text-mine-text", Icon: TriangleAlert },
+  problem: { box: "bg-alert-tint", mark: "text-alert", Icon: CircleAlert },
 };
+type Tone = keyof typeof TONES;
 
-export function Notice({ tone = "info", children }: { tone?: keyof typeof TONES; children: ReactNode }) {
-  return <div className={`rounded-control px-5 py-4 ${TONES[tone]}`}>{children}</div>;
+export function Notice({ tone = "info", children }: { tone?: Tone; children: ReactNode }) {
+  const { box, mark, Icon } = TONES[tone];
+  return (
+    <div className={`flex gap-3 rounded-control px-4 py-3 text-ink ${box}`}>
+      <Icon aria-hidden className={`mt-0.5 size-5 shrink-0 ${mark}`} />
+      <div className="min-w-0 flex-1">{children}</div>
+    </div>
+  );
+}
+
+/** One or two words about a state. */
+export function Chip({ tone = "info", children }: { tone?: Tone; children: ReactNode }) {
+  const { box, mark } = TONES[tone];
+  return (
+    <span className={`inline-flex min-h-7 items-center rounded-full px-3 text-sm font-semibold ${box} ${mark}`}>
+      {children}
+    </span>
+  );
+}
+
+/** A line of facts led by an icon, inside a `<ul>`. */
+export function Fact({ icon: Icon, children }: { icon: LucideIcon; children: ReactNode }) {
+  return (
+    <li className="flex gap-3">
+      <Icon aria-hidden className="mt-0.5 size-5 shrink-0 text-taken" />
+      <div className="min-w-0 [overflow-wrap:anywhere]">{children}</div>
+    </li>
+  );
 }

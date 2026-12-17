@@ -1,3 +1,4 @@
+import { ArrowUpRight } from "lucide-react";
 import { contractIdFor, type Instance } from "@/lib/config";
 import { TEXT_ACTION } from "./ui";
 
@@ -13,6 +14,7 @@ export function Proof({ instance, hash }: { instance: Instance; hash?: string })
       rel="noreferrer"
     >
       View proof
+      <ArrowUpRight aria-hidden className="size-4" />
     </a>
   );
 }

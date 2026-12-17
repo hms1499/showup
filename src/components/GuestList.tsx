@@ -1,5 +1,6 @@
 "use client";
 
+import { Check, LoaderCircle } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import type { DoorGuest, DoorItem } from "@/lib/client/door-queue";
 import type { Guest } from "@/lib/client/showup";
@@ -43,28 +44,34 @@ export function GuestList({
             )}
           </Field>
         </div>
-        <Button type="submit" look="dark" disabled={!wanted || closed}>Check in</Button>
+        <Button type="submit" look="dark" size="medium" className="min-h-12" disabled={!wanted || closed}>Check in</Button>
       </form>
-      {guests.length === 0 && <p>Nobody has saved a spot yet.</p>}
-      {guests.length > 0 && shown.length === 0 && <p>No guest has spot {wanted}.</p>}
-      <ul aria-label="Guests">
+      {guests.length === 0 && <p className="py-6 text-center text-soft">Nobody has saved a spot yet. Guests appear here as soon as they do.</p>}
+      {guests.length > 0 && shown.length === 0 && <p className="py-6 text-center text-soft">No guest has spot {wanted}.</p>}
+      <ul aria-label="Guests" className="divide-y divide-line">
         {shown.map((guest) => {
           const item = itemOf.get(guest.address);
           const returned = guest.status !== "Reserved" || item?.state === "returned";
           return (
-            <li key={guest.spot} className="flex min-h-16 items-center gap-4 border-b-2 border-pale py-2">
+            <li key={guest.spot} className="flex min-h-16 items-center gap-4 py-2">
               <span className={`seat size-11 shrink-0 text-white ${returned || item?.state === "returning" ? "bg-here" : "bg-taken"}`}>
                 {guest.spot}
               </span>
-              <span className="min-w-0 flex-1 truncate">{item?.name ?? names.get(guest.address)}</span>
+              <span className="min-w-0 flex-1 truncate">{item?.name || names.get(guest.address) || `Spot ${guest.spot}`}</span>
               {returned ? (
-                <span className="font-semibold text-here">{money} returned</span>
+                <span className="inline-flex items-center gap-1.5 font-semibold text-here">
+                  <Check aria-hidden className="size-5" />
+                  {money} returned
+                </span>
               ) : item?.state === "returning" ? (
-                <span>Returning {money}</span>
+                <span className="inline-flex items-center gap-1.5 text-soft">
+                  <LoaderCircle aria-hidden className="size-5 animate-spin" />
+                  Returning {money}
+                </span>
               ) : (
                 <Button
-                  look="dark"
-                  small
+                  look="quiet"
+                  size="medium"
                   aria-label={item ? `Try spot ${guest.spot} again` : `Check in spot ${guest.spot}`}
                   disabled={closed}
                   onClick={() => onCheckIn({ name: names.get(guest.address), ...item, ...guest })}

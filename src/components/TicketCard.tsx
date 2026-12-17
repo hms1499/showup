@@ -1,11 +1,12 @@
 "use client";
 
+import { Download, QrCode as QrIcon, Smartphone } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { saveTicketImage } from "@/lib/client/ticket-image";
 import type { Instance } from "@/lib/config";
 import { encodeTicket, MAX_NICKNAME } from "@/lib/ticket";
 import { QrCode } from "./QrCode";
-import { Button, Field, TEXT_ACTION } from "./ui";
+import { Button, Field } from "./ui";
 
 const NICKNAME = "showup:nickname";
 
@@ -53,11 +54,19 @@ export function TicketCard({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center gap-4">
-        <span aria-hidden className="seat size-20 shrink-0 bg-mine text-2xl font-extrabold">{spot}</span>
-        <h2 className="text-xl">Spot {spot}<br />is yours</h2>
+      {/* The stub runs to the card's edges and tears off along the dashes. */}
+      <div className="relative -mx-5 -mt-5 flex items-center gap-4 bg-ink p-5 text-white sm:-mx-6 sm:-mt-6 sm:p-6">
+        <span aria-hidden className="seat size-16 shrink-0 bg-mine text-2xl font-bold text-ink">{spot}</span>
+        <div className="min-w-0">
+          <h2 className="text-2xl">Spot {spot} is yours</h2>
+          <p className="mt-1 truncate text-sm text-white/85">{title}</p>
+          <p className="text-sm text-white/85">{when}</p>
+        </div>
+        <span aria-hidden className="absolute inset-x-5 bottom-0 border-b-2 border-dashed border-white/50" />
+        <span aria-hidden className="absolute -bottom-2.5 -left-2.5 size-5 rounded-full bg-canvas" />
+        <span aria-hidden className="absolute -right-2.5 -bottom-2.5 size-5 rounded-full bg-canvas" />
       </div>
-      <div className="overflow-hidden rounded-control ring-2 ring-ink" data-testid="phone-link" data-link={phoneLink}>
+      <div className="mx-auto w-full max-w-72" data-testid="phone-link" data-link={phoneLink}>
         {phoneLink ? (
           <QrCode text={phoneLink} label="Code that opens this ticket on your phone" />
         ) : (
@@ -66,14 +75,16 @@ export function TicketCard({
       </div>
       {phoneLink ? (
         <>
-          <p>Scan this with your phone’s camera to open the ticket there.</p>
-          <Button look="quiet" onClick={() => setPhoneLink("")}>Show my ticket again</Button>
+          <p className="text-center">Scan this with your phone’s camera to open the ticket there.</p>
+          <Button look="quiet" size="medium" icon={QrIcon} onClick={() => setPhoneLink("")}>Show my ticket again</Button>
         </>
       ) : (
-        <div className="flex flex-wrap gap-x-5">
-          <button
-            type="button"
-            className={TEXT_ACTION}
+        <div className="grid gap-2 lg:grid-cols-2">
+          <Button
+            look="quiet"
+            size="medium"
+            icon={Download}
+            className="px-1! whitespace-nowrap lg:gap-1.5 lg:text-sm lg:[&>svg]:size-4"
             onClick={() =>
               saveTicketImage({ code, title, when, spot }).then(
                 () => setProblem(""),
@@ -82,10 +93,10 @@ export function TicketCard({
             }
           >
             Save ticket image
-          </button>
-          <button type="button" className={`${TEXT_ACTION} hidden lg:inline-flex`} onClick={openOnPhone}>
+          </Button>
+          <Button look="quiet" size="medium" icon={Smartphone} className="px-1! whitespace-nowrap max-lg:hidden lg:gap-1.5 lg:text-sm lg:[&>svg]:size-4" onClick={openOnPhone}>
             Open on my phone
-          </button>
+          </Button>
         </div>
       )}
       <p role="status" className="text-sm font-semibold text-alert empty:hidden">{problem}</p>
