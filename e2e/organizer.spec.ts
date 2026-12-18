@@ -76,3 +76,34 @@ test("creating twice after a lost answer makes one event", async ({ person }) =>
   await expect(page).toHaveURL(/\/e\/live\/\d+$/, { timeout: 90_000 });
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Only once");
 });
+
+test("a second event starts with an empty form", async ({ person }) => {
+  const { page } = await person();
+  const form = page.locator("main:visible");
+  const create = async (name: string) => {
+    await form.getByLabel("Event name").fill(name);
+    await form.getByLabel("Starts").fill(inputTime(3));
+    await form.getByLabel("Place").fill("Online");
+    await form.getByRole("button", { name: "Create event" }).click();
+    await expect(page).toHaveURL(/\/e\/live\/\d+$/, { timeout: 90_000 });
+    await expect(form.getByRole("heading", { level: 1 })).toHaveText(name);
+    return page.url();
+  };
+  await page.goto("/new");
+  const first = await create("First");
+  // Next kept the form we left, with everything in it.
+  await page.getByRole("contentinfo").getByRole("link", { name: "Create an event" }).click();
+  await expect(form.getByRole("button", { name: "Create event" })).toBeEnabled();
+  await expect(form.getByLabel("Event name")).toHaveValue("");
+  await expect(form.getByLabel("Time zone of the event")).toHaveValue("Europe/Berlin");
+  expect(await create("Second")).not.toBe(first);
+});
+
+test("an event nobody came to says so", async ({ page, makeEvent }) => {
+  const event = await makeEvent({ startsIn: 75, length: 1 });
+  await scriptedGuest(event);
+  await page.goto(event.path);
+  await expect(page.getByRole("button", { name: "Return the deposit" })).toBeEnabled({ timeout: 200_000 });
+  await expect(page.getByText("This event is over. Nobody was checked in, so deposits go back to the guests.")).toBeVisible();
+  await expect(page.getByText("This event isn’t happening.")).toHaveCount(0);
+});

@@ -89,13 +89,18 @@ function Loaded({
       )}
       {instance === "fast" && view.isOrganizer && <DemoGuide {...{ id, data, view, now, refresh }} />}
       <div className="grid gap-x-10 gap-y-7 lg:grid-cols-[minmax(0,23.75rem)_minmax(0,1fr)]">
-        {/* A phone shows the room first, until there is a ticket or an event to look after. */}
-        <section aria-label="The room" className={`min-w-0 self-start lg:sticky lg:top-6 ${mine || view.isOrganizer ? "max-lg:order-last" : ""}`}>
-          <div className="rounded-card shadow-room">
+        {/* On a phone the room is small and first, so a guest sees what to do. With a ticket or an event to look after it is large and last. */}
+        <section
+          aria-label="The room"
+          className={`min-w-0 self-start lg:sticky lg:top-6 ${mine || view.isOrganizer ? "max-lg:order-last" : "max-lg:flex max-lg:items-center max-lg:gap-5"}`}
+        >
+          <div className={`@container rounded-card shadow-room ${mine || view.isOrganizer ? "" : "max-lg:w-32 max-lg:shrink-0"}`}>
             <Room {...{ title, capacity, stateOf }} label={`Seat map. ${summary}.`} />
           </div>
-          <h2 className="mt-5 text-lg font-semibold tracking-tight">{summary}</h2>
-          <div className="mt-2"><RoomKey items={key} /></div>
+          <div className={mine || view.isOrganizer ? "mt-5" : "lg:mt-5"}>
+            <h2 className="text-lg font-semibold tracking-tight">{summary}</h2>
+            <div className="mt-2"><RoomKey items={key} /></div>
+          </div>
         </section>
         <div className="flex min-w-0 flex-col gap-7">
           <div>

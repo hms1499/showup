@@ -52,6 +52,7 @@ export function describe(
     spot,
     canReserve: phase === "open" && spotsLeft > 0 && !reserved && status !== "CheckedIn",
     canGiveUp: reserved && !event.cancelled && now <= cutoffAt(event, cfg),
+    canCancel: !event.cancelled && now <= until,
     canCheckIn: !event.cancelled && now >= startsAt - DOORS_OPEN_EARLY_SECS && now <= until,
     spotsLeft,
     forfeitsAt: reserved && !event.cancelled && event.checked_in > 0 ? until : null,

@@ -4,7 +4,7 @@ import { ArrowLeft, Camera, Check, KeyRound, List, RefreshCw, ScanLine, UserPlus
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { createDoorQueue, type DoorGuest, judge } from "@/lib/client/door-queue";
-import { doorLink, loadDoorKey, saveDoorKey, takeDoorKeyFromLink } from "@/lib/client/door-store";
+import { doorLink, loadDoorKey, loadOwed, saveDoorKey, saveOwed, takeDoorKeyFromLink } from "@/lib/client/door-store";
 import { pretendGuests } from "@/lib/client/pretend-guests";
 import { showup } from "@/lib/client/showup";
 import { contractIdFor, type Instance } from "@/lib/config";
@@ -30,13 +30,20 @@ export function DoorPage({ instance, id }: Path) {
   // Read after the link's key is stored, which has to happen in the browser.
   const [ready, setReady] = useState(false);
   useEffect(() => {
-    try {
-      takeDoorKeyFromLink(window.location, window.history);
-    } catch {
-      // Storage is blocked. The page then explains that this device has no key.
-    }
+    const take = () => {
+      try {
+        takeDoorKeyFromLink(window.location, window.history);
+      } catch {
+        // Storage is blocked. The page then explains that this device has no key.
+      }
+    };
+    take();
     void Promise.resolve().then(() => setReady(true));
-  }, []);
+    // A link pasted into this tab changes only the part after the #, so nothing loads.
+    const pasted = () => { take(); refresh(); };
+    window.addEventListener("hashchange", pasted);
+    return () => window.removeEventListener("hashchange", pasted);
+  }, [refresh]);
 
   if (data === null) return <EventMissing />;
   if (!data && offline) return <EventOffline retry={refresh} />;
@@ -116,13 +123,17 @@ function Desk({
     createDoorQueue(
       (address) => api.checkIn(id, address, signDoor(doorKey, contractIdFor(instance), id, address)),
       async (address) => (await api.reservation(id, address))?.status.tag === "CheckedIn",
+      (owed) => saveOwed(instance, id, owed),
     ),
   );
+  // Go on with the deposits that weren't back when this page was last closed.
+  useEffect(() => loadOwed(instance, id).forEach(queue.add), [instance, id, queue]);
   const [names] = useState(
     () => new Map(instance === "fast" ? pretendGuests(id).map((address) => [address, "Simulated guest"]) : []),
   );
   const items = useSyncExternalStore(queue.subscribe, queue.get, queue.get);
   const returning = items.filter((item) => item.state === "returning").length;
+  const failed = items.filter((item) => item.state === "failed").sort((a, b) => a.spot - b.spot);
   const [latest, setLatest] = useState<string>();
   const [problem, setProblem] = useState("");
   const [screen, setScreen] = useState<"camera" | "list">("camera");
@@ -155,7 +166,7 @@ function Desk({
   }
 
   async function take(text: string) {
-    const verdict = await judge(text, { instance, id }, (attendee) => api.reservation(id, attendee));
+    const verdict = await judge(text, { instance, id }, guests, (attendee) => api.reservation(id, attendee));
     if (!verdict.ok) return setProblem(verdict.message);
     // The ledger doesn't know yet about people we let in a moment ago.
     const known = queue.get().find((item) => item.address === verdict.guest.address);
@@ -234,13 +245,27 @@ function Desk({
             )
           )}
         </div>
+        {/* The card above is about the last guest only, and on a phone the list is out of sight. */}
+        <div role="status" className="empty:hidden">
+          {failed.length > 0 && (
+            <Notice tone="problem">
+              <p>
+                {failed.length === 1 ? "1 deposit isn’t back yet: spot " : `${failed.length} deposits aren’t back yet: spots `}
+                {failed.map((item) => item.spot).join(", ")}.
+              </p>
+              <Button look="quiet" size="medium" icon={RefreshCw} className="mt-3" onClick={() => failed.forEach(queue.add)}>
+                Try again
+              </Button>
+            </Notice>
+          )}
+        </div>
         {/* The room fills up as people come in: beside the count on a phone, under it on a computer. */}
         <div className="flex items-center gap-5 lg:flex-col lg:items-stretch">
           <div className="lg:flex lg:flex-wrap lg:items-baseline lg:justify-between lg:gap-x-6">
             <p className="text-2xl font-bold tracking-tight tabular-nums">{arrived.size} of {guests.length} arrived</p>
             <p role="status" className="text-sm text-soft tabular-nums max-lg:mt-1">Returning deposits: {returning}</p>
           </div>
-          <div className="w-36 shrink-0 max-lg:order-first lg:w-full">
+          <div className="@container w-36 shrink-0 max-lg:order-first lg:w-full">
             <Room
               title={event.input.title}
               capacity={event.input.capacity}

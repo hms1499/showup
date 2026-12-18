@@ -25,11 +25,11 @@ export function Header() {
           <Logo />
         </Link>
         <nav aria-label="Main" className="flex items-center gap-1">
-          {[["/demo", "Demo"], ["/new", "Create event"]].map(([href, name]) => (
+          {[["/demo", "Demo", "max-[23.4rem]:hidden"], ["/new", "Create event", "max-sm:hidden"]].map(([href, name, room]) => (
             <Link
               key={href}
               href={href}
-              className={`${ITEM} max-sm:hidden`}
+              className={`${ITEM} ${room}`}
             >
               {name}
             </Link>

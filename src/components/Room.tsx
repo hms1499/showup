@@ -2,7 +2,7 @@ import { type Furniture, type Place, planAudience, planRoom, type RoomColor } fr
 
 export type SeatState = "free" | "taken" | "marked" | "here";
 
-const BACK = "M-12.5 11Q0 19 12.5 11";
+export const BACK = "M-12.5 11Q0 19 12.5 11";
 const SHIRTS = ["#ffffff", "#f0b92d", "#f3a0b4", "#b9a4e0", "#e9e4da", "#d7e36b"];
 const TROUSERS = ["#22303c", "#6e7f8d", "#4a3a34"];
 const HAIR = ["#2a1c16", "#5a3a22", "#161c18", "#8a5a2b", "#c9a25e", "#6b3a2a"];
@@ -94,8 +94,8 @@ export function Room({
   lively?: boolean;
 }) {
   const plan = planRoom(title, capacity);
-  // Too small to read on a phone above 40, and anywhere above 80.
-  const numbers = capacity <= 40 ? "" : "max-sm:hidden";
+  // Too small to read on a phone above 40, anywhere above 80, and in a room drawn small (inside an `@container`).
+  const numbers = capacity <= 40 ? "@max-3xs:hidden" : "max-sm:hidden @max-3xs:hidden";
   return (
     <svg role="img" aria-label={label} viewBox="0 0 400 400" data-room={color ?? plan.color} className="block h-auto w-full rounded-card bg-floor">
       {plan.furniture.map((item, i) => <Piece key={i} item={item} />)}

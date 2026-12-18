@@ -42,7 +42,9 @@ export function DemoStart() {
       },
       async () => (id = await api.findByDoorKey(key.publicKey)) !== undefined,
     );
-    if (created) router.push(`/e/fast/${id}`);
+    if (!created) return;
+    door.current = null; // Next keeps this page, and the next demo needs its own key.
+    router.push(`/e/fast/${id}`);
   }
 
   const busy = action.busy || action.state === "done";

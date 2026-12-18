@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { type ComponentProps, type FormEvent, useEffect, useRef, useState } from "react";
+import { type ComponentProps, type FormEvent, startTransition, useEffect, useRef, useState } from "react";
 import type { Config } from "@/bindings/showup/types";
 import { saveDoorKey } from "@/lib/client/door-store";
 import { showup } from "@/lib/client/showup";
@@ -87,7 +87,14 @@ export function EventForm() {
       },
       async () => (id = await api.findByDoorKey(key.publicKey)) !== undefined,
     );
-    if (created) router.push(`/e/live/${id}`);
+    if (!created) return;
+    // Next keeps this page. The next event needs its own key, and an empty form once this one is out of sight.
+    door.current = null;
+    startTransition(() => {
+      router.push(`/e/live/${id}`);
+      setValues(EMPTY);
+      setShown({ title: "", capacity: Number(EMPTY.capacity) });
+    });
   }
 
   const submit = (event: FormEvent) => {
@@ -105,7 +112,7 @@ export function EventForm() {
   return (
     <main data-page-room={color} className="page grid flex-1 content-start gap-x-10 gap-y-7 pt-2 pb-16 lg:grid-cols-[minmax(0,23.75rem)_minmax(0,1fr)] lg:pt-5 lg:pb-22">
       <aside className="flex items-center gap-5 self-start lg:sticky lg:top-6 lg:block">
-        <div className="w-32 shrink-0 rounded-card shadow-room lg:w-full">
+        <div className="@container w-32 shrink-0 rounded-card shadow-room lg:w-full">
           <Room {...shown} color={color} stateOf={(spot) => (spot === 1 ? "marked" : "free")} label={`A room with ${shown.capacity} spots`} />
         </div>
         <div className="lg:mt-5">

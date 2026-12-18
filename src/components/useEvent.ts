@@ -1,27 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
-import type { Config, Event, Reservation } from "@/bindings/showup/types";
-import { type Guest, showup } from "@/lib/client/showup";
+import { createEventReader, type EventData } from "@/lib/client/event-reader";
+import { showup } from "@/lib/client/showup";
 import type { Instance } from "@/lib/config";
 
-export interface EventData {
-  event: Event;
-  config: Config;
-  mine: Reservation | undefined;
-  guests: Guest[];
-  /** Who `mine` belongs to. */
-  viewer: string | undefined;
-}
-
-async function load(instance: Instance, id: number, viewer?: string): Promise<EventData | null> {
-  const api = showup(instance);
-  const [event, config, mine] = await Promise.all([
-    api.event(id),
-    api.config(),
-    viewer ? api.reservation(id, viewer) : undefined,
-  ]);
-  if (!event) return null;
-  return { event, config, mine, viewer, guests: await api.attendees(id, event.input.capacity) };
-}
+export type { EventData };
 
 /** The event as the ledger has it, read again every few seconds while visible. */
 export function useEvent(instance: Instance, id: number, viewer: string | undefined) {
@@ -31,22 +13,20 @@ export function useEvent(instance: Instance, id: number, viewer: string | undefi
   const [reads, setReads] = useState(0);
 
   useEffect(() => {
-    // A slow answer must not overwrite a newer one, or one for someone else.
+    // An answer for someone else, or for another event, must not show up here.
     let current = true;
-    const read = () =>
-      load(instance, id, viewer).then(
-        (next) => {
-          if (!current) return;
-          setData(next);
-          setOffline(false);
-        },
-        () => current && setOffline(true),
-      );
-    void read();
-    const timer = setInterval(
-      () => document.visibilityState === "visible" && void read(),
-      instance === "fast" ? 5_000 : 10_000,
+    const look = createEventReader(
+      showup(instance), id, viewer,
+      (next) => {
+        if (!current) return;
+        setData(next);
+        setOffline(false);
+      },
+      () => current && setOffline(true),
     );
+    const read = () => void (document.visibilityState === "visible" && look());
+    void look();
+    const timer = setInterval(read, instance === "fast" ? 5_000 : 10_000);
     document.addEventListener("visibilitychange", read);
     return () => {
       current = false;

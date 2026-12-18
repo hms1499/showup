@@ -1,5 +1,6 @@
 import type { Instance } from "../config";
 import { type DoorKey, doorKeyFromSecret } from "../door";
+import type { DoorGuest } from "./door-queue";
 
 const slot = (publicKey: Uint8Array) =>
   `showup:door:${Array.from(publicKey, (byte) => byte.toString(16).padStart(2, "0")).join("")}`;
@@ -32,4 +33,23 @@ export function takeDoorKeyFromLink(
   if (!key) return;
   saveDoorKey(key);
   history.replaceState(history.state, "", address.pathname);
+}
+
+const owedSlot = (instance: Instance, eventId: number) => `showup:owed:${instance}:${eventId}`;
+
+/** Guests let in whose deposit isn't back yet, for when the phone closes the page. */
+export function loadOwed(instance: Instance, eventId: number): DoorGuest[] {
+  try {
+    return JSON.parse(localStorage.getItem(owedSlot(instance, eventId)) ?? "[]");
+  } catch {
+    return [];
+  }
+}
+
+export function saveOwed(instance: Instance, eventId: number, owed: DoorGuest[]): void {
+  try {
+    localStorage.setItem(owedSlot(instance, eventId), JSON.stringify(owed));
+  } catch {
+    // Storage can be blocked or full. The queue still works while the page is open.
+  }
 }

@@ -50,6 +50,39 @@ test("three tickets in quick succession, one needing a second try", async ({ per
   await expect(page.getByRole("list", { name: "Guests" }).getByText("$5 returned")).toHaveCount(3);
 });
 
+test("the door goes on without a network, and a reload forgets nobody", async ({ person, makeEvent }) => {
+  const [{ page }, event] = await Promise.all([person(), makeEvent()]);
+  const guests = [await scriptedGuest(event), await scriptedGuest(event)];
+  const door = page.getByRole("region", { name: "At the door" });
+  await page.goto(linkFor(event));
+  await expect(page.getByText("0 of 2 arrived")).toBeVisible();
+  const services = ["https://soroban-testnet.stellar.org/**", "**/api/relay"];
+  for (const url of services) await page.route(url, (route) => route.abort());
+  for (const [i, name] of ["Ana", "Ben"].entries()) {
+    await paste(page, ticketFor(event, guests[i], name));
+    await expect(page.getByText(`${name} is here`)).toBeVisible({ timeout: 5_000 });
+  }
+  // Ana's card has made way for Ben's, so her deposit needs words of its own.
+  await expect(door.getByText("2 deposits aren’t back yet: spots 1, 2.")).toBeVisible();
+
+  page.on("dialog", (dialog) => dialog.accept());
+  for (const url of services) await page.unroute(url);
+  await page.reload();
+  await expect(page.getByText("2 of 2 arrived")).toBeVisible();
+  await openList(page);
+  await expect(page.getByRole("list", { name: "Guests" }).getByText("$5 returned")).toHaveCount(2);
+  await expect(door.getByText(/back yet/)).toHaveCount(0);
+});
+
+test("a door link pasted into a tab that is already open works", async ({ person, makeEvent }) => {
+  const [{ page }, event] = await Promise.all([person(), makeEvent()]);
+  await page.goto(`/door/fast/${event.id}`);
+  await expect(page.getByRole("heading", { name: "This device can’t check people in" })).toBeVisible();
+  await page.evaluate((link) => location.assign(link), linkFor(event));
+  await expect(page.getByText("0 of 0 arrived")).toBeVisible();
+  expect(page.url()).not.toContain("#");
+});
+
 test("tickets that won't do each say why", async ({ person, makeEvent }) => {
   const [{ page }, event] = await Promise.all([person(), makeEvent()]);
   const here = await scriptedGuest(event);

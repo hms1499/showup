@@ -42,3 +42,10 @@ test("the number of spots carries over, and the room follows the name once it is
   await expect(page.getByRole("img", { name: "A room with 12 spots" })).toBeVisible();
   expect(await color()).toBe("mint");
 });
+
+test("the demo is one press away at every width", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("banner").getByRole("link", { name: "Demo" })).toBeVisible();
+  await page.setViewportSize({ width: 320, height: 640 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+});

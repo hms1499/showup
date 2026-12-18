@@ -31,7 +31,6 @@ export function OrganizerPanel({
   const at = (unix: number) => formatWhen(unix, timezone);
   const closes = graceEnds(event, config);
   const waiting = guests.filter((guest) => guest.status === "Reserved");
-  const over = view.phase === "needs-settling" || view.phase === "settled" || event.cancelled;
   const link = `${location.origin}/e/${instance}/${id}`;
 
   async function cancel() {
@@ -92,7 +91,7 @@ export function OrganizerPanel({
         </Notice>
       )}
 
-      {!over && (
+      {view.canCancel && (
         <>
           {view.canCheckIn ? (
             <ButtonLink href={`/door/${instance}/${id}`} icon={ScanLine}>Check people in</ButtonLink>
@@ -121,7 +120,7 @@ export function OrganizerPanel({
           <Notice tone="problem">{action.message}</Notice>
         )}
       </div>
-      {!over && (asking ? (
+      {view.canCancel && (asking ? (
         <div className="flex flex-col gap-3 border-t border-line pt-4">
           <p>
             Cancel this event? Everyone gets their {money} back, and nobody can save a spot anymore. This can’t be

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createDoorKey } from "../door";
-import { doorLink, loadDoorKey, saveDoorKey, takeDoorKeyFromLink } from "./door-store";
+import { doorLink, loadDoorKey, loadOwed, saveDoorKey, saveOwed, takeDoorKeyFromLink } from "./door-store";
 
 beforeEach(() => {
   const saved = new Map<string, string>();
@@ -45,5 +45,24 @@ describe("door links", () => {
     const replaceState = vi.fn();
     takeDoorKeyFromLink(new URL("https://showup.test/door/live/12"), { replaceState, state: null });
     expect(replaceState).not.toHaveBeenCalled();
+  });
+});
+
+describe("guests still owed a deposit", () => {
+  const ben = { address: "G1", spot: 7 };
+
+  it("are kept for each event", () => {
+    saveOwed("live", 12, [ben]);
+    expect(loadOwed("live", 12)).toEqual([ben]);
+    expect(loadOwed("fast", 12)).toEqual([]);
+    saveOwed("live", 12, []);
+    expect(loadOwed("live", 12)).toEqual([]);
+  });
+
+  it("never stop the door when the browser blocks storage", () => {
+    const blocked = () => { throw new Error("blocked"); };
+    vi.stubGlobal("localStorage", { getItem: blocked, setItem: blocked });
+    expect(() => saveOwed("live", 12, [ben])).not.toThrow();
+    expect(loadOwed("live", 12)).toEqual([]);
   });
 });

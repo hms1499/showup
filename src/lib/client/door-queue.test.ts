@@ -9,23 +9,34 @@ const code = `showup:1:live:12:${ATTENDEE}:Ben`;
 describe("judge", () => {
   const status = (tag: "Reserved" | "CheckedIn" | "GaveUp" | "Refunded") => async () =>
     ({ spot: 7, status: { tag, values: undefined } });
+  const offline = async () => { throw new Error("offline"); };
+
+  it("needs no network for a guest on the list", async () => {
+    const listed = (status: "Reserved" | "CheckedIn") => [{ address: ATTENDEE, spot: 7, status }];
+    expect(await judge(code, here, listed("Reserved"), offline)).toEqual({
+      ok: true, guest: { address: ATTENDEE, spot: 7, name: "Ben" },
+    });
+    expect(await judge(code, here, listed("CheckedIn"), offline)).toEqual({
+      ok: false, message: "Spot 7 is already checked in.",
+    });
+  });
 
   it("lets a guest with a saved spot in", async () => {
-    expect(await judge(code, here, status("Reserved"))).toEqual({
+    expect(await judge(code, here, [], status("Reserved"))).toEqual({
       ok: true, guest: { address: ATTENDEE, spot: 7, name: "Ben" },
     });
   });
 
   it("has its own message for every ticket that won't do", async () => {
     const refused = await Promise.all([
-      judge("https://example.com", here, status("Reserved")),
-      judge(code.replace(":12:", ":13:"), here, status("Reserved")),
-      judge(code.replace("live", "fast"), here, status("Reserved")),
-      judge(code, here, status("CheckedIn")),
-      judge(code, here, status("GaveUp")),
-      judge(code, here, status("Refunded")),
-      judge(code, here, async () => undefined),
-      judge(code, here, async () => { throw new Error("offline"); }),
+      judge("https://example.com", here, [], status("Reserved")),
+      judge(code.replace(":12:", ":13:"), here, [], status("Reserved")),
+      judge(code.replace("live", "fast"), here, [], status("Reserved")),
+      judge(code, here, [], status("CheckedIn")),
+      judge(code, here, [], status("GaveUp")),
+      judge(code, here, [], status("Refunded")),
+      judge(code, here, [], async () => undefined),
+      judge(code, here, [], offline),
     ]);
     const messages = refused.map((r) => (r.ok ? "" : r.message));
     expect(messages.every(Boolean)).toBe(true);
@@ -90,5 +101,21 @@ describe("createDoorQueue", () => {
     await vi.runAllTimersAsync();
     expect(checkIn).toHaveBeenCalledTimes(1);
     expect(states(queue)).toEqual(["failed"]);
+  });
+
+  it("names everyone still owed a deposit, so a reload can go on with them", async () => {
+    const keep = vi.fn();
+    let broken = true;
+    const queue = createDoorQueue(async () => { if (broken) throw new ActionError("RATE_LIMITED", "x"); }, async () => false, keep);
+    queue.add(guest);
+    // The name stays out: it was promised to exist only on the ticket.
+    expect(keep).toHaveBeenLastCalledWith([{ address: ATTENDEE, spot: 7 }]);
+    await vi.runAllTimersAsync();
+    expect(states(queue)).toEqual(["failed"]);
+    expect(keep).toHaveBeenLastCalledWith([{ address: ATTENDEE, spot: 7 }]);
+    broken = false;
+    queue.add(guest);
+    await vi.runAllTimersAsync();
+    expect(keep).toHaveBeenLastCalledWith([]);
   });
 });

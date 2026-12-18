@@ -91,6 +91,12 @@ group("what I can do", () => {
     expect(at(START, { cancelled: true })).toBe(false);
   });
 
+  it("cancel the event until the grace period ends, and only once", () => {
+    const at = (now: number, changes = {}) => view(event(changes), now).canCancel;
+    expect([START - 1, END + DAY, END + DAY + 1].map((now) => at(now))).toEqual([true, true, false]);
+    expect(at(START, { cancelled: true })).toBe(false);
+  });
+
   it("count the spots left", () => {
     expect(view(event({ checked_in: 1 }), START).spotsLeft).toBe(1);
   });

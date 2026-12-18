@@ -1,7 +1,8 @@
-import type { Reservation } from "@/bindings/showup/types";
+import type { Reservation, Status } from "@/bindings/showup/types";
 import type { Instance } from "../config";
 import { ActionError, messageFor } from "../errors";
 import { decodeTicket } from "../ticket";
+import type { Guest } from "./showup";
 
 export interface DoorGuest {
   address: string;
@@ -14,10 +15,14 @@ export interface DoorItem extends DoorGuest {
 }
 type Verdict = { ok: true; guest: DoorGuest } | { ok: false; message: string };
 
-/** Decide about a scanned or pasted ticket, from what the ledger says right now. */
+/**
+ * Decide about a scanned or pasted ticket. The guest list is seconds old and
+ * already here, so only someone who isn't on it has to wait for the ledger.
+ */
 export async function judge(
   text: string,
   here: { instance: Instance; id: number },
+  guests: readonly Guest[],
   reservationOf: (attendee: string) => Promise<Reservation | undefined>,
 ): Promise<Verdict> {
   const refuse = (message: string): Verdict => ({ ok: false, message });
@@ -26,15 +31,19 @@ export async function judge(
   if (ticket.instance !== here.instance || ticket.eventId !== here.id) {
     return refuse("This ticket is for another event.");
   }
-  let reservation;
-  try {
-    reservation = await reservationOf(ticket.attendee);
-  } catch {
-    return refuse("Can’t reach the network to check this ticket. Scan it again.");
+  let found: { spot: number; status: Status["tag"] } | undefined =
+    guests.find((guest) => guest.address === ticket.attendee);
+  if (!found) {
+    try {
+      const reservation = await reservationOf(ticket.attendee);
+      found = reservation && { spot: reservation.spot, status: reservation.status.tag };
+    } catch {
+      return refuse("Can’t reach the network to check this ticket. Scan it again.");
+    }
   }
-  if (!reservation) return refuse("There’s no spot saved for this ticket.");
-  const { spot, status } = reservation;
-  switch (status.tag) {
+  if (!found) return refuse("There’s no spot saved for this ticket.");
+  const { spot, status } = found;
+  switch (status) {
     case "Reserved":
       return { ok: true, guest: { address: ticket.attendee, spot, name: ticket.nickname } };
     case "CheckedIn":
@@ -52,18 +61,23 @@ const PAUSE_MS = 5_000;
 /**
  * Returns deposits in the background, so the next guest never waits for the
  * last one. `isIn` asks the ledger whether a guest is already checked in.
+ * `keep` hears who is still owed a deposit, without the name from their ticket.
  */
 export function createDoorQueue(
   checkIn: (address: string) => Promise<unknown>,
   isIn: (address: string) => Promise<boolean>,
+  keep: (owed: DoorGuest[]) => void = () => {},
 ) {
   let items: DoorItem[] = [];
   const listeners = new Set<() => void>();
 
-  function update(address: string, change: Partial<DoorItem>) {
-    items = items.map((item) => (item.address === address ? { ...item, ...change } : item));
+  function set(next: DoorItem[]) {
+    items = next;
+    keep(items.filter((item) => item.state !== "returned").map(({ address, spot }) => ({ address, spot })));
     listeners.forEach((listener) => listener());
   }
+  const update = (address: string, change: Partial<DoorItem>) =>
+    set(items.map((item) => (item.address === address ? { ...item, ...change } : item)));
 
   async function work(address: string) {
     for (let attempt = 1; ; attempt++) {
@@ -93,8 +107,7 @@ export function createDoorQueue(
       const known = items.find((item) => item.address === guest.address);
       if (known && known.state !== "failed") return;
       const others = items.filter((item) => item !== known);
-      items = [{ ...known, ...guest, state: "returning", message: "" }, ...others];
-      listeners.forEach((listener) => listener());
+      set([{ ...known, ...guest, state: "returning", message: "" }, ...others]);
       void work(guest.address);
     },
   };

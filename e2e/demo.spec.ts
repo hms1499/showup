@@ -31,4 +31,7 @@ test("one person runs the whole demo", async ({ person }) => {
   await close.click();
   await expect(guide.getByRole("heading")).toHaveText("That’s the whole life of an event");
   await expect(guide.getByText("Done")).toHaveCount(5);
+
+  await guide.getByRole("link", { name: "Run the demo again" }).click();
+  await expect(page.getByRole("button", { name: "Start the demo" })).toBeEnabled();
 });

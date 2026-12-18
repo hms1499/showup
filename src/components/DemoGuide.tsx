@@ -73,7 +73,7 @@ export function DemoGuide({
                 <strong className="font-semibold">{TITLES[step.id]}</strong>
                 <span className="text-sm text-soft tabular-nums">{clock(step, now)}</span>
               </div>
-              {step.state === "now" && <Now {...{ step, id, refresh }} />}
+              {step.state === "now" && <Now {...{ step, id, refresh }} nobodyCame={event.checked_in === 0} />}
             </div>
           </li>
         ))}
@@ -97,7 +97,7 @@ function clock({ state, until, from }: DemoStep, now: number): string {
   return until === undefined ? "" : `${formatLeft(until - now)} left`;
 }
 
-function Now({ step, id, refresh }: { step: DemoStep; id: number; refresh: () => void }) {
+function Now({ step, id, refresh, nobodyCame }: { step: DemoStep; id: number; refresh: () => void; nobodyCame: boolean }) {
   const [state, setState] = useState<"idle" | "busy" | "failed">("idle");
   async function add() {
     setState("busy");
@@ -138,7 +138,12 @@ function Now({ step, id, refresh }: { step: DemoStep; id: number; refresh: () =>
         </>
       );
     case "close":
-      return (
+      return nobodyCame ? (
+        <>
+          <p>Nobody was checked in, so every deposit goes back to its guest.</p>
+          <Go href="#close-event">Go to “Return the deposits”</Go>
+        </>
+      ) : (
         <>
           <p>The missing guest’s $5 goes to the fund, not to you.</p>
           <Go href="#close-event">Go to “Close this event”</Go>

@@ -189,13 +189,10 @@ export function ReservePanel({
           <p>
             Put down {money} to save your spot. Show up and get it back. If you don’t come, it goes to {fund}.
           </p>
-          {lastCall ? (
-            <Notice tone="warning">This spot can’t be given up. It’s too close to the start.</Notice>
-          ) : (
-            <p className="text-sm text-soft">Change of plans? You can give up your spot until {at(cutoff)}.</p>
-          )}
+          {lastCall && <Notice tone="warning">This spot can’t be given up. It’s too close to the start.</Notice>}
           {status}
           <SaveButton main={!view.isOrganizer} busy={action.busy} ready={known} money={money} onSave={() => save(signUp)} />
+          {!lastCall && <p className="text-sm text-soft">Change of plans? You can give up your spot until {at(cutoff)}.</p>}
           {known && !me && !action.busy && (
             <Button look="ghost" size="medium" onClick={() => save(signIn)}>I’ve used ShowUp before</Button>
           )}
@@ -203,7 +200,7 @@ export function ReservePanel({
       )}
       {!view.canReserve && view.spot === "none" && (
         <>
-          <p className="text-xl font-bold tracking-tight">{CLOSED[view.phase] ?? "Every spot is taken."}</p>
+          <p className="text-xl font-bold tracking-tight">{event.cancelled ? CANCELLED[view.phase] : (CLOSED[view.phase] ?? "Every spot is taken.")}</p>
           {view.phase === "settled" && <Outcome {...{ data, money, fund }} />}
           {view.phase !== "open" && <Proof instance={instance} />}
           {view.phase === "open" && <p>If someone gives up their spot before {at(cutoff)}, it shows here.</p>}
@@ -234,6 +231,9 @@ const CLOSED: Partial<Record<ReturnType<typeof describe>["phase"], string>> = {
   closing: "This event is over.",
   "needs-settling": "This event is over.",
   settled: "This event is over.",
+  "needs-refunds": "This event is over. Nobody was checked in, so deposits go back to the guests.",
+};
+const CANCELLED: typeof CLOSED = {
   "needs-refunds": "This event isn’t happening. Deposits go back to the guests.",
   cancelled: "The organizer cancelled this event. Every deposit is back with its guest.",
 };
