@@ -2,6 +2,7 @@ import {
   ChannelsClient,
   type ChannelsTransactionResponse,
   PluginExecutionError,
+  PluginTransportError,
 } from "@openzeppelin/relayer-plugin-channels";
 import { Address, hash, Keypair, xdr } from "@stellar/stellar-sdk";
 import { CONFIG } from "@/lib/config";
@@ -96,6 +97,15 @@ type Send = (request: { func: string; auth: string[] }) => Promise<ChannelsTrans
 const MAX_ATTEMPTS = 4;
 /** Refusals that come before anything is sent, so someone else can safely send it. */
 const NOT_SENT = new Set(["FEE_LIMIT_EXCEEDED", "POOL_CAPACITY", "FEE_SERVICE_UNAVAILABLE"]);
+/** There was never a connection. A timeout or a dropped one may hide a success. */
+const NO_CONNECTION = new Set(["ENOTFOUND", "EAI_AGAIN", "ECONNREFUSED"]);
+
+function neverSent(error: unknown): boolean {
+  if (error instanceof PluginTransportError) return NO_CONNECTION.has(error.errorDetails?.code);
+  // A key that is wrong or withdrawn is refused without a code.
+  if (error instanceof PluginExecutionError && error.message === "Unauthorized") return true;
+  return NOT_SENT.has(errorCode(error) ?? "");
+}
 
 /**
  * Submit through the fee service, or through the backup if the service won't
@@ -114,8 +124,8 @@ export async function submit(
   try {
     return await persist(send, { func, auth });
   } catch (error) {
-    if (!NOT_SENT.has(errorCode(error) ?? "")) throw error;
-    console.warn("relay: fee service refused, paying from Friendbot:", errorCode(error));
+    if (!neverSent(error)) throw error;
+    console.warn("relay: fee service refused, paying from Friendbot:", errorCode(error) ?? errorText(error));
     return persist(backup, { func, auth });
   }
 }

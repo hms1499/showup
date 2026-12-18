@@ -1,4 +1,4 @@
-import { PluginExecutionError } from "@openzeppelin/relayer-plugin-channels";
+import { PluginExecutionError, PluginTransportError } from "@openzeppelin/relayer-plugin-channels";
 import {
   Address,
   Asset,
@@ -165,8 +165,22 @@ describe("submit", () => {
     },
   );
 
+  it.each([
+    // As the service answered a wrong key on 18 December 2026: no code at all.
+    ["turns our key down", new PluginExecutionError("Unauthorized")],
+    ["can't be found", new PluginTransportError("Network error", undefined, { code: "ENOTFOUND" })],
+    ["refuses the connection", new PluginTransportError("Network error", undefined, { code: "ECONNREFUSED" })],
+  ])("pays by itself when the fee service %s", async (_, error) => {
+    const backup = vi.fn().mockResolvedValue(ok);
+    expect(await submit("f", ["a"], vi.fn().mockRejectedValue(error), backup)).toEqual(ok);
+  });
+
   it("doesn't use the backup for anything that may have been sent", async () => {
     const backup = vi.fn();
+    for (const code of ["ECONNABORTED", "ECONNRESET", "ETIMEDOUT"]) {
+      const cut = new PluginTransportError("Network error", undefined, { code });
+      await expect(submit("f", [], vi.fn().mockRejectedValue(cut), backup)).rejects.toThrow();
+    }
     for (const code of ["WAIT_TIMEOUT", "ONCHAIN_FAILED", "SIMULATION_FAILED"]) {
       await expect(submit("f", [], vi.fn().mockRejectedValue(failure(code)), backup)).rejects.toThrow();
     }
