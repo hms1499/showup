@@ -106,7 +106,7 @@ People's clothes and hair come from the spot's number. They say nothing about th
 
 The number of spots and the name decide the layout: up to 12 a circle or a long table, up to 30 tables, curved rows or rows, above that rows. The name picks one of five color pairs. Nothing is stored, so `planRoom` must keep giving the same answer: changing its hash, its thresholds or the order of `ROOM_COLORS` repaints events people already know.
 
-The room is a picture with a text label, never a set of buttons. Numbers show up to 40 spots, up to 80 on larger screens. Words beside it always name the guest's own spot.
+The room is a picture with a text label, never a set of buttons. Numbers show up to 40 spots, up to 80 on larger screens, and never in a room drawn small. Words beside it always name the guest's own spot.
 
 ## Colors
 
@@ -136,7 +136,7 @@ Reddit Sans for everything, in regular, semibold and 650 for headings. It covers
 
 ## Layout
 
-Pages are 980 px wide. An event has its room on the left, 380 px and staying in view, and facts, cards and rules on the right. On a phone the room comes first, until the person has a ticket or runs the event: then their card does.
+Pages are 980 px wide. An event has its room on the left, 380 px and staying in view, and facts, cards and rules on the right. On a phone the room comes first but small, 128 px beside the count, so a guest sees the button that saves a spot without scrolling. Once the person has a ticket or runs the event, their card comes first and the room is large, at the end.
 
 Controls have 12 px corners, cards and rooms 20 px. Cards are white with a 1 px line and almost no shadow, and never sit inside cards. Only the room casts a real shadow, in its own color.
 
@@ -146,6 +146,7 @@ Controls have 12 px corners, cards and rooms 20 px. Cards are white with a 1 px 
 - **Fields:** label above, hint below, then the error with an icon. White with an edge border.
 - **Notices and chips:** a tint, an icon and words.
 - **Ticket:** the event's floor with your red chair, torn along the dashes from the code. The saved image looks the same.
+- **Link preview:** the event's room with every chair free, and no words. `ROOM_HEX` repeats its colors, and a test keeps them equal to `globals.css`.
 - **Icons:** Lucide, 20 px, always beside words.
 - **Motion:** people take their seats once when the home page opens, chairs glide when their number changes, and at the door a guest sits down when scanned. Everything else is 150 to 300 ms and only when something changes. With reduced motion everything is in place at once.
 

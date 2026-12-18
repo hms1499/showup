@@ -2,8 +2,8 @@ import { cacheLife } from "next/cache";
 import { Client } from "@/bindings/showup/client";
 import { CONFIG, contractIdFor, type Instance } from "../config";
 
-/** For link previews. A title can't change once the event exists. */
-export async function eventTitle(instance: Instance, eventId: number): Promise<string | null> {
+/** For link previews. These can't change once the event exists. Throws until then, because Next keeps answers but not errors. */
+export async function eventCard(instance: Instance, eventId: number): Promise<{ title: string; capacity: number }> {
   "use cache";
   cacheLife("hours");
   const client = new Client({
@@ -12,5 +12,7 @@ export async function eventTitle(instance: Instance, eventId: number): Promise<s
     networkPassphrase: CONFIG.networkPassphrase,
   });
   const { result } = await client.get_event({ event_id: eventId });
-  return result.isOk() ? result.unwrap().input.title : null;
+  if (!result.isOk()) throw new Error("No such event");
+  const { title, capacity } = result.unwrap().input;
+  return { title, capacity };
 }

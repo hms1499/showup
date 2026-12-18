@@ -137,6 +137,21 @@ test("a ticket opens on a phone without signing in", async ({ person, makeEvent 
   await expect(second.page.getByRole("button", { name: "Sign out" })).toBeVisible();
 });
 
+test("a guest sees what to do without scrolling", async ({ page, makeEvent }) => {
+  const event = await makeEvent({ capacity: 24, title: "Founders’ breakfast in Kreuzberg" });
+  await page.goto(event.path);
+  await expect(page.getByRole("button", { name: /^Save my spot/ })).toBeInViewport({ ratio: 1 });
+});
+
+test("a shared link shows the event's room", async ({ request }) => {
+  const html = await (await request.get("/e/fast/71", { headers: { "user-agent": "Twitterbot/1.0" } })).text();
+  expect(html).toContain('<meta name="twitter:card" content="summary_large_image"');
+  const image = /<meta property="og:image" content="[^"]*?(\/e\/fast\/71\/[^"]+)"/.exec(html)![1];
+  const response = await request.get(image.replaceAll("&amp;", "&"));
+  expect(response.headers()["content-type"]).toBe("image/png");
+  expect((await response.body()).length).toBeGreaterThan(5_000);
+});
+
 test("links that lead nowhere say so", async ({ page }) => {
   for (const path of ["/e/fast/999999", "/e/nope/1"]) {
     await page.goto(path);

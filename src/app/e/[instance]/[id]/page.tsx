@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { EventPage } from "@/components/EventPage";
 import { EventLoading } from "@/components/EventStates";
 import { parseEventPath } from "@/lib/config";
-import { eventTitle } from "@/lib/server/event-title";
+import { eventCard } from "@/lib/server/event-card";
 
 type Props = PageProps<"/e/[instance]/[id]">;
 
@@ -12,8 +12,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { instance, id } = await params;
   const path = parseEventPath(instance, id);
   // A preview without a title beats a page that fails because the network did.
-  const title = path && (await eventTitle(path.instance, path.id).catch(() => null));
-  return title ? { title, openGraph: { title } } : {};
+  const event = path && (await eventCard(path.instance, path.id).catch(() => null));
+  return event ? { title: event.title, openGraph: { title: event.title } } : {};
 }
 
 export default function Page({ params }: Props) {

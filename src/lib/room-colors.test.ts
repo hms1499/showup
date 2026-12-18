@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
-import { ROOM_COLORS } from "./room";
+import { ROOM_COLORS, ROOM_HEX } from "./room";
 
 const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
 
@@ -33,6 +33,10 @@ describe.each(ROOM_COLORS)("the %s room", (color) => {
   test("keeps chairs and form borders visible", () => {
     expect(contrast(room("chair"), room("floor"))).toBeGreaterThanOrEqual(3);
     expect(contrast(token(css, "color-edge"), room("tint"))).toBeGreaterThanOrEqual(3);
+  });
+
+  test("has the same colors in a link preview, which has no stylesheet", () => {
+    expect(ROOM_HEX[color]).toEqual({ floor: room("floor"), stage: room("stage"), chair: room("chair") });
   });
 
   test("makes your chair stand out", () => {
