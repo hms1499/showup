@@ -1,6 +1,6 @@
 import { describe as group, expect, it } from "vitest";
 import type { Event, Reservation } from "@/bindings/showup/types";
-import { describe } from "./event-view";
+import { describe, linkTo } from "./event-view";
 
 const START = 1_000_000;
 const END = START + 7_200;
@@ -120,4 +120,17 @@ group("forfeitsAt", () => {
     expect(at(undefined, { checked_in: 1 })).toBeNull();
     expect(at("Reserved", { checked_in: 1, cancelled: true })).toBeNull();
   });
+});
+
+// Anyone can write a place, and it is shown to people who trust the organizer.
+it.each([
+  ["https://meet.example.com/rooftop?x=1#y", true],
+  ["12 Lê Quý Đôn, Quận 3", false],
+  ["https://meet.example.com, room 2", false],
+  ["http://meet.example.com", false],
+  ["javascript:alert(1)", false],
+  ["https://meet.google.com@evil.example/", false],
+  ["https://", false],
+])("makes a link of %s: %s", (place, yes) => {
+  expect(linkTo(place)).toBe(yes ? place : undefined);
 });

@@ -137,10 +137,41 @@ test("a ticket opens on a phone without signing in", async ({ person, makeEvent 
   await expect(second.page.getByRole("button", { name: "Sign out" })).toBeVisible();
 });
 
-test("a guest sees what to do without scrolling", async ({ page, makeEvent }) => {
-  const event = await makeEvent({ capacity: 24, title: "Founders’ breakfast in Kreuzberg" });
+test("a guest sees what to do without scrolling", async ({ person, makeEvent }) => {
+  const [{ page }, event] = await Promise.all([
+    person(), makeEvent({ capacity: 24, title: "Founders’ breakfast in Kreuzberg", place: "Oranienstraße 25, Berlin" }),
+  ]);
   await page.goto(event.path);
   await expect(page.getByRole("button", { name: /^Save my spot/ })).toBeInViewport({ ratio: 1 });
+  await saveSpot(page, event.path);
+  // At the door they open the link again, and somebody wants to scan it.
+  await page.goto("/");
+  await page.goto(event.path);
+  await expect(page.getByRole("img", { name: "Ticket code for spot 1" })).toBeInViewport({ ratio: 1 });
+});
+
+test("someone who signed out finds their spot, and doesn't pay for a second one", async ({ person, makeEvent }) => {
+  const [{ page }, event] = await Promise.all([person(), makeEvent()]);
+  await saveSpot(page, event.path);
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page.getByText("3 of 4 spots left")).toBeVisible();
+  await page.getByRole("button", { name: /^Save my spot/ }).click();
+  await expect(page.getByRole("heading", { name: "Spot 1 is yours" })).toBeVisible();
+  await expect(page.getByText("3 of 4 spots left")).toBeVisible();
+});
+
+test("the event's name is there before the ledger answers", async ({ page, makeEvent }) => {
+  const event = await makeEvent({ title: "Rust meetup" });
+  await page.route("https://soroban-testnet.stellar.org/**", () => {});
+  await page.goto(event.path);
+  await expect(page.getByRole("heading", { level: 1, name: "Rust meetup" })).toBeVisible({ timeout: 10_000 });
+  await expect(page.locator('[data-page-room="mint"]')).toBeVisible();
+});
+
+test("a place that is a link can be opened", async ({ page, makeEvent }) => {
+  const event = await makeEvent({ place: "https://meet.example.com/rooftop" });
+  await page.goto(event.path);
+  await expect(page.getByRole("link", { name: "https://meet.example.com/rooftop" })).toHaveAttribute("href", "https://meet.example.com/rooftop");
 });
 
 test("a shared link shows the event's room", async ({ request }) => {

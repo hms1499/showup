@@ -55,7 +55,7 @@ export function GuestList({
           const name = item?.name || names.get(guest.address);
           const returned = guest.status !== "Reserved" || item?.state === "returned";
           return (
-            <li key={guest.spot} className="flex min-h-16 items-center gap-3 py-2">
+            <li key={guest.spot} tabIndex={-1} className="flex min-h-16 items-center gap-3 py-2">
               <Chair
                 state={returned || item?.state === "returning" ? "here" : "taken"}
                 number={guest.spot}
@@ -81,7 +81,11 @@ export function GuestList({
                   size="medium"
                   aria-label={item ? `Try spot ${guest.spot} again` : `Check in spot ${guest.spot}`}
                   disabled={closed}
-                  onClick={() => onCheckIn({ name: names.get(guest.address), ...item, ...guest })}
+                  onClick={(event) => {
+                    // This button makes way for the result, so the keyboard stays with the guest.
+                    event.currentTarget.closest("li")?.focus({ preventScroll: true });
+                    onCheckIn({ name: names.get(guest.address), ...item, ...guest });
+                  }}
                 >
                   {item ? "Try again" : "Check in"}
                 </Button>

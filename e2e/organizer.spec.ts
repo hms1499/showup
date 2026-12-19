@@ -33,10 +33,16 @@ test("create an event, share it, cancel it, and everyone is refunded", async ({ 
   const guests = await Promise.all([scriptedGuest(event, "live"), scriptedGuest(event, "live")]);
   await expect(page.getByText("2 of 3", { exact: true })).toBeVisible();
 
+  // The keyboard goes to the question, back to the button, and to what came of it.
+  const question = page.getByText(/^Cancel this event\? Everyone gets their \$5 back/);
+  await page.getByRole("button", { name: "Cancel event" }).press("Enter");
+  await expect(question).toBeFocused();
+  await page.getByRole("button", { name: "Keep the event" }).press("Enter");
+  await expect(page.getByRole("button", { name: "Cancel event" })).toBeFocused();
   await page.getByRole("button", { name: "Cancel event" }).click();
-  await expect(page.getByText("Everyone gets their $5 back")).toBeVisible();
-  await page.getByRole("button", { name: "Cancel the event" }).click();
+  await page.getByRole("button", { name: "Cancel the event" }).press("Enter");
   await expect(page.getByText("Event cancelled. Every deposit is back with its guest.")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Your event" })).toBeFocused();
 
   for (const guest of guests) {
     const { value } = await call(guest, testDollar, "balance", who(guest));

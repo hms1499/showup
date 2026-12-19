@@ -7,7 +7,7 @@ import { ButtonLink } from "./ui";
 
 const STEP =
   "grid size-14 place-items-center rounded-control transition-colors hover:bg-canvas " +
-  "disabled:cursor-not-allowed disabled:text-soft/50 disabled:hover:bg-transparent";
+  "aria-disabled:cursor-not-allowed aria-disabled:text-soft/50 aria-disabled:hover:bg-transparent";
 
 /** The headline stands on the stage. The room holds as many chairs as the event will. */
 export function HomeRoom() {
@@ -25,11 +25,11 @@ export function HomeRoom() {
         </p>
         <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row">
           <div role="group" aria-label="Spots at your event" className="flex items-center justify-between rounded-control bg-white ring-1 ring-edge">
-            <button type="button" aria-label="Fewer spots" className={STEP} disabled={spots <= 10} onClick={() => setSpots(spots - 10)}>
+            <button type="button" aria-label="Fewer spots" className={STEP} aria-disabled={spots <= 10} onClick={() => setSpots(Math.max(10, spots - 10))}>
               <Minus aria-hidden className="size-5" />
             </button>
             <output className="min-w-24 text-center text-lg font-semibold tabular-nums">{spots} spots</output>
-            <button type="button" aria-label="More spots" className={STEP} disabled={spots >= 200} onClick={() => setSpots(spots + 10)}>
+            <button type="button" aria-label="More spots" className={STEP} aria-disabled={spots >= 200} onClick={() => setSpots(Math.min(200, spots + 10))}>
               <Plus aria-hidden className="size-5" />
             </button>
           </div>

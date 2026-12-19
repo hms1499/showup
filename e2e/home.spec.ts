@@ -20,6 +20,8 @@ test("the room has as many chairs as the event has spots", async ({ page }) => {
   for (let i = 0; i < 6; i++) await fewer.click();
   await expect(page.getByText("10 spots", { exact: true })).toBeVisible();
   await expect(fewer).toBeDisabled();
+  await page.waitForTimeout(100); // A browser takes the focus away a frame later.
+  await expect(fewer).toBeFocused();
 });
 
 test("everyone is seated at once when motion is reduced", async ({ page }) => {
@@ -41,6 +43,25 @@ test("the number of spots carries over, and the room follows the name once it is
   await page.getByRole("textbox", { name: "Spots" }).blur();
   await expect(page.getByRole("img", { name: "A room with 12 spots" })).toBeVisible();
   expect(await color()).toBe("mint");
+});
+
+test("a long name in the list of opened events doesn't widen the page", async ({ page }) => {
+  const title = "Founders’ breakfast in Kreuzberg with everybody from last year’s meetup";
+  await page.addInitScript((title) => localStorage.setItem("showup:recent", JSON.stringify([{ instance: "fast", id: 71, title }])), title);
+  await page.setViewportSize({ width: 390, height: 664 });
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: title })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});
+
+test("a link to the site has a picture", async ({ request }) => {
+  for (const path of ["/", "/demo"]) {
+    const html = await (await request.get(path, { headers: { "user-agent": "Twitterbot/1.0" } })).text();
+    expect(html).toContain('<meta name="twitter:card" content="summary_large_image"');
+    const image = /<meta property="og:image" content="https?:\/\/[^"/]+([^"]+)"/.exec(html)![1];
+    const response = await request.get(image.replaceAll("&amp;", "&"));
+    expect(response.headers()["content-type"]).toBe("image/png");
+  }
 });
 
 test("the demo is one press away at every width", async ({ page }) => {

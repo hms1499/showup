@@ -23,6 +23,11 @@ export function cutoffAt(event: Event, cfg: Timings): number {
   return Number(event.input.starts_at - cfg.cutoff_secs);
 }
 
+/** The address to open, if a place is nothing but one. Anyone can write a place, so only plain https counts. */
+export function linkTo(place: string): string | undefined {
+  return /^https:\/\/[^\s@]+$/i.test(place) && URL.canParse(place) ? place : undefined;
+}
+
 /** What the contract would allow right now, in terms a page can show. */
 export function describe(
   event: Event,

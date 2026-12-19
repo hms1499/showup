@@ -28,5 +28,6 @@ async function Event({ params }: Pick<Props, "params">) {
   const { instance, id } = await params;
   const path = parseEventPath(instance, id);
   if (!path) notFound();
-  return <EventPage {...path} />;
+  // Not awaited: the page reads the ledger itself, and must not wait for this.
+  return <EventPage {...path} card={eventCard(path.instance, path.id).catch(() => null)} />;
 }

@@ -16,7 +16,8 @@ export default defineConfig({
   reporter: "list",
   use: { baseURL: url, trace: "retain-on-failure", locale: "en-GB", timezoneId: "Europe/Berlin" },
   projects: [
-    { name: "phone", use: { ...devices["Pixel 7"], viewport: { width: 390, height: 844 } } },
+    // As tall as an iPhone 14 leaves a page once Safari has drawn its bars.
+    { name: "phone", use: { ...devices["Pixel 7"], viewport: { width: 390, height: 664 } } },
     { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 860 } } },
   ],
   webServer: process.env.E2E_URL

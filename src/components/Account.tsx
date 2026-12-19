@@ -8,6 +8,8 @@ const passkey = () => import("@/lib/client/passkey");
 interface Account {
   /** Undefined until we know; null when signed out. */
   me: string | null | undefined;
+  /** This device has an account, signed in or not. Making another would pay a second deposit. */
+  returning: boolean;
   signIn: () => Promise<string>;
   signUp: () => Promise<string>;
   signOut: () => Promise<void>;
@@ -17,11 +19,16 @@ const Context = createContext<Account | null>(null);
 
 export function AccountProvider({ children }: { children: ReactNode }) {
   const [me, setMe] = useState<string | null>();
+  const [returning, setReturning] = useState(false);
 
   useEffect(() => {
     passkey()
-      .then((p) => p.restore())
-      .then(setMe, () => setMe(null));
+      .then((p) => Promise.all([p.restore(), p.hasAccount()]))
+      .then(([address, known]) => {
+        setReturning(known);
+        setMe(address);
+      })
+      .catch(() => setMe(null));
   }, []);
 
   async function enter(how: "signIn" | "signUp") {
@@ -34,10 +41,12 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     <Context
       value={{
         me,
+        returning,
         signIn: () => enter("signIn"),
         signUp: () => enter("signUp"),
         async signOut() {
           await (await passkey()).signOut();
+          setReturning(true);
           setMe(null);
         },
       }}

@@ -53,7 +53,7 @@ export function DemoStart() {
       <Button className="w-full sm:w-auto" icon={Play} onClick={start} busy={busy} disabled={me === undefined}>
         {busy ? "Setting up your demo" : "Start the demo"}
       </Button>
-      <div role="status" className="empty:hidden">
+      <div role="status" className="empty:sr-only">
         {busy && <Notice>Follow your device’s prompts. This takes about 20 seconds.</Notice>}
         {action.state === "failed" && <Notice tone="problem">{action.message}</Notice>}
       </div>

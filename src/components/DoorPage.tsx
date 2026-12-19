@@ -15,6 +15,7 @@ import { planRoom } from "@/lib/room";
 import { formatWhen } from "@/lib/time";
 import { useAccount } from "./Account";
 import { Dead, EventLoading, EventMissing, EventOffline } from "./EventStates";
+import { useFollow, useQuestion } from "./focus";
 import { GuestList } from "./GuestList";
 import { Chair, Room } from "./Room";
 import { Scanner } from "./Scanner";
@@ -23,10 +24,13 @@ import { useAction } from "./useAction";
 import { type EventData, useEvent, useNow } from "./useEvent";
 
 type Path = { instance: Instance; id: number };
+type Follow = ReturnType<typeof useFollow>;
 
 export function DoorPage({ instance, id }: Path) {
   const { me } = useAccount();
   const { data, offline, refresh } = useEvent(instance, id, undefined);
+  // A new key replaces everything on this page, the button that asked for it included.
+  const follow = useFollow("at-the-door", String(data?.event.door_key));
   // Read after the link's key is stored, which has to happen in the browser.
   const [ready, setReady] = useState(false);
   useEffect(() => {
@@ -50,34 +54,34 @@ export function DoorPage({ instance, id }: Path) {
   if (!data || !ready) return <EventLoading />;
   const doorKey = loadDoorKey(data.event.door_key);
   const organizer = me === data.event.organizer;
-  if (!doorKey) return <NoKey {...{ instance, id, data, refresh, organizer }} signedOut={me === null} />;
+  if (!doorKey) return <NoKey {...{ instance, id, data, refresh, organizer, follow }} signedOut={me === null} />;
   // A replaced key starts a new desk, because the old one signs with the old key.
-  return <Desk key={String(doorKey.publicKey)} {...{ instance, id, data, refresh, offline, doorKey, organizer }} />;
+  return <Desk key={String(doorKey.publicKey)} {...{ instance, id, data, refresh, offline, doorKey, organizer, follow }} />;
 }
 
 /** Give this device a new key. Every older door link stops working. */
-function useNewDoorKey({ instance, id, refresh }: Path & { refresh: () => void }) {
+function useNewDoorKey({ instance, id, refresh, follow }: Path & { refresh: () => void; follow: Follow }) {
   const action = useAction();
   const [key] = useState(createDoorKey);
 
   async function setUp() {
     const api = showup(instance);
-    await action.start(
+    await follow(() => action.start(
       async () => {
         saveDoorKey(key);
         await api.rotateDoorKey(id, key.publicKey);
       },
       async () => String((await api.event(id))?.door_key) === String(key.publicKey),
-    );
+    ));
     refresh();
   }
   return { action, setUp };
 }
 
 function NoKey({
-  instance, id, data, refresh, organizer, signedOut,
-}: Path & { data: EventData; refresh: () => void; organizer: boolean; signedOut: boolean }) {
-  const { action, setUp } = useNewDoorKey({ instance, id, refresh });
+  instance, id, data, refresh, organizer, signedOut, follow,
+}: Path & { data: EventData; refresh: () => void; organizer: boolean; signedOut: boolean; follow: Follow }) {
+  const { action, setUp } = useNewDoorKey({ instance, id, refresh, follow });
 
   if (!organizer) {
     return (
@@ -112,8 +116,8 @@ function NoKey({
 }
 
 function Desk({
-  instance, id, data, refresh, offline, doorKey, organizer,
-}: Path & { data: EventData; refresh: () => void; offline: boolean; doorKey: DoorKey; organizer: boolean }) {
+  instance, id, data, refresh, offline, doorKey, organizer, follow,
+}: Path & { data: EventData; refresh: () => void; offline: boolean; doorKey: DoorKey; organizer: boolean; follow: Follow }) {
   const { event, config, guests } = data;
   const now = useNow();
   const view = describe(event, undefined, undefined, now, config);
@@ -190,7 +194,7 @@ function Desk({
       <div className="lg:col-span-2">
         <Link className={`${TEXT_ACTION} text-sm`} href={`/e/${instance}/${id}`}>
           <ArrowLeft aria-hidden className="size-4" />
-          Close check-in
+          Back to the event
         </Link>
         <h1 className="text-xl lg:text-3xl">{event.input.title}</h1>
       </div>
@@ -206,19 +210,19 @@ function Desk({
         </div>
       )}
 
-      <section aria-label="At the door" className={`${CARD} flex min-w-0 flex-col gap-5`}>
+      <section id="at-the-door" tabIndex={-1} aria-label="At the door" className={`${CARD} flex min-w-0 flex-col gap-5`}>
         {view.canCheckIn && camera === "on" && (
           <div className={screen === "camera" ? "" : "hidden lg:block"}>
             <Scanner onScan={take} onBlocked={() => { setCamera("blocked"); setScreen("list"); }} />
           </div>
         )}
-        {view.canCheckIn && camera === "unset" && (
+        {view.canCheckIn && camera !== "on" && (
           <Button look="quiet" className="max-lg:hidden" icon={Camera} onClick={() => setCamera("on")}>
             Scan with this computer’s camera
           </Button>
         )}
-        {camera === "blocked" && <Notice>The camera isn’t available. Use the guest list instead.</Notice>}
-        <div role="status" aria-live="assertive" className="empty:hidden">
+        {camera === "blocked" && <Notice>The camera isn’t available. Allow it for this site and scan again, or use the guest list.</Notice>}
+        <div role="status" aria-live="assertive" className="empty:sr-only">
           {problem ? (
             <Notice tone="problem"><strong className="text-lg">{problem}</strong></Notice>
           ) : (
@@ -246,14 +250,17 @@ function Desk({
           )}
         </div>
         {/* The card above is about the last guest only, and on a phone the list is out of sight. */}
-        <div role="status" className="empty:hidden">
+        <div role="status" className="empty:sr-only">
           {failed.length > 0 && (
             <Notice tone="problem">
               <p>
                 {failed.length === 1 ? "1 deposit isn’t back yet: spot " : `${failed.length} deposits aren’t back yet: spots `}
                 {failed.map((item) => item.spot).join(", ")}.
               </p>
-              <Button look="quiet" size="medium" icon={RefreshCw} className="mt-3" onClick={() => failed.forEach(queue.add)}>
+              <Button look="quiet" size="medium" icon={RefreshCw} className="mt-3" onClick={() => {
+                document.getElementById("at-the-door")?.focus({ preventScroll: true });
+                failed.forEach(queue.add);
+              }}>
                 Try again
               </Button>
             </Notice>
@@ -275,12 +282,18 @@ function Desk({
             />
           </div>
         </div>
-        {offline && <Notice tone="problem">Can’t reach the network. Keep this page open.</Notice>}
+        <div role="status" className="empty:sr-only">
+          {offline && <Notice tone="problem">Can’t reach the network. Keep this page open.</Notice>}
+        </div>
         <Button
           look="dark"
           className="lg:hidden"
           icon={screen === "camera" ? List : ScanLine}
-          onClick={() => setScreen(screen === "camera" ? "list" : "camera")}
+          onClick={() => {
+            setScreen(screen === "camera" ? "list" : "camera");
+            // It may have been refused before, and allowed since.
+            if (screen === "list" && view.canCheckIn) setCamera("on");
+          }}
         >
           {screen === "camera" ? "Guest list" : "Scan tickets"}
         </Button>
@@ -304,7 +317,7 @@ function Desk({
           <p role="status" className="text-sm text-soft">
             {copied ? "Copied. Whoever has this link can check guests in, so send it only to people helping you." : ""}
           </p>
-          {organizer && view.canCheckIn && <ReplaceLink {...{ instance, id, refresh }} waiting={returning > 0} />}
+          {organizer && view.canCheckIn && <ReplaceLink {...{ instance, id, refresh, follow }} waiting={returning > 0} />}
         </div>
       </section>
     </main>
@@ -312,21 +325,21 @@ function Desk({
 }
 
 /** For a door link that reached the wrong person, or a helper's lost phone. */
-function ReplaceLink({ instance, id, refresh, waiting }: Path & { refresh: () => void; waiting: boolean }) {
-  const { action, setUp } = useNewDoorKey({ instance, id, refresh });
-  const [asking, setAsking] = useState(false);
+function ReplaceLink({ waiting, ...door }: Path & { refresh: () => void; follow: Follow; waiting: boolean }) {
+  const { action, setUp } = useNewDoorKey(door);
+  const { asking, question, opener, ask, keep } = useQuestion();
   if (!asking) {
     return (
-      <Button look="ghost" size="medium" className="-ml-4" icon={RefreshCw} onClick={() => setAsking(true)}>
+      <Button ref={opener} look="ghost" size="medium" className="-ml-4" icon={RefreshCw} onClick={ask}>
         Replace the door link
       </Button>
     );
   }
   return (
     <div className="mt-3 flex flex-col gap-3">
-      <p>Replace the door link? Links you sent before stop working, and your helpers need the new one.</p>
+      <p ref={question} tabIndex={-1}>Replace the door link? Links you sent before stop working, and your helpers need the new one.</p>
       <Button look="dark" size="medium" onClick={setUp} busy={action.busy} disabled={waiting}>Replace the door link</Button>
-      <Button look="quiet" size="medium" onClick={() => setAsking(false)} disabled={action.busy}>Keep the current link</Button>
+      <Button look="quiet" size="medium" onClick={keep} disabled={action.busy}>Keep the current link</Button>
       <p role="status" className={action.state === "failed" ? "font-semibold text-alert" : "text-sm text-soft"}>
         {action.state === "failed"
           ? action.message

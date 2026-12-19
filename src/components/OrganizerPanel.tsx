@@ -8,6 +8,7 @@ import type { Instance } from "@/lib/config";
 import { type describe, graceEnds } from "@/lib/event-view";
 import { formatDollars } from "@/lib/money";
 import { formatWhen } from "@/lib/time";
+import { useFollow, useQuestion } from "./focus";
 import { Button, ButtonLink, CARD, Field, Notice } from "./ui";
 import { useAction } from "./useAction";
 import type { EventData } from "./useEvent";
@@ -23,7 +24,8 @@ export function OrganizerPanel({
 }) {
   const { event, config, guests } = data;
   const action = useAction();
-  const [asking, setAsking] = useState(false);
+  const { asking, question, opener, ask, keep } = useQuestion();
+  const follow = useFollow("your-event", event.cancelled);
   const [returning, setReturning] = useState(false);
   const [copied, setCopied] = useState(false);
   const { capacity, deposit, starts_at, timezone } = event.input;
@@ -35,10 +37,10 @@ export function OrganizerPanel({
 
   async function cancel() {
     const api = showup(instance);
-    const cancelled = await action.start(
+    const cancelled = await follow(() => action.start(
       () => api.cancel(id),
       async () => (await api.event(id))?.cancelled === true,
-    );
+    ));
     refresh();
     if (!cancelled) return;
     setReturning(true);
@@ -49,7 +51,7 @@ export function OrganizerPanel({
   }
 
   return (
-    <section aria-label="Your event" className={`${CARD} flex flex-col gap-5`}>
+    <section id="your-event" tabIndex={-1} aria-label="Your event" className={`${CARD} flex flex-col gap-5`}>
       <h2 className="text-xl">You’re the organizer</h2>
       <dl className="grid grid-cols-3 gap-3">
         {[
@@ -64,17 +66,17 @@ export function OrganizerPanel({
         ))}
       </dl>
 
-      {event.cancelled && (
-        <Notice tone="warning">
-          <p role="status">
+      <div role="status" className="empty:sr-only">
+        {event.cancelled && (
+          <Notice tone="warning">
             {returning
               ? `Event cancelled. Returning ${waiting.length === 1 ? "1 deposit" : `${waiting.length} deposits`}.`
               : event.held > 0
                 ? `Event cancelled. ${event.held} deposits still have to go back.`
                 : "Event cancelled. Every deposit is back with its guest."}
-          </p>
-        </Notice>
-      )}
+          </Notice>
+        )}
+      </div>
       {view.phase === "closing" && waiting.length > 0 && (
         <Notice tone="warning">
           {event.checked_in > 0 ? (
@@ -113,7 +115,7 @@ export function OrganizerPanel({
         </>
       )}
 
-      <div role="status" className="empty:hidden">
+      <div role="status" className="empty:sr-only">
         {action.state === "working" && <Notice>Confirm with your device’s screen lock. It then takes about 10 seconds.</Notice>}
         {action.state === "confirming" && <Notice>Confirming. The network is slow to answer, so we’re checking.</Notice>}
         {action.state === "failed" && (
@@ -122,15 +124,15 @@ export function OrganizerPanel({
       </div>
       {view.canCancel && (asking ? (
         <div className="flex flex-col gap-3 border-t border-line pt-4">
-          <p>
+          <p ref={question} tabIndex={-1}>
             Cancel this event? Everyone gets their {money} back, and nobody can save a spot anymore. This can’t be
             undone.
           </p>
           <Button look="dark" size="medium" onClick={cancel} busy={action.busy}>Cancel the event</Button>
-          <Button look="quiet" size="medium" onClick={() => setAsking(false)} disabled={action.busy}>Keep the event</Button>
+          <Button look="quiet" size="medium" onClick={keep} disabled={action.busy}>Keep the event</Button>
         </div>
       ) : (
-        <Button look="danger" size="medium" className="-ml-4 self-start" onClick={() => setAsking(true)}>Cancel event</Button>
+        <Button ref={opener} look="danger" size="medium" className="-ml-4 self-start" onClick={ask}>Cancel event</Button>
       ))}
     </section>
   );

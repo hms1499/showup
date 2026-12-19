@@ -74,6 +74,45 @@ test("the door goes on without a network, and a reload forgets nobody", async ({
   await expect(door.getByText(/back yet/)).toHaveCount(0);
 });
 
+test("a camera that was refused gets another try", async ({ page, makeEvent }, info) => {
+  const event = await makeEvent();
+  await page.addInitScript(() => {
+    const media = navigator.mediaDevices;
+    media.enumerateDevices = async () => [{ kind: "videoinput", deviceId: "1", label: "Back", groupId: "" } as MediaDeviceInfo];
+    media.getUserMedia = async () => {
+      if (!("allowed" in window)) throw new DOMException("", "NotAllowedError");
+      return document.createElement("canvas").captureStream();
+    };
+  });
+  const scan = page.getByRole("button", { name: info.project.name === "phone" ? "Scan tickets" : "Scan with this computer’s camera" });
+  const camera = page.getByLabel("Camera", { exact: true });
+  await page.goto(linkFor(event));
+  if (info.project.name === "desktop") await scan.click();
+  await expect(page.getByText(/^The camera isn’t available/)).toBeVisible();
+  await scan.click();
+  await expect(page.getByText(/^The camera isn’t available/)).toBeVisible();
+  await expect(page.getByRole("region", { name: "Guest list" })).toBeVisible();
+
+  await page.evaluate(() => Object.assign(window, { allowed: true }));
+  await scan.click();
+  await expect(camera).toBeVisible();
+  await expect(page.getByText(/^The camera isn’t available/)).toHaveCount(0);
+});
+
+test("the keyboard stays with the guest who was checked in", async ({ page, makeEvent }) => {
+  const event = await makeEvent();
+  await scriptedGuest(event);
+  await scriptedGuest(event);
+  await page.goto(linkFor(event));
+  await openList(page);
+  // Empty for now, but a screen reader has to know about it to read what comes.
+  await expect(page.getByRole("region", { name: "At the door" }).locator("[aria-live=assertive]")).toHaveCSS("display", "block");
+  await page.getByRole("button", { name: "Check in spot 1" }).press("Enter");
+  await expect(page.getByRole("listitem").filter({ hasText: "Spot 1" })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "Check in spot 2" })).toBeFocused();
+});
+
 test("a door link pasted into a tab that is already open works", async ({ person, makeEvent }) => {
   const [{ page }, event] = await Promise.all([person(), makeEvent()]);
   await page.goto(`/door/fast/${event.id}`);

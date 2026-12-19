@@ -1,20 +1,31 @@
 import { CloudOff, type LucideIcon, RotateCw, SearchX } from "lucide-react";
 import type { ReactNode } from "react";
+import { planRoom } from "@/lib/room";
 import { Chair } from "./Room";
 import { Button, ButtonLink, CARD } from "./ui";
 
-/** The shape of the event page, so nothing jumps when the event arrives. */
-export function EventLoading() {
+/** The room beside the rest on a computer, and above it on a phone. */
+export const EVENT_GRID = "grid gap-x-10 gap-y-4 lg:gap-y-7 lg:grid-cols-[minmax(0,23.75rem)_minmax(0,1fr)]";
+
+export interface EventCard { title: string; capacity: number }
+
+/** The shape of the event page, so nothing jumps when the event arrives. With a card, its name and color are there already. */
+export function EventLoading({ card }: { card?: EventCard | null }) {
   return (
-    <main className="page flex-1 pt-2 pb-16 lg:pt-5" aria-busy>
+    <main data-page-room={card ? planRoom(card.title, card.capacity).color : undefined} className="page flex-1 pt-2 pb-16 lg:pt-5" aria-busy>
       <p role="status" className="sr-only">Loading the event</p>
-      <div aria-hidden className="grid animate-pulse gap-x-10 gap-y-7 lg:grid-cols-[minmax(0,23.75rem)_minmax(0,1fr)]">
-        <div className="aspect-square rounded-card bg-line" />
+      <div className={EVENT_GRID}>
+        <div aria-hidden className="flex animate-pulse items-center gap-5 lg:block">
+          <div className={`aspect-square w-24 shrink-0 rounded-card lg:w-full ${card ? "bg-floor" : "bg-line"}`} />
+          <div className="h-6 w-40 rounded bg-line lg:mt-5" />
+        </div>
         <div>
-          <div className="h-11 w-3/4 max-w-md rounded-control bg-line" />
-          <div className="mt-8 h-5 w-64 rounded bg-line" />
-          <div className="mt-4 h-5 w-40 rounded bg-line" />
-          <div className={`${CARD} mt-8 h-64`} />
+          {card ? <h1 className="text-3xl lg:text-4xl">{card.title}</h1> : <div aria-hidden className="h-9 w-3/4 max-w-md animate-pulse rounded-control bg-line lg:h-11" />}
+          <div aria-hidden className="animate-pulse">
+            <div className="mt-13 h-12 w-64 rounded-control bg-line lg:mt-16" />
+            <div className="mt-3 h-12 w-40 rounded-control bg-line lg:mt-4" />
+            <div className={`${CARD} mt-4 h-64 lg:mt-7`} />
+          </div>
         </div>
       </div>
     </main>

@@ -14,7 +14,7 @@ export function RecentEvents() {
     <section className="border-b border-line bg-white">
       <div className="page py-8">
         <h2 className="text-xl">Opened on this device</h2>
-        <ul className="mt-3 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-3 grid grid-cols-1 gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
           {events.map(({ instance, id, title }) => (
             <li key={`${instance}${id}`}>
               <Link

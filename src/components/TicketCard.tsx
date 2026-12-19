@@ -1,7 +1,7 @@
 "use client";
 
 import { Download, QrCode as QrIcon, Smartphone } from "lucide-react";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import { saveTicketImage } from "@/lib/client/ticket-image";
 import type { Instance } from "@/lib/config";
 import { encodeTicket, MAX_NICKNAME } from "@/lib/ticket";
@@ -34,6 +34,7 @@ export function TicketCard({
   const [nickname, setNickname] = useState(() => carried ?? savedNickname());
   const [phoneLink, setPhoneLink] = useState("");
   const [problem, setProblem] = useState("");
+  const shown = useRef<HTMLDivElement>(null);
   const code = encodeTicket({ instance, eventId: id, attendee, nickname: nickname.trim() });
 
   function rename(name: string) {
@@ -46,19 +47,25 @@ export function TicketCard({
     }
   }
 
+  /** The button that was pressed goes away, so the keyboard moves to the code above it. */
+  function show(link: string) {
+    setPhoneLink(link);
+    shown.current?.focus({ preventScroll: true });
+  }
+
   async function openOnPhone() {
     const { accountRecord } = await import("@/lib/client/passkey");
     const account = await accountRecord().catch(() => null);
     const params = new URLSearchParams({ ticket: code, ...(account && { account }) });
-    setPhoneLink(`${location.origin}/e/${instance}/${id}#${params}`);
+    show(`${location.origin}/e/${instance}/${id}#${params}`);
   }
 
   return (
     <div className="flex flex-col gap-4">
       {/* The stub runs to the card's edges and tears off along the dashes. */}
-      <div className="relative -mx-5 -mt-5 flex items-center gap-3 bg-floor p-4 pb-5 sm:-mx-6 sm:-mt-6 sm:px-5">
+      <div className="relative -mx-5 -mt-5 flex flex-wrap items-center gap-3 bg-floor p-4 pb-5 sm:-mx-6 sm:-mt-6 sm:px-5">
         <Chair state="marked" number={spot} className="size-20 shrink-0 sm:size-26" />
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1 basis-40">
           <h2 className="text-xl sm:text-2xl">Spot {spot} is yours</h2>
           <p className="mt-1 truncate text-sm">{title}</p>
           <p className="text-sm">{when}</p>
@@ -67,7 +74,7 @@ export function TicketCard({
         <span aria-hidden className="absolute -bottom-2.5 -left-2.5 size-5 rounded-full bg-canvas" />
         <span aria-hidden className="absolute -right-2.5 -bottom-2.5 size-5 rounded-full bg-canvas" />
       </div>
-      <div className="mx-auto w-full max-w-72" data-testid="phone-link" data-link={phoneLink}>
+      <div ref={shown} tabIndex={-1} className="mx-auto w-full max-w-72" data-testid="phone-link" data-link={phoneLink}>
         {phoneLink ? (
           <QrCode text={phoneLink} label="Code that opens this ticket on your phone" />
         ) : (
@@ -77,7 +84,7 @@ export function TicketCard({
       {phoneLink ? (
         <>
           <p className="text-center">Scan this with your phone’s camera to open the ticket there.</p>
-          <Button look="quiet" size="medium" icon={QrIcon} onClick={() => setPhoneLink("")}>Show my ticket again</Button>
+          <Button look="quiet" size="medium" icon={QrIcon} onClick={() => show("")}>Show my ticket again</Button>
         </>
       ) : (
         <div className="grid gap-2 lg:grid-cols-2">
@@ -85,7 +92,7 @@ export function TicketCard({
             look="quiet"
             size="medium"
             icon={Download}
-            className="px-1! whitespace-nowrap lg:gap-1.5 lg:text-sm lg:[&>svg]:size-4"
+            className="px-1! lg:gap-1.5 lg:whitespace-nowrap lg:text-sm lg:[&>svg]:size-4"
             onClick={() =>
               saveTicketImage({ code, title, when, spot }).then(
                 () => setProblem(""),
@@ -100,7 +107,7 @@ export function TicketCard({
           </Button>
         </div>
       )}
-      <p role="status" className="text-sm font-semibold text-alert empty:hidden">{problem}</p>
+      <p role="status" className="text-sm font-semibold text-alert empty:sr-only">{problem}</p>
       {children}
       <Field label="Name on your ticket (optional)" hint="Only the person scanning it sees this. It isn’t stored online.">
         {(control) => (

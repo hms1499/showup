@@ -136,7 +136,7 @@ Reddit Sans for everything, in regular, semibold and 650 for headings. It covers
 
 ## Layout
 
-Pages are 980 px wide. An event has its room on the left, 380 px and staying in view, and facts, cards and rules on the right. On a phone the room comes first but small, 128 px beside the count, so a guest sees the button that saves a spot without scrolling. Once the person has a ticket or runs the event, their card comes first and the room is large, at the end.
+Pages are 980 px wide. An event has its room on the left, 380 px and staying in view, and facts, cards and rules on the right. On a phone the room comes first but small, 96 px beside the count, so a guest sees the button that saves a spot without scrolling. Judge that at 390 by 664 px, which is what Safari leaves of an iPhone. Once the person has a ticket it comes right after the name, before the date and place, so its code is on screen when they open the link at the door. The room is then large, at the end, as it is for whoever runs the event.
 
 Controls have 12 px corners, cards and rooms 20 px. Cards are white with a 1 px line and almost no shadow, and never sit inside cards. Only the room casts a real shadow, in its own color.
 
@@ -147,6 +147,7 @@ Controls have 12 px corners, cards and rooms 20 px. Cards are white with a 1 px 
 - **Notices and chips:** a tint, an icon and words.
 - **Ticket:** the event's floor with your red chair, torn along the dashes from the code. The saved image looks the same.
 - **Link preview:** the event's room with every chair free, and no words. `ROOM_HEX` repeats its colors, and a test keeps them equal to `globals.css`.
+- **The site's own preview:** a picture of the top of the home page with its headline, `src/app/opengraph-image.png`. Take it again when that changes.
 - **Icons:** Lucide, 20 px, always beside words.
 - **Motion:** people take their seats once when the home page opens, chairs glide when their number changes, and at the door a guest sits down when scanned. Everything else is 150 to 300 ms and only when something changes. With reduced motion everything is in place at once.
 
@@ -157,6 +158,8 @@ Controls have 12 px corners, cards and rooms 20 px. Cards are white with a 1 px 
 - **Do** say what happens to the money, next to the button that moves it.
 - **Do** keep every touch target at least 44 px tall.
 - **Do** use the words "deposit", "spot" and "returned".
+- **Do** keep an empty status region in the page, with `empty:sr-only`. A hidden one isn't read aloud when it fills.
+- **Do** take the keyboard along when a button makes way for something else, with `useFollow` and `useQuestion` in `focus.ts`.
 
 ### Don't:
 - **Don't** write "wallet", "gas", "token" or "sign transaction" in a task.

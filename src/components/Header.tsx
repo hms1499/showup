@@ -20,11 +20,11 @@ export function Header() {
   };
   return (
     <header className="relative z-10">
-      <div className="flex min-h-16 items-center justify-between gap-4 px-5 lg:px-6">
+      <div className="flex min-h-16 flex-wrap items-center justify-between gap-x-4 px-5 lg:px-6">
         <Link href="/" className="inline-flex min-h-11 items-center">
           <Logo />
         </Link>
-        <nav aria-label="Main" className="flex items-center gap-1">
+        <nav aria-label="Main" className="flex flex-wrap items-center gap-1">
           {[["/demo", "Demo", "max-[23.4rem]:hidden"], ["/new", "Create event", "max-sm:hidden"]].map(([href, name, room]) => (
             <Link
               key={href}
@@ -34,21 +34,16 @@ export function Header() {
               {name}
             </Link>
           ))}
-          {me === null && (
-            <button type="button" className={PILL} onClick={() => attempt(signIn)}>
-              <LogIn aria-hidden className="size-5" />
-              Sign in
-            </button>
-          )}
-          {me && (
-            <button type="button" className={PILL} onClick={() => attempt(signOut)}>
-              <LogOut aria-hidden className="size-5" />
-              Sign out
+          {/* One button for both, so the keyboard stays on it. */}
+          {me !== undefined && (
+            <button type="button" className={PILL} onClick={() => attempt(me ? signOut : signIn)}>
+              {me ? <LogOut aria-hidden className="size-5" /> : <LogIn aria-hidden className="size-5" />}
+              {me ? "Sign out" : "Sign in"}
             </button>
           )}
         </nav>
       </div>
-      <p role="status" className="mx-5 rounded-control bg-alert-tint px-4 py-3 text-sm font-semibold text-alert empty:hidden lg:mx-6">
+      <p role="status" className="mx-5 rounded-control bg-alert-tint px-4 py-3 text-sm font-semibold text-alert empty:sr-only lg:mx-6">
         {problem}
       </p>
     </header>

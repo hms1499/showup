@@ -5,6 +5,7 @@ import { showup } from "@/lib/client/showup";
 import type { Instance } from "@/lib/config";
 import { type describe, graceEnds } from "@/lib/event-view";
 import { formatDollars } from "@/lib/money";
+import { useFollow } from "./focus";
 import { Button, CARD, Notice } from "./ui";
 import { useAction } from "./useAction";
 import type { EventData } from "./useEvent";
@@ -24,6 +25,7 @@ export function CloseEvent({
   refresh: () => void;
 }) {
   const action = useAction();
+  const follow = useFollow("your-spot", view.phase);
   const { event, config } = data;
   const settling = view.phase === "needs-settling";
   if (!settling && view.phase !== "needs-refunds") return null;
@@ -36,10 +38,10 @@ export function CloseEvent({
 
   async function close() {
     const api = showup(instance);
-    await action.start(
+    await follow(() => action.start(
       () => closeEvent(api, id),
       async () => (await api.event(id))?.held === 0,
-    );
+    ));
     refresh();
   }
 
@@ -54,7 +56,7 @@ export function CloseEvent({
       <Button onClick={close} busy={action.busy} disabled={tooSoon}>
         {action.busy ? "Working on it" : settling ? "Close this event" : several ? "Return all deposits" : "Return the deposit"}
       </Button>
-      <div role="status" className="empty:hidden">
+      <div role="status" className="empty:sr-only">
         {action.busy && <p>This takes about 10 seconds.</p>}
         {action.state === "failed" && <Notice tone="problem">{action.message}</Notice>}
       </div>

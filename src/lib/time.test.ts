@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { dayOf, formatWhen, zonedToUnix } from "./time";
+import { dayOf, formatHere, formatWhen, zonedToUnix } from "./time";
 
 const utc = (iso: string) => Date.parse(iso) / 1000;
 const machineZone = process.env.TZ;
@@ -60,4 +60,12 @@ describe("dayOf", () => {
   it("falls back to UTC for a zone that doesn't exist", () => {
     expect(dayOf(late, "Mars/Olympus", "en")).toEqual({ month: "Jan", day: "20" });
   });
+});
+
+it("names the day on your own clock only when it differs", () => {
+  const from = Date.parse("2026-12-19T18:00Z") / 1000;
+  const here = (zone: string, hours = 2) => formatHere(from, from + hours * 3600, zone, "UTC", "en-GB").replace(/\s/g, " ");
+  expect(here("Europe/Berlin")).toBe("19:00–21:00 CET");
+  expect(here("Asia/Tokyo")).toMatch(/^Sun,? 20 Dec, 03:00–05:00 GMT\+9$/);
+  expect(here("Europe/Berlin", 7)).toMatch(/19 Dec.* 20 Dec/);
 });

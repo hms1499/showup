@@ -42,6 +42,11 @@ export async function restore(): Promise<string | null> {
   return session.contractId;
 }
 
+/** Whether someone made or opened an account on this device before, signed in or not. */
+export async function hasAccount(): Promise<boolean> {
+  return (await open().storage.getAll()).some((credential) => credential.deploymentStatus === "deployed");
+}
+
 function connect(): Promise<unknown> {
   connecting ??= open().kit.connectWallet().finally(() => (connecting = undefined));
   return connecting;

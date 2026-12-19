@@ -22,7 +22,7 @@ const ORDER: (keyof FormValues)[] = [
 
 export function EventForm() {
   const router = useRouter();
-  const { me, signUp, signIn } = useAccount();
+  const { me, returning, signUp, signIn } = useAccount();
   const action = useAction();
   const [values, setValues] = useState(EMPTY);
   // The room changes when a field is left. On every keystroke it would flicker through all of them.
@@ -97,9 +97,11 @@ export function EventForm() {
     });
   }
 
+  const busy = action.busy || action.state === "done";
+  const [enter, otherWay] = returning ? [signIn, signUp] : [signUp, signIn];
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    void create(signUp);
+    if (!busy) void create(enter);
   };
   const input = (field: keyof FormValues, props: ComponentProps<"input"> = {}) => {
     const InputFor = (control: ComponentProps<"input">) => (
@@ -111,11 +113,11 @@ export function EventForm() {
   const color = shown.title ? planRoom(shown.title, shown.capacity).color : "sky";
   return (
     <main data-page-room={color} className="page grid flex-1 content-start gap-x-10 gap-y-7 pt-2 pb-16 lg:grid-cols-[minmax(0,23.75rem)_minmax(0,1fr)] lg:pt-5 lg:pb-22">
-      <aside className="flex items-center gap-5 self-start lg:sticky lg:top-6 lg:block">
+      <aside className="flex flex-wrap items-center gap-5 self-start lg:sticky lg:top-6 lg:block">
         <div className="@container w-32 shrink-0 rounded-card shadow-room lg:w-full">
           <Room {...shown} color={color} stateOf={(spot) => (spot === 1 ? "marked" : "free")} label={`A room with ${shown.capacity} spots`} />
         </div>
-        <div className="lg:mt-5">
+        <div className="min-w-0 flex-1 basis-32 lg:mt-5">
           <p className="font-semibold">What guests will see</p>
           <p className="mt-0.5 text-sm text-soft">The room comes from the event’s name and the number of spots.</p>
         </div>
@@ -129,7 +131,7 @@ export function EventForm() {
       >
         <div>
           <h1 className="text-xl">Create an event</h1>
-          <p className="mt-1.5 text-soft">The name and place are public, and can’t be changed later.</p>
+          <p className="mt-1.5 text-soft">The name and place are public. Nothing can be changed once the event exists, so check the times too.</p>
         </div>
         <Field label="Event name" error={errors.title}>
           {({ className, ...control }) =>
@@ -147,7 +149,7 @@ export function EventForm() {
             </select>
           )}
         </Field>
-        <Field label="Place" hint="An address, or a link if it’s online" error={errors.place}>
+        <Field label="Place" hint="An address, or the full https:// link if it’s online" error={errors.place}>
           {input("place", { autoComplete: "off" })}
         </Field>
         <div className="grid gap-6 sm:grid-cols-2">
@@ -167,7 +169,7 @@ export function EventForm() {
             </select>
           )}
         </Field>
-        <div role="status" className="empty:hidden">
+        <div role="status" className="empty:sr-only">
           {action.state === "working" && (
             <Notice>Follow your device’s prompt. Creating the event takes about 10 seconds.</Notice>
           )}
@@ -178,11 +180,11 @@ export function EventForm() {
           {offline && <Notice tone="problem">Can’t reach the network. Check your connection and try again.</Notice>}
         </div>
         <div className="flex flex-col gap-2">
-          <Button type="submit" busy={action.busy || action.state === "done"} disabled={me === undefined}>
-            {action.busy || action.state === "done" ? "Creating your event" : "Create event"}
+          <Button type="submit" busy={busy} disabled={me === undefined}>
+            {busy ? "Creating your event" : "Create event"}
           </Button>
           {me === null && !action.busy && (
-            <Button look="ghost" size="medium" onClick={() => void create(signIn)}>I’ve used ShowUp before</Button>
+            <Button look="ghost" size="medium" onClick={() => void create(otherWay)}>{returning ? "I’m new here" : "I’ve used ShowUp before"}</Button>
           )}
         </div>
       </form>

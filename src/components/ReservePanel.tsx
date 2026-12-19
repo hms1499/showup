@@ -1,13 +1,14 @@
 "use client";
 
 import { Copy, Fingerprint, Undo2 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { showup } from "@/lib/client/showup";
 import type { Instance } from "@/lib/config";
 import { cutoffAt, type describe, graceEnds } from "@/lib/event-view";
 import { formatDollars } from "@/lib/money";
 import { formatWhen } from "@/lib/time";
 import { useAccount } from "./Account";
+import { useFollow, useQuestion } from "./focus";
 import { Proof } from "./Proof";
 import { Chair } from "./Room";
 import { TicketCard } from "./TicketCard";
@@ -28,14 +29,17 @@ export function ReservePanel({
   attendee: string | undefined;
   nickname: string | undefined;
 }) {
-  const { me, signUp, signIn } = useAccount();
+  const { me, returning, signUp, signIn } = useAccount();
   const { event, config, mine } = data;
   const api = showup(instance);
   const action = useAction();
   const [doing, setDoing] = useState<"save" | "give up" | "claim">("save");
   const [step, setStep] = useState("");
   const [hash, setHash] = useState<string>();
-  const [asking, setAsking] = useState(false);
+  const { asking, question, opener, ask, keep } = useQuestion();
+  const follow = useFollow("your-spot", view.spot);
+  // Someone this device knows may have a spot already, so a new account is the second choice.
+  const [enter, otherWay] = returning ? [signIn, signUp] : [signUp, signIn];
   // Who a first-time guest became, for checking the ledger after a lost answer.
   const who = useRef(me);
 
@@ -48,20 +52,10 @@ export function ReservePanel({
 
   const statusOf = async () => (who.current ? (await api.reservation(id, who.current))?.status.tag : undefined);
 
-  // On a phone the room moves below the ticket, and the page would end up past it.
-  const saving = useRef(false);
-  useEffect(() => {
-    if (view.spot !== "held" || !saving.current) return;
-    saving.current = false;
-    const card = document.getElementById("your-spot");
-    if (card && card.getBoundingClientRect().top < 0) card.scrollIntoView();
-  }, [view.spot]);
-
   async function save(enter: () => Promise<string>) {
     setDoing("save");
     setHash(undefined);
-    saving.current = true;
-    await action.start(
+    await follow(() => action.start(
       async () => {
         setStep("Follow your device’s prompt. Setting up takes about 10 seconds.");
         who.current = me ?? (await enter());
@@ -71,7 +65,7 @@ export function ReservePanel({
         setHash((await api.reserve(id, who.current, deposit)).hash);
       },
       async () => (await statusOf()) === "Reserved",
-    );
+    ));
     refresh();
   }
 
@@ -79,14 +73,14 @@ export function ReservePanel({
     setDoing("give up");
     setStep(`Confirm with your device’s screen lock. Your ${money} is back in about 10 seconds.`);
     setHash(undefined);
-    await action.start(
+    await follow(() => action.start(
       async () => {
         who.current = me ?? (await signIn());
         setHash((await api.giveUp(id, who.current)).hash);
       },
       async () => (await statusOf()) === "GaveUp",
-    );
-    setAsking(false);
+    ));
+    keep();
     refresh();
   }
 
@@ -95,18 +89,20 @@ export function ReservePanel({
     setDoing("claim");
     setStep(`Your ${money} is back in about 10 seconds.`);
     who.current = attendee;
-    await action.start(() => api.refund(id, [attendee!]), async () => (await statusOf()) === "Refunded");
+    await follow(() => action.start(() => api.refund(id, [attendee!]), async () => (await statusOf()) === "Refunded"));
     refresh();
   }
 
   // The ledger may show the result before the answer arrives. Then there is nothing left to say.
-  const status = (view.spot === "held") === (doing !== "save") && (
-    <div role="status" className="empty:hidden">
-      {action.state === "working" && <Notice>{step}</Notice>}
-      {action.state === "confirming" && (
+  const state = (view.spot === "held") === (doing !== "save") && action.state;
+  // Always there, even empty: a screen reader only reads what changes in a region it already knows.
+  const status = (
+    <div role="status" className="empty:sr-only">
+      {state === "working" && <Notice>{step}</Notice>}
+      {state === "confirming" && (
         <Notice>Confirming. The network is slow to answer, so we’re checking. You won’t be charged twice.</Notice>
       )}
-      {action.state === "failed" && <Notice tone="problem">{action.message}</Notice>}
+      {state === "failed" && <Notice tone="problem">{action.message}</Notice>}
     </div>
   );
   const lastCall = now > cutoff;
@@ -139,15 +135,15 @@ export function ReservePanel({
         {status}
         {view.canGiveUp &&
           (asking ? (
-            <div className="flex flex-col gap-3 border-t border-line pt-4">
-              <p>Give up spot {mine.spot}? Your {money} comes straight back, and someone else can take the spot.</p>
+            <div key="question" className="flex flex-col gap-3 border-t border-line pt-4">
+              <p ref={question} tabIndex={-1}>Give up spot {mine.spot}? Your {money} comes straight back, and someone else can take the spot.</p>
               <Button look="dark" size="medium" onClick={giveUp} busy={action.busy}>Give up my spot</Button>
-              <Button look="quiet" size="medium" onClick={() => setAsking(false)} disabled={action.busy}>Keep my spot</Button>
+              <Button look="quiet" size="medium" onClick={keep} disabled={action.busy}>Keep my spot</Button>
             </div>
           ) : (
-            <div className="border-t border-line pt-4">
+            <div key="opener" className="border-t border-line pt-4">
               <p className="text-sm text-soft">Change of plans? You can give up your spot until {at(cutoff)}.</p>
-              <Button look="ghost" size="medium" icon={Undo2} className="mt-1 -ml-4" onClick={() => setAsking(true)}>
+              <Button ref={opener} look="ghost" size="medium" icon={Undo2} className="mt-1 -ml-4" onClick={ask}>
                 Give up my spot
               </Button>
             </div>
@@ -183,7 +179,7 @@ export function ReservePanel({
       {view.canReserve && next && (
         <>
           <div className="flex items-center gap-4">
-            <Chair state="marked" number={next} className="size-18 shrink-0 rounded-control bg-floor" />
+            <Chair state="marked" number={next} className="size-10 shrink-0 rounded-control bg-floor lg:size-18" />
             <h2 className="text-xl">Spot {next} is free</h2>
           </div>
           <p>
@@ -191,11 +187,11 @@ export function ReservePanel({
           </p>
           {lastCall && <Notice tone="warning">This spot can’t be given up. It’s too close to the start.</Notice>}
           {status}
-          <SaveButton main={!view.isOrganizer} busy={action.busy} ready={known} money={money} onSave={() => save(signUp)} />
-          {!lastCall && <p className="text-sm text-soft">Change of plans? You can give up your spot until {at(cutoff)}.</p>}
+          <SaveButton main={!view.isOrganizer} busy={action.busy} ready={known} money={money} onSave={() => save(enter)} />
           {known && !me && !action.busy && (
-            <Button look="ghost" size="medium" onClick={() => save(signIn)}>I’ve used ShowUp before</Button>
+            <Button look="quiet" size="medium" onClick={() => save(otherWay)}>{returning ? "I’m new here" : "I’ve used ShowUp before"}</Button>
           )}
+          {!lastCall && <p className="text-sm text-soft">Change of plans? You can give up your spot until {at(cutoff)}.</p>}
         </>
       )}
       {!view.canReserve && view.spot === "none" && (
@@ -242,8 +238,9 @@ function Panel({ children }: { children: React.ReactNode }) {
   return (
     <section
       id="your-spot"
+      tabIndex={-1}
       aria-label="Your spot"
-      className={`${CARD} flex flex-col gap-4 overflow-hidden`}
+      className={`${CARD} flex flex-col gap-3 overflow-hidden lg:gap-4`}
     >
       {children}
     </section>

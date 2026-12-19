@@ -23,7 +23,7 @@ test("one person runs the whole demo", async ({ person }) => {
   await expect(page.getByText("Simulated guest")).toHaveCount(2);
   await page.getByRole("button", { name: /^Check in spot/ }).first().click();
   await expect(page.getByRole("list", { name: "Guests" }).getByText("$5 returned")).toBeVisible();
-  await page.getByRole("link", { name: "Close check-in" }).click();
+  await page.getByRole("link", { name: "Back to the event" }).click();
 
   await expect(step).toContainText("Close the event");
   const close = page.getByRole("button", { name: "Close this event" });

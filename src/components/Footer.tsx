@@ -2,7 +2,7 @@ import Link from "next/link";
 import { CONFIG } from "@/lib/config";
 import { Logo } from "./Logo";
 
-const LINK = "inline-flex whitespace-nowrap min-h-11 items-center font-semibold underline-offset-4 hover:underline";
+const LINK = "inline-flex sm:whitespace-nowrap min-h-11 items-center font-semibold underline-offset-4 hover:underline";
 
 export function Footer() {
   return (

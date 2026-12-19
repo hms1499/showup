@@ -29,14 +29,23 @@ function inZone<T>(timeZone: string, format: (zone: string) => T): T {
   }
 }
 
+const DAY: Intl.DateTimeFormatOptions = { weekday: "short", day: "numeric", month: "short" };
+
 /** Date and time on the clocks of `timeZone`, with the zone's short name. With `until`, from one to the other. */
-export function formatWhen(unix: number, timeZone: string, locale?: string, until = unix): string {
+export function formatWhen(unix: number, timeZone: string, locale?: string, until = unix, day = DAY): string {
   return inZone(timeZone, (zone) =>
     new Intl.DateTimeFormat(locale, {
-      timeZone: zone, weekday: "short", day: "numeric", month: "short",
-      hour: "numeric", minute: "2-digit", timeZoneName: "short",
+      timeZone: zone, ...day, hour: "numeric", minute: "2-digit", timeZoneName: "short",
     }).formatRange(unix * 1000, until * 1000),
   );
+}
+
+/** The same moments on the clocks of `here`, for someone who has just read them in `there`. Names the day only if that differs. */
+export function formatHere(from: number, until: number, here: string, there: string, locale?: string): string {
+  const dayIn = (unix: number, zone: string) => Object.values(dayOf(unix, zone, "en")).join(" ");
+  const day = dayIn(from, there);
+  const sameDay = dayIn(from, here) === day && dayIn(until, here) === day;
+  return formatWhen(from, here, locale, until, sameDay ? {} : undefined);
 }
 
 /** A leaf from the event's calendar. */

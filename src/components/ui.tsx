@@ -16,7 +16,8 @@ const SIZES = {
 const SHAPE =
   "inline-flex items-center justify-center gap-2 rounded-control text-center font-semibold " +
   "transition-[background-color,box-shadow,transform] duration-150 active:translate-y-px " +
-  "disabled:cursor-not-allowed disabled:bg-line disabled:text-soft disabled:ring-0 disabled:active:translate-y-0";
+  "disabled:cursor-not-allowed disabled:bg-line disabled:text-soft disabled:ring-0 disabled:active:translate-y-0 " +
+  "aria-disabled:cursor-not-allowed aria-disabled:bg-line aria-disabled:text-soft aria-disabled:ring-0 aria-disabled:active:translate-y-0";
 
 interface Look {
   look?: keyof typeof LOOKS;
@@ -27,10 +28,19 @@ const buttonClass = ({ look = "main", size = "large" }: Look, extra = "") =>
   `${SHAPE} ${SIZES[size]} ${LOOKS[look]} ${extra}`;
 
 export function Button({
-  look, size, icon: Icon, busy = false, className, children, disabled, ...props
-}: ComponentProps<"button"> & Look & { /** Working on it: can't be pressed, and shows so. */ busy?: boolean }) {
+  look, size, icon: Icon, busy = false, className, children, onClick, ...props
+}: ComponentProps<"button"> & Look & {
+  /** Working on it: does nothing and shows so, but keeps the keyboard. A form still has to refuse a second submit. */
+  busy?: boolean;
+}) {
   return (
-    <button type="button" className={buttonClass({ look, size }, className)} disabled={disabled || busy} {...props}>
+    <button
+      type="button"
+      className={buttonClass({ look, size }, className)}
+      aria-disabled={busy || undefined}
+      onClick={busy ? undefined : onClick}
+      {...props}
+    >
       {busy ? <LoaderCircle aria-hidden className="size-5 shrink-0 animate-spin" /> : Icon && <Icon aria-hidden className="size-5 shrink-0" />}
       {children}
     </button>
