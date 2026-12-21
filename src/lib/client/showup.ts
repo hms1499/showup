@@ -69,6 +69,9 @@ function open(instance: Instance) {
       );
       return config;
     },
+    async eventCount(): Promise<number> {
+      return (await client.event_count()).result;
+    },
     /** A door key is made for one event, so it shows whether creating that event worked. */
     async findByDoorKey(doorKey: Uint8Array): Promise<number | undefined> {
       const count = (await client.event_count()).result;

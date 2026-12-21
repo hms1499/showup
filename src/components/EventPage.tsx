@@ -214,7 +214,7 @@ function Day({ unix, timezone }: { unix: number; timezone: string }) {
   );
 }
 
-const STATES: Record<Phase, ["info" | "good" | "warning" | "problem", string]> = {
+export const STATES: Record<Phase, ["info" | "good" | "warning" | "problem", string]> = {
   open: ["good", "Open"],
   started: ["good", "Happening now"],
   closing: ["warning", "Ended, check-in still open"],

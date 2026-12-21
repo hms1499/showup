@@ -2,22 +2,29 @@
 
 import { LogIn, LogOut } from "lucide-react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { messageFor } from "@/lib/errors";
 import { useAccount } from "./Account";
+import { useFollow } from "./focus";
 import { Logo } from "./Logo";
 
 const ITEM =
   "inline-flex min-h-11 items-center gap-2 rounded-full px-4 font-semibold whitespace-nowrap transition-colors hover:bg-chair/8";
-const PILL = `${ITEM} bg-chair/8 hover:bg-chair/15`;
 
 export function Header() {
   const { me, signIn, signOut } = useAccount();
   const [problem, setProblem] = useState("");
-  const attempt = (action: () => Promise<unknown>) => {
+  // Signing in brings "Your events"; signing out brings "Sign in" back.
+  const followIn = useFollow("your-events", me);
+  const followOut = useFollow("sign-in", me);
+  const attempt = (follow: typeof followIn, action: () => Promise<unknown>) => {
     setProblem("");
-    action().catch((error) => setProblem(messageFor(error).text));
+    void follow(() => action().then(() => true, (error) => (setProblem(messageFor(error).text), false)));
   };
+  // A phone has no room for it beside the event's own actions.
+  const pathname = usePathname();
+  const onEvent = /^\/(e|door)\//.test(pathname);
   return (
     <header className="page relative z-10">
       <div className="flex min-h-16 flex-wrap items-center justify-between gap-x-4">
@@ -25,7 +32,7 @@ export function Header() {
           <Logo />
         </Link>
         <nav aria-label="Main" className="flex flex-wrap items-center gap-1">
-          {[["/demo", "Demo", "max-[23.4rem]:hidden"], ["/new", "Create event", "max-sm:hidden"]].map(([href, name, room]) => (
+          {[["/demo", "Demo", onEvent ? "max-sm:hidden" : "max-[23.4rem]:hidden"], ["/new", "Create event", "max-sm:hidden"]].map(([href, name, room]) => (
             <Link
               key={href}
               href={href}
@@ -34,11 +41,17 @@ export function Header() {
               {name}
             </Link>
           ))}
-          {/* One button for both, so the keyboard stays on it. */}
-          {me !== undefined && (
-            <button type="button" className={PILL} onClick={() => attempt(me ? signOut : signIn)}>
-              {me ? <LogOut aria-hidden className="size-5" /> : <LogIn aria-hidden className="size-5" />}
-              {me ? "Sign out" : "Sign in"}
+          {me && <Link id="your-events" href="/events" className={ITEM}>Your events</Link>}
+          {me === null && (
+            <button id="sign-in" type="button" className={ITEM} onClick={() => attempt(followIn, signIn)}>
+              <LogIn aria-hidden className="size-5" />
+              Sign in
+            </button>
+          )}
+          {me && (
+            <button type="button" className={ITEM} onClick={() => attempt(followOut, signOut)}>
+              <LogOut aria-hidden className="size-5" />
+              Sign out
             </button>
           )}
         </nav>
