@@ -138,7 +138,17 @@ function Desk({
   );
   const [pending] = useState(() => createPendingCheckIns(4000, (guest) => admitRef.current(guest)));
   // Leaving or hiding the page must not lose a check-in that is still waiting.
-  useEffect(() => () => pending.flush(), [pending]);
+  useEffect(() => {
+    // Closing the tab inside the wait: the check-in goes to the queue, which keeps it for the next visit.
+    window.addEventListener("pagehide", pending.flush);
+    const warn = (e: BeforeUnloadEvent) => pending.size() > 0 && e.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => {
+      window.removeEventListener("pagehide", pending.flush);
+      window.removeEventListener("beforeunload", warn);
+      pending.flush();
+    };
+  }, [pending]);
   const items = useSyncExternalStore(queue.subscribe, queue.get, queue.get);
   const returning = items.filter((item) => item.state === "returning").length;
   const failed = items.filter((item) => item.state === "failed").sort((a, b) => a.spot - b.spot);

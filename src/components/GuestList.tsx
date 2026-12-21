@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, LoaderCircle } from "lucide-react";
-import { type FormEvent, useRef, useState, useSyncExternalStore } from "react";
+import { type FormEvent, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
 import type { PendingCheckIns } from "@/lib/client/door-pending";
 import type { DoorItem } from "@/lib/client/door-queue";
@@ -83,8 +83,15 @@ function Row({
 }) {
   const waiting = useSyncExternalStore(pending.subscribe, () => pending.has(guest.address), () => false);
   const returned = guest.status !== "Reserved" || item?.state === "returned";
+  const row = useRef<HTMLLIElement>(null);
+  const was = useRef(false);
+  useEffect(() => {
+    // The wait ended under a focused Undo (it is gone now), so the keyboard stays with the guest.
+    if (was.current && !waiting && document.activeElement === document.body) row.current?.focus({ preventScroll: true });
+    was.current = waiting;
+  }, [waiting]);
   return (
-    <li data-spot={guest.spot} tabIndex={-1} className="flex min-h-16 items-center gap-3 py-2">
+    <li ref={row} data-spot={guest.spot} tabIndex={-1} className="flex min-h-16 items-center gap-3 py-2">
       <Chair
         state={returned || item?.state === "returning" ? "here" : "taken"}
         number={guest.spot}

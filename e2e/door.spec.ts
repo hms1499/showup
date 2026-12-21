@@ -216,3 +216,15 @@ test("a stranger's key opens nothing", async ({ person, makeEvent }) => {
   await page.goto(doorLink("", "fast", event.id, createDoorKey()));
   await expect(page.getByRole("heading", { name: "This device can’t check people in" })).toBeVisible();
 });
+
+test("the keyboard stays with the row when the wait ends under Undo", async ({ page, makeEvent }) => {
+  const event = await makeEvent();
+  await scriptedGuest(event);
+  await page.goto(linkFor(event));
+  await openList(page);
+  await page.getByRole("button", { name: "Check in spot 1" }).press("Enter");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "Undo" })).toBeFocused();
+  await expect(page.getByRole("button", { name: "Undo" })).toHaveCount(0, { timeout: 8_000 });
+  await expect(page.getByRole("listitem").filter({ hasText: "Spot 1" })).toBeFocused();
+});

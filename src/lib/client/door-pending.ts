@@ -30,6 +30,7 @@ export function createPendingCheckIns(delayMs: number, commit: (guest: DoorGuest
     flush() {
       for (const address of [...waiting.keys()]) settle(address, true);
     },
+    size: () => waiting.size,
     has: (address: string) => waiting.has(address),
     subscribe(listener: () => void) {
       listeners.add(listener);
