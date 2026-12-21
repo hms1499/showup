@@ -43,7 +43,7 @@ test("one gives up, one shows up, one stays away, and a stranger closes the even
   // Another run may pay the same fund at the same time, so at least.
   expect((await ask(testDollar, "balance", funds[0].address)) - fundBefore).toBeGreaterThanOrEqual(5n * DOLLAR);
   for (const { page } of [quitter, guest]) {
-    await expect(page.getByText("$5 returned")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "$5 returned to you" })).toBeVisible();
     const me = await page.evaluate(() => new Promise<string>((resolve) => {
       const open = indexedDB.open("showup");
       open.onsuccess = () => {

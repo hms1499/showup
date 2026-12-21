@@ -96,9 +96,9 @@ Luma set the bar for calm: narrow pages, modest type, a square picture beside th
 | Yours, or the next free one | Red, with its number |
 | Arrived | Someone sits in it |
 
-**The One Layer Rule.** The chair never changes. Each state adds a layer, so the room reads without color.
+**The One Layer Rule.** The chair never changes. Each state adds a layer, so the room reads without color. `arrived` is your red chair plus the person.
 
-**The Red Chair Rule.** `mine` red belongs to one chair, yours, and to the logo. Buttons, links and errors never use it.
+**The Red Chair Rule.** `mine` red belongs to one chair, yours, and to the logo. After check-in it stays red, with a person in it. Buttons, links and errors never use it.
 
 People's clothes and hair come from the spot's number. They say nothing about the guest.
 

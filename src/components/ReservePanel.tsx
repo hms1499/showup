@@ -160,8 +160,11 @@ export function ReservePanel({
   return (
     <Panel>
       {view.spot === "returned" && (
-        <Notice tone="good">
-          <strong className="text-lg">{money} returned</strong>
+        <div className="flex flex-col gap-4">
+          <div className="-mx-4 -mt-3.5 flex items-center gap-3 bg-floor p-4 sm:-mx-6 sm:-mt-6 sm:px-5">
+            <Chair state={mine?.status.tag === "CheckedIn" ? "arrived" : "marked"} className="size-20 shrink-0 sm:size-26" />
+            <h2 className="text-xl sm:text-2xl">{money} returned to you</h2>
+          </div>
           <p>
             {mine?.status.tag === "CheckedIn"
               ? "You’re checked in. Thanks for showing up."
@@ -172,7 +175,7 @@ export function ReservePanel({
                   : "Nobody was checked in at this event, so everyone got their deposit back."}
           </p>
           <Proof {...{ instance, hash }} />
-        </Notice>
+        </div>
       )}
       {view.spot === "missed" && (
         <Notice tone="warning">

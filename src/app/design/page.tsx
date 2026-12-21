@@ -30,6 +30,7 @@ const TYPE: [string, string][] = [
 ];
 const CHAIRS: [SeatState, string][] = [
   ["free", "Free: an outline"], ["taken", "Taken: filled in"], ["marked", "Yours: red"], ["here", "Arrived: someone sits down"],
+  ["arrived", "You, checked in: yours, seated"],
 ];
 const ROOMS: [string, number][] = [["Solo", 1], ["Founders’ breakfast", 12], ["Pottery for beginners", 30], ["A full hall", 200]];
 const example = (spot: number): SeatState => (spot === 3 ? "marked" : spot % 4 === 0 ? "free" : spot % 5 === 0 ? "taken" : "here");

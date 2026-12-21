@@ -28,6 +28,8 @@ test("check in from the guest list, and the guest's ticket updates", async ({ pe
   await expect(helper.page.getByText("1 of 1 arrived")).toBeVisible({ timeout: WAIT });
   await expect(helper.page.getByRole("list", { name: "Guests" }).getByText("$5 returned")).toBeVisible();
   await expect(guest.page.getByText("You’re checked in. Thanks for showing up.")).toBeVisible();
+  await expect(guest.page.getByRole("heading", { name: "$5 returned to you" })).toBeVisible();
+  await expect(guest.page.locator('[data-seat="arrived"]')).toHaveCount(1);
 });
 
 test("three tickets in quick succession, one needing a second try", async ({ person, makeEvent }) => {

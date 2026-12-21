@@ -23,7 +23,7 @@ test("save a spot, keep the ticket after a reload, give it up", async ({ person,
 
   await page.getByRole("button", { name: "Give up my spot" }).click();
   await page.getByRole("button", { name: "Give up my spot" }).click();
-  await expect(page.getByText("$5 returned")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "$5 returned to you" })).toBeVisible();
   await expect(page.getByText("You gave up your spot.")).toBeVisible();
   await expect(page.getByRole("link", { name: "View proof" })).toHaveAttribute("href", /\/tx\/[0-9a-f]{64}$/);
 });

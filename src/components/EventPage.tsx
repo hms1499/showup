@@ -70,7 +70,7 @@ function Loaded({
   const next = view.canReserve ? firstFree(capacity, seats) : undefined;
   const marked = view.spot === "held" ? mine?.spot : next;
   const stateOf = (spot: number): SeatState =>
-    spot === marked ? "marked" : seats.get(spot) === "CheckedIn" ? "here" : seats.has(spot) ? "taken" : "free";
+    spot === marked ? "marked" : spot === mine?.spot && mine.status.tag === "CheckedIn" ? "arrived" : seats.get(spot) === "CheckedIn" ? "here" : seats.has(spot) ? "taken" : "free";
 
   const open = view.phase === "open";
   const summary = event.cancelled
@@ -81,6 +81,7 @@ function Loaded({
   const key: [SeatState, string][] = [["taken", open ? "Taken" : "Not here"], ["free", "Free"]];
   if (marked) key.unshift(["marked", view.spot === "held" ? "Your spot" : "Next spot"]);
   if (event.checked_in > 0) key.push(["here", "Arrived"]);
+  if (mine?.status.tag === "CheckedIn") key.unshift(["arrived", "You, checked in"]);
 
   const [tone, state] =
     open && view.spotsLeft === 0 ? (["info", "Full"] as const) : (STATES[event.cancelled ? "cancelled" : view.phase]);

@@ -1,6 +1,6 @@
 import { type Furniture, type Place, planAudience, planRoom, type RoomColor } from "@/lib/room";
 
-export type SeatState = "free" | "taken" | "marked" | "here";
+export type SeatState = "free" | "taken" | "marked" | "here" | "arrived";
 
 export const BACK = "M-12.5 11Q0 19 12.5 11";
 const SHIRTS = ["#ffffff", "#f0b92d", "#f3a0b4", "#b9a4e0", "#e9e4da", "#d7e36b"];
@@ -21,7 +21,7 @@ function Person({ spot, delay }: { spot: number; delay?: number }) {
   );
 }
 
-/** The chair never changes. Each state adds a layer, so it reads without color. */
+/** The chair never changes. `arrived` is yours (red) with a person in it. Each state adds a layer, so it reads without color. */
 function ChairShape({ state, spot, delay }: { state: SeatState; spot: number; delay?: number }) {
   if (state === "free") {
     return (
@@ -34,11 +34,11 @@ function ChairShape({ state, spot, delay }: { state: SeatState; spot: number; de
   }
   return (
     <>
-      <g className={state === "marked" ? "fill-mine stroke-mine" : "fill-chair stroke-chair"}>
+      <g className={state === "marked" || state === "arrived" ? "fill-mine stroke-mine" : "fill-chair stroke-chair"}>
         <rect x="-12.2" y="-12.7" width="24.4" height="20.4" rx="6.5" stroke="none" />
         <path d={BACK} fill="none" strokeWidth="4.6" strokeLinecap="round" />
       </g>
-      {state === "here" && <Person {...{ spot, delay }} />}
+      {(state === "here" || state === "arrived") && <Person {...{ spot, delay }} />}
     </>
   );
 }
@@ -58,7 +58,7 @@ export function Chair({
   return (
     <svg aria-hidden viewBox="-22 -22 44 44" className={className}>
       <ChairShape state={state} spot={number ?? 4} delay={lively ? 0 : undefined} />
-      {number !== undefined && state !== "here" && (
+      {number !== undefined && state !== "here" && state !== "arrived" && (
         <text y="1.7" textAnchor="middle" fontSize={number > 99 ? 11 : 13} className={`font-semibold ${inkOn(state)}`}>{number}</text>
       )}
     </svg>
@@ -109,7 +109,7 @@ export function Room({
             <g className="chair-place" style={at(place)}>
               <ChairShape state={state} spot={spot} delay={lively ? 0 : undefined} />
             </g>
-            {capacity <= 80 && state !== "here" && (
+            {capacity <= 80 && state !== "here" && state !== "arrived" && (
               <text
                 aria-hidden
                 x={(place.x + Math.sin(turn) * 2.5 * place.scale).toFixed(1)}
