@@ -53,7 +53,7 @@ export function GuestList({
             )}
           </Field>
         </div>
-        <Button type="submit" look="dark" size="medium" className="min-h-12" disabled={!wanted || closed}>Check in</Button>
+        <Button type="submit" look="dark" size="medium" className="min-h-12" disabled={!wanted || closed}>{pasted || decodeTicket(wanted) ? "Check in" : "Find"}</Button>
       </form>
       {guests.length === 0 && <p className="py-6 text-center text-soft">Nobody has saved a spot yet. Guests appear here as soon as they do.</p>}
       {guests.length > 0 && shown.length === 0 && <p className="py-6 text-center text-soft">No guest has spot {wanted}.</p>}

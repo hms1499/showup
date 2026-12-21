@@ -126,6 +126,7 @@ test("typing a spot number finds the guest and checks nobody in", async ({ page,
   await page.goto(linkFor(event));
   const search = await openList(page);
   await search.fill("1");
+  await expect(page.getByRole("button", { name: "Find", exact: true })).toBeVisible();
   await search.press("Enter");
   await expect(page.getByRole("button", { name: "Check in spot 1" })).toBeFocused();
   await page.waitForTimeout(4_500);
