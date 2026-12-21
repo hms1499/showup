@@ -35,3 +35,12 @@ test("one person runs the whole demo", async ({ person }) => {
   await guide.getByRole("link", { name: "Run the demo again" }).click();
   await expect(page.getByRole("button", { name: "Start the demo" })).toBeEnabled();
 });
+
+test("the demo page shows the finished event's room and who came", async ({ page }) => {
+  await page.goto("/demo");
+  const card = page.locator("section", { has: page.getByRole("heading", { name: "Or look at one that’s finished" }) });
+  await expect(card.getByRole("img", { name: /, as it ended$/ })).toBeVisible();
+  await expect(card.getByText(/^\d+ guests?: \d+ came, \d+ didn’t$/)).toBeVisible();
+  await expect(card.getByRole("link", { name: "Open the finished event" })).toHaveAttribute("href", "/e/fast/71");
+  await expect(page.getByText("A guest showed up")).toHaveCount(0);
+});
