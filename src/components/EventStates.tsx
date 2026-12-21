@@ -4,8 +4,8 @@ import { planRoom, type RoomColor } from "@/lib/room";
 import { Chair } from "./Room";
 import { Button, ButtonLink, CARD } from "./ui";
 
-/** The room beside the rest on a computer, and above it on a phone. */
-export const EVENT_GRID = "grid gap-x-10 gap-y-4 lg:gap-y-7 lg:grid-cols-[minmax(0,23.75rem)_minmax(0,1fr)]";
+/** The room beside the rest from a tablet up, and above it on a phone. */
+export const EVENT_GRID = "grid gap-x-10 gap-y-4 md:grid-cols-[minmax(0,18.75rem)_minmax(0,1fr)] lg:grid-cols-[minmax(0,23.75rem)_minmax(0,1fr)] lg:gap-y-7";
 
 export interface EventCard { title: string; capacity: number }
 
@@ -15,17 +15,17 @@ export function EventLoading({ card }: { card?: EventCard | null }) {
     <main data-page-room={card ? planRoom(card.title, card.capacity).color : undefined} className="page flex-1 pt-2 pb-16 lg:pt-5" aria-busy>
       <p role="status" className="sr-only">Loading the event</p>
       <div className={EVENT_GRID}>
-        <div aria-hidden className="flex animate-pulse items-center gap-5 lg:block">
-          <div className={`aspect-square w-24 shrink-0 rounded-card lg:w-full ${card ? "bg-floor" : "bg-line"}`} />
-          <div className="h-6 w-40 rounded bg-line lg:mt-5" />
-        </div>
-        <div>
+        <div className="min-w-0 md:col-start-2 md:row-start-1">
           {card ? <h1 className="text-3xl lg:text-4xl">{card.title}</h1> : <div aria-hidden className="h-9 w-3/4 max-w-md animate-pulse rounded-control bg-line lg:h-11" />}
-          <div aria-hidden className="animate-pulse">
-            <div className="mt-13 h-12 w-64 rounded-control bg-line lg:mt-16" />
-            <div className="mt-3 h-12 w-40 rounded-control bg-line lg:mt-4" />
-            <div className={`${CARD} mt-4 h-64 lg:mt-7`} />
-          </div>
+        </div>
+        <div aria-hidden className="flex animate-pulse items-center gap-5 self-start md:col-start-1 md:row-span-2 md:row-start-1 md:block">
+          <div className={`aspect-square w-24 shrink-0 rounded-card md:w-full ${card ? "bg-floor" : "bg-line"}`} />
+          <div className="h-6 w-40 rounded bg-line md:mt-5" />
+        </div>
+        <div aria-hidden className="min-w-0 animate-pulse md:col-start-2 md:row-start-2">
+          <div className="h-12 w-64 rounded-control bg-line" />
+          <div className="mt-3 h-12 w-40 rounded-control bg-line lg:mt-4" />
+          <div className={`${CARD} mt-4 h-64 lg:mt-7`} />
         </div>
       </div>
     </main>

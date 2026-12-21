@@ -74,6 +74,7 @@ function Loaded({
     spot === marked ? "marked" : spot === mine?.spot && mine.status.tag === "CheckedIn" ? "arrived" : seats.get(spot) === "CheckedIn" ? "here" : seats.has(spot) ? "taken" : "free";
 
   const open = view.phase === "open";
+  const big = Boolean(mine) || view.isOrganizer || !view.canReserve;
   const summary = event.cancelled
     ? "Nobody is expected"
     : open
@@ -136,29 +137,29 @@ function Loaded({
       </div>
       {instance === "fast" && view.isOrganizer && <DemoGuide {...{ id, data, view, now, refresh }} />}
       <div className={EVENT_GRID}>
-        {/* On a phone the room is small and first, so a guest sees what to do. With a ticket or an event to look after it is large and last. */}
+        <div className="min-w-0 md:col-start-2 md:row-start-1">
+          <h1 className="text-3xl lg:text-4xl">{title}</h1>
+          <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
+            <Chip tone={tone}>{state}</Chip>
+            {instance === "fast" && <p className="text-sm text-soft">Demo event, shortened to minutes</p>}
+          </div>
+        </div>
+        {/* On a phone the room is small, after the name, so a guest sees what to do. With a ticket, an event to look after, or nothing to do it is large and last. */}
         <section
           aria-label="The room"
-          className={`min-w-0 self-start lg:sticky lg:top-6 ${mine || view.isOrganizer ? "max-lg:order-last" : "max-lg:flex max-lg:flex-wrap max-lg:items-center max-lg:gap-5"}`}
+          className={`min-w-0 self-start md:sticky md:top-6 md:col-start-1 md:row-span-2 md:row-start-1 ${big ? "max-md:order-last" : "max-md:flex max-md:flex-wrap max-md:items-center max-md:gap-5"}`}
         >
-          <div className={`@container rounded-card shadow-room ${mine || view.isOrganizer ? "" : "max-lg:w-24 max-lg:shrink-0"}`}>
+          <div className={`@container rounded-card shadow-room ${big ? "" : "max-md:w-24 max-md:shrink-0"}`}>
             <Room {...{ title, capacity, stateOf }} label={`Seat map. ${summary}.`} />
           </div>
-          <div className={mine || view.isOrganizer ? "mt-5" : "min-w-0 flex-1 basis-32 lg:mt-5"}>
+          <div className={big ? "mt-5" : "min-w-0 flex-1 basis-32 md:mt-5"}>
             <h2 className="text-lg font-semibold tracking-tight">{summary}</h2>
             <div className="mt-2"><RoomKey items={key} /></div>
           </div>
         </section>
-        <div className="flex min-w-0 flex-col gap-4 lg:gap-7">
-          <div>
-            <h1 className="text-3xl lg:text-4xl">{title}</h1>
-            <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
-              <Chip tone={tone}>{state}</Chip>
-              {instance === "fast" && <p className="text-sm text-soft">Demo event, shortened to minutes</p>}
-            </div>
-          </div>
-          {/* At the door the ticket is what counts. The keys let it move up without starting over. */}
-          {view.spot === "held" ? [...cards, facts] : [facts, ...cards]}
+        <div className="flex min-w-0 flex-col gap-4 md:col-start-2 md:row-start-2 lg:gap-7">
+          {/* At the door the ticket is what counts, and before a spot is saved the button is. The keys let them move up without starting over. */}
+          {view.spot === "held" || view.canReserve ? [...cards, facts] : [facts, ...cards]}
           {(open || view.phase === "started" || view.phase === "closing") && (
             <Outcomes money={formatDollars(event.input.deposit)} fund={config.funds[event.input.fund]?.name ?? "the event’s fund"} />
           )}

@@ -113,12 +113,12 @@ export function EventForm() {
 
   const color = shown.title ? planRoom(shown.title, shown.capacity).color : "sky";
   return (
-    <main data-page-room={color} className="page grid flex-1 content-start gap-x-10 gap-y-7 pt-2 pb-16 lg:grid-cols-[minmax(0,23.75rem)_minmax(0,1fr)] lg:pt-5 lg:pb-22">
-      <aside className="flex flex-wrap items-center gap-5 self-start lg:sticky lg:top-6 lg:block">
-        <div className="@container w-32 shrink-0 rounded-card shadow-room lg:w-full">
+    <main data-page-room={color} className="page grid flex-1 content-start gap-x-10 gap-y-7 pt-2 pb-16 md:grid-cols-[minmax(0,18.75rem)_minmax(0,1fr)] lg:grid-cols-[minmax(0,23.75rem)_minmax(0,1fr)] lg:pt-5 lg:pb-22">
+      <aside className="flex flex-wrap items-center gap-5 self-start md:sticky md:top-6 md:block">
+        <div className="@container w-32 shrink-0 rounded-card shadow-room md:w-full">
           <Room {...shown} color={color} stateOf={(spot) => (spot === 1 ? "marked" : "free")} label={`A room with ${shown.capacity} spots`} />
         </div>
-        <div className="min-w-0 flex-1 basis-32 lg:mt-5">
+        <div className="min-w-0 flex-1 basis-32 md:mt-5">
           <p className="font-semibold">What guests will see</p>
           <p className="mt-0.5 text-sm text-soft">The room comes from the event’s name and the number of spots.</p>
         </div>

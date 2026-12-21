@@ -151,6 +151,13 @@ test("a guest sees what to do without scrolling", async ({ person, makeEvent }) 
   await expect(page.getByRole("img", { name: "Ticket code for spot 1" })).toBeInViewport({ ratio: 1 });
 });
 
+test("the event's name is the first heading", async ({ page, makeEvent }) => {
+  const event = await makeEvent({ title: "Rust meetup" });
+  await page.goto(event.path);
+  await expect(page.locator("main").getByRole("heading").first()).toHaveText("Rust meetup");
+  await expect(page.locator("main h1")).toHaveCount(1);
+});
+
 test("someone who signed out finds their spot, and doesn't pay for a second one", async ({ person, makeEvent }) => {
   const [{ page }, event] = await Promise.all([person(), makeEvent()]);
   await saveSpot(page, event.path);
