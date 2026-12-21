@@ -94,20 +94,22 @@ function Loaded({
         {formatWhen(startsAt, timezone, undefined, endsAt)}
         <LocalTime from={startsAt} until={endsAt} timezone={timezone} />
         {(view.phase === "open" || view.phase === "started") && (
-          <button
-            type="button"
-            className={`${TEXT_ACTION} mt-1 block`}
-            onClick={() => {
-              const ics = toIcs({ title, place, startsAt, endsAt, url: `${location.origin}/e/${instance}/${id}` });
-              const href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
-              const a = Object.assign(document.createElement("a"), { href, download: icsFileName(title) });
-              a.click();
-              setTimeout(() => URL.revokeObjectURL(href), 1000);
-            }}
-          >
-            <CalendarPlus aria-hidden className="mr-1.5 inline size-4 align-[-2px]" />
-            Add to calendar
-          </button>
+          <div className="mt-1">
+            <button
+              type="button"
+              className={TEXT_ACTION}
+              onClick={() => {
+                const ics = toIcs({ title, place, startsAt, endsAt, url: `${location.origin}/e/${instance}/${id}` });
+                const href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
+                const a = Object.assign(document.createElement("a"), { href, download: icsFileName(title) });
+                a.click();
+                setTimeout(() => URL.revokeObjectURL(href), 1000);
+              }}
+            >
+              <CalendarPlus aria-hidden className="size-4" />
+              Add to calendar
+            </button>
+          </div>
         )}
       </Where>
       <Where mark={<MapPin className="size-5" />}>

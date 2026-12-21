@@ -32,6 +32,8 @@ export function TicketCard({
   children: ReactNode;
 }) {
   const [nickname, setNickname] = useState(() => carried ?? savedNickname());
+  // Decided once: tied to the name, the field would close under someone clearing it.
+  const [nameOpen] = useState(nickname !== "");
   const [phoneLink, setPhoneLink] = useState("");
   const [problem, setProblem] = useState("");
   const shown = useRef<HTMLDivElement>(null);
@@ -63,7 +65,7 @@ export function TicketCard({
   return (
     <div className="flex flex-col gap-4">
       {/* The stub runs to the card's edges and tears off along the dashes. */}
-      <div className="relative -mx-5 -mt-5 flex flex-wrap items-center gap-3 bg-floor p-4 pb-5 sm:-mx-6 sm:-mt-6 sm:px-5">
+      <div className="relative -mx-4 -mt-3.5 flex flex-wrap items-center gap-3 bg-floor p-4 pb-5 sm:-mx-6 sm:-mt-6 sm:px-5">
         <Chair state="marked" number={spot} className="size-20 shrink-0 sm:size-26" />
         <div className="min-w-0 flex-1 basis-40">
           <h2 className="text-xl sm:text-2xl">Spot {spot} is yours</h2>
@@ -74,7 +76,7 @@ export function TicketCard({
         <span aria-hidden className="absolute -bottom-2.5 -left-2.5 size-5 rounded-full bg-canvas" />
         <span aria-hidden className="absolute -right-2.5 -bottom-2.5 size-5 rounded-full bg-canvas" />
       </div>
-      <details className="group" open={nickname !== ""}>
+      <details className="group" open={nameOpen}>
         <summary className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 font-semibold text-chair underline-offset-4 hover:underline">
           Add your name to this ticket
           <ChevronDown aria-hidden className="size-4 transition-transform group-open:rotate-180" />
