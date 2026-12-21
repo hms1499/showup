@@ -14,7 +14,7 @@ test("the room has as many chairs as the event has spots", async ({ page }) => {
   await more.click();
   await expect(page.getByText("70 spots", { exact: true })).toBeVisible();
   await expect(page.locator(chairs)).toHaveCount(70);
-  await expect(page.getByRole("main").getByRole("link", { name: "Create an event" }).first()).toHaveAttribute("href", "/new?spots=70");
+  await expect(page.getByRole("main").getByRole("link", { name: "Create event" }).first()).toHaveAttribute("href", "/new?spots=70");
 
   const fewer = page.getByRole("button", { name: "Fewer spots" });
   for (let i = 0; i < 6; i++) await fewer.click();

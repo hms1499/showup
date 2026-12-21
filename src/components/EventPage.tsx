@@ -8,7 +8,7 @@ import { describe, linkTo, type Phase } from "@/lib/event-view";
 import { decodeTicket } from "@/lib/ticket";
 import { formatDollars } from "@/lib/money";
 import { planRoom } from "@/lib/room";
-import { dayOf, formatHere, formatWhen } from "@/lib/time";
+import { dayOf, formatWhen } from "@/lib/time";
 import { useAccount } from "./Account";
 import { CloseEvent } from "./CloseEvent";
 import { DemoGuide } from "./DemoGuide";
@@ -17,7 +17,7 @@ import { OrganizerPanel } from "./OrganizerPanel";
 import { ReservePanel } from "./ReservePanel";
 import { Room, RoomKey, type SeatState } from "./Room";
 import { toIcs, icsFileName } from "@/lib/calendar";
-import { Chip, Notice, TEXT_ACTION } from "./ui";
+import { Chip, LocalTime, Notice, TEXT_ACTION } from "./ui";
 import { type EventData, useEvent, useNow } from "./useEvent";
 
 type Props = { instance: Instance; id: number };
@@ -226,14 +226,6 @@ const STATES: Record<Phase, ["info" | "good" | "warning" | "problem", string]> =
 
 function firstFree(capacity: number, seats: Map<number, unknown>): number | undefined {
   for (let spot = 1; spot <= capacity; spot++) if (!seats.has(spot)) return spot;
-}
-
-/** The same moment on this person's own clock, if that differs. */
-function LocalTime({ from, until, timezone }: { from: number; until: number; timezone: string }) {
-  const here = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  const clock = (zone: string) => formatWhen(from, zone, "en").replace(/ [^ ]+$/, "");
-  if (clock(here) === clock(timezone)) return null;
-  return <p className="text-sm font-normal text-soft">{formatHere(from, until, here, timezone)} where you are</p>;
 }
 
 /** `#ticket=…&account=…`, as made by the ticket's "Open on my phone". */

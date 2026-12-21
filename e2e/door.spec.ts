@@ -180,6 +180,7 @@ test("a lost door key is replaced, and the old one stops working", async ({ pers
   const soon = new Date(Date.now() + 3_600_000).toLocaleString("sv-SE", { timeZone: "Europe/Berlin" });
   await page.getByLabel("Starts").fill(soon.slice(0, 16).replace(" ", "T"));
   await page.getByLabel("Place").fill("Online");
+  await page.getByRole("button", { name: "Review event" }).click();
   await page.getByRole("button", { name: "Create event" }).click();
   await expect(page).toHaveURL(/\/e\/live\/\d+$/, { timeout: 90_000 });
   const id = Number(page.url().split("/").pop());

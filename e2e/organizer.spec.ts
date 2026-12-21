@@ -11,7 +11,7 @@ test("create an event, share it, cancel it, and everyone is refunded", async ({ 
   const { page, context } = await person();
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/new");
-  await page.getByRole("button", { name: "Create event" }).click();
+  await page.getByRole("button", { name: "Review event" }).click();
   await expect(page.getByText("Give the event a name.")).toBeVisible();
   await expect(page.getByLabel("Event name")).toBeFocused();
 
@@ -20,6 +20,14 @@ test("create an event, share it, cancel it, and everyone is refunded", async ({ 
   await page.getByLabel("Place").fill("Kreuzberg, Berlin");
   await page.getByRole("textbox", { name: "Spots" }).fill("3");
   await expect(page.getByLabel("Time zone of the event")).toHaveValue("Europe/Berlin");
+  await page.getByRole("button", { name: "Review event" }).click();
+  // The review comes first, and the keyboard goes along. "Edit" brings back every value.
+  await expect(page.getByRole("region", { name: "Rust & <i>coffee</i> 🦀" })).toBeFocused();
+  await expect(page.getByText("3 spots", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Edit" }).press("Enter");
+  await expect(page.getByRole("heading", { name: "Create an event" })).toBeFocused();
+  await expect(page.getByLabel("Place")).toHaveValue("Kreuzberg, Berlin");
+  await page.getByRole("button", { name: "Review event" }).click();
   await page.getByRole("button", { name: "Create event" }).click();
 
   await expect(page).toHaveURL(/\/e\/live\/\d+$/, { timeout: 90_000 });
@@ -69,7 +77,7 @@ test("create an event, share it, cancel it, and everyone is refunded", async ({ 
 test("a form opened offline works once the network is back", async ({ page }) => {
   await page.route("https://soroban-testnet.stellar.org/**", (route) => route.abort());
   await page.goto("/new");
-  const create = page.getByRole("button", { name: "Create event" });
+  const create = page.getByRole("button", { name: "Review event" });
   await create.click();
   await expect(page.getByText("Can’t reach the network. Check your connection and try again.")).toBeVisible();
   await page.unroute("https://soroban-testnet.stellar.org/**");
@@ -91,6 +99,7 @@ test("creating twice after a lost answer makes one event", async ({ person }) =>
   await page.getByLabel("Event name").fill("Only once");
   await page.getByLabel("Starts").fill(inputTime(3));
   await page.getByLabel("Place").fill("Online");
+  await page.getByRole("button", { name: "Review event" }).click();
   await page.getByRole("button", { name: "Create event" }).click();
   await expect(page.getByText("You won’t get two events")).toBeVisible();
   await expect(page).toHaveURL(/\/e\/live\/\d+$/, { timeout: 90_000 });
@@ -104,6 +113,7 @@ test("a second event starts with an empty form", async ({ person }) => {
     await form.getByLabel("Event name").fill(name);
     await form.getByLabel("Starts").fill(inputTime(3));
     await form.getByLabel("Place").fill("Online");
+    await form.getByRole("button", { name: "Review event" }).click();
     await form.getByRole("button", { name: "Create event" }).click();
     await expect(page).toHaveURL(/\/e\/live\/\d+$/, { timeout: 90_000 });
     await expect(form.getByRole("heading", { level: 1 })).toHaveText(name);
@@ -112,8 +122,8 @@ test("a second event starts with an empty form", async ({ person }) => {
   await page.goto("/new");
   const first = await create("First");
   // Next kept the form we left, with everything in it.
-  await page.getByRole("contentinfo").getByRole("link", { name: "Create an event" }).click();
-  await expect(form.getByRole("button", { name: "Create event" })).toBeEnabled();
+  await page.getByRole("contentinfo").getByRole("link", { name: "Create event" }).click();
+  await expect(form.getByRole("button", { name: "Review event" })).toBeEnabled();
   await expect(form.getByLabel("Event name")).toHaveValue("");
   await expect(form.getByLabel("Time zone of the event")).toHaveValue("Europe/Berlin");
   expect(await create("Second")).not.toBe(first);

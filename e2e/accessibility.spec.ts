@@ -20,7 +20,7 @@ async function inspect(page: Page, name: string) {
 
 test("pages anyone can open", async ({ page }) => {
   const pages: [string, string | RegExp][] = [
-    ["/", "Create an event"],
+    ["/", "Spots at your event"],
     ["/new", "What guests will see"],
     ["/demo", "Start the demo"],
     ["/design", "Design system"],
@@ -34,9 +34,14 @@ test("pages anyone can open", async ({ page }) => {
     await inspect(page, path);
   }
   await page.goto("/new");
-  await page.getByRole("button", { name: "Create event" }).click();
+  await page.getByRole("button", { name: "Review event" }).click();
   await expect(page.getByText("Give the event a name.")).toBeVisible();
   await inspect(page, "/new with errors");
+  await page.getByLabel("Event name").fill("Founders’ breakfast");
+  await page.getByLabel("Place").fill("Kreuzberg");
+  await page.getByRole("button", { name: "Review event" }).click();
+  await expect(page.getByText("Nothing can be changed after this.")).toBeVisible();
+  await inspect(page, "/new, the review");
 });
 
 test("a ticket and the door", async ({ person, makeEvent }) => {

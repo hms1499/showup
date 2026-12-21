@@ -20,6 +20,23 @@ function offsetMs(instant: number, timeZone: string): number {
   );
 }
 
+const HOUR = 3_600_000;
+
+/** The first full hour `days` from now on the clocks of `timeZone`, as a `datetime-local` field holds it. */
+export function nextRoundHour(nowMs: number, timeZone: string, days: number): string {
+  const later = nowMs + days * 24 * HOUR;
+  const clock = later + offsetMs(later, timeZone);
+  return new Date((Math.floor(clock / HOUR) + 1) * HOUR).toISOString().slice(0, 16);
+}
+
+/** "Saigon (GMT+7)" for "Asia/Saigon". The offset is the one at `at`. */
+export function zoneLabel(zone: string, at: Date): string {
+  if (!zone.includes("/")) return zone;
+  const offset = new Intl.DateTimeFormat("en", { timeZone: zone, timeZoneName: "shortOffset" })
+    .formatToParts(at).find((part) => part.type === "timeZoneName")?.value;
+  return `${zone.split("/").pop()!.replaceAll("_", " ")} (${offset})`;
+}
+
 /** The zone comes from the event, so anyone could have written it. */
 function inZone<T>(timeZone: string, format: (zone: string) => T): T {
   try {

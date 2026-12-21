@@ -30,6 +30,16 @@ export function spotsFrom(value: string | null): string {
   return String(spotsIn(value ?? "") || 30);
 }
 
+const COMMON_ZONES = [
+  "UTC", "America/New_York", "America/Los_Angeles", "Europe/London",
+  "Europe/Berlin", "Asia/Singapore", "Asia/Tokyo", "Australia/Sydney",
+];
+
+/** The zone of this browser first, then the ones most people pick, then every other. */
+export function zoneOrder(here: string, all: string[]): string[] {
+  return [...new Set([here, ...COMMON_ZONES, ...all])];
+}
+
 /** The same rules as the contract's `check_input`, with an error for each field. */
 export function validateEvent(
   values: FormValues,

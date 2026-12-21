@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { dayOf, formatHere, formatWhen, zonedToUnix, ageLabel } from "./time";
+import { dayOf, formatHere, formatWhen, nextRoundHour, zonedToUnix, zoneLabel, ageLabel } from "./time";
 
 const utc = (iso: string) => Date.parse(iso) / 1000;
 const machineZone = process.env.TZ;
@@ -74,4 +74,29 @@ it("words how old a door result is, silent while it is fresh", () => {
   expect(ageLabel(2999)).toBe("");
   expect(ageLabel(12_000)).toBe("12 s ago");
   expect(ageLabel(120_000)).toBe("2 min ago");
+});
+
+describe("nextRoundHour", () => {
+  it("rounds up to the hour after, so many days ahead", () => {
+    expect(nextRoundHour(Date.UTC(2026, 11, 21, 10, 20), "UTC", 7)).toBe("2026-12-28T11:00");
+  });
+  it("reads the clock of the zone, even half an hour off", () => {
+    // 10:20 UTC is 15:50 in Kolkata.
+    expect(nextRoundHour(Date.UTC(2026, 11, 21, 10, 20), "Asia/Kolkata", 7)).toBe("2026-12-28T16:00");
+  });
+  it("crosses midnight", () => {
+    expect(nextRoundHour(Date.UTC(2026, 11, 21, 23, 5), "UTC", 7)).toBe("2026-12-29T00:00");
+  });
+});
+
+describe("zoneLabel", () => {
+  const at = new Date(Date.UTC(2026, 11, 21));
+  it.each([
+    ["Asia/Saigon", "Saigon (GMT+7)"],
+    ["Asia/Kolkata", "Kolkata (GMT+5:30)"],
+    ["America/Argentina/Buenos_Aires", "Buenos Aires (GMT-3)"],
+    ["UTC", "UTC"],
+  ])("names %s by its city and offset", (zone, label) => {
+    expect(zoneLabel(zone, at)).toBe(label);
+  });
 });

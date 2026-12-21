@@ -15,7 +15,7 @@ export function Footer() {
           </p>
         </div>
         <nav aria-label="More" className="grid grid-cols-2 gap-x-6 sm:flex">
-          <Link className={LINK} href="/new">Create an event</Link>
+          <Link className={LINK} href="/new">Create event</Link>
           <Link className={LINK} href="/demo">Demo</Link>
           <a className={LINK} href="https://github.com/hms1499/showup" target="_blank" rel="noreferrer">Source code</a>
           <a

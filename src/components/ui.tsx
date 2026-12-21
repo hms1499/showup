@@ -1,6 +1,7 @@
 import { CircleAlert, CircleCheck, Info, LoaderCircle, type LucideIcon, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { type ComponentProps, type ReactNode, useId } from "react";
+import { formatHere, formatWhen } from "@/lib/time";
 
 const LOOKS = {
   main: "bg-chair text-white hover:bg-chair-strong",
@@ -146,4 +147,12 @@ export function Fact({ icon: Icon, children }: { icon: LucideIcon; children: Rea
       <div className="min-w-0 [overflow-wrap:anywhere]">{children}</div>
     </li>
   );
+}
+
+/** The same moment on this person's own clock, if that differs. */
+export function LocalTime({ from, until, timezone }: { from: number; until: number; timezone: string }) {
+  const here = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const clock = (zone: string) => formatWhen(from, zone, "en").replace(/ [^ ]+$/, "");
+  if (clock(here) === clock(timezone)) return null;
+  return <p className="text-sm font-normal text-soft">{formatHere(from, until, here, timezone)} where you are</p>;
 }

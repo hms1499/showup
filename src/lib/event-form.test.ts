@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { spotsFrom, type FormValues, validateEvent } from "./event-form";
+import { spotsFrom, type FormValues, validateEvent, zoneOrder } from "./event-form";
 
 const NOW = Date.parse("2027-01-10T12:00Z") / 1000;
 const limits = { min_deposit: 10_000_000n, max_deposit: 200_000_000n };
@@ -69,5 +69,20 @@ describe("spotsFrom", () => {
   });
   it.each(["0", "201", "999", "abc", "7.5", "-5", "", " ", null])("falls back to 30 for %j", (value) => {
     expect(spotsFrom(value)).toBe("30");
+  });
+});
+
+describe("zoneOrder", () => {
+  const common = [
+    "UTC", "America/New_York", "America/Los_Angeles", "Europe/London",
+    "Europe/Berlin", "Asia/Singapore", "Asia/Tokyo", "Australia/Sydney",
+  ];
+  const all = ["Africa/Cairo", "America/Los_Angeles", "America/New_York", "Asia/Saigon", "Asia/Singapore", "Asia/Tokyo",
+    "Australia/Sydney", "Europe/Berlin", "Europe/London", "UTC"];
+  it("puts the zone here first, then the common ones, then the rest", () => {
+    expect(zoneOrder("Asia/Saigon", all)).toEqual(["Asia/Saigon", ...common, "Africa/Cairo"]);
+  });
+  it("lists a common zone once when it is the one here", () => {
+    expect(zoneOrder("Europe/Berlin", all)).toEqual(["Europe/Berlin", ...common.filter((z) => z !== "Europe/Berlin"), "Africa/Cairo", "Asia/Saigon"]);
   });
 });
