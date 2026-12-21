@@ -5,7 +5,7 @@ import { createDoorKey } from "../src/lib/door";
 import { encodeTicket } from "../src/lib/ticket";
 import { expect, type MadeEvent, openList, saveSpot, scriptedGuest, test } from "./fixtures";
 
-const WAIT = 15_000; // the 4 second undo, then the ledger
+const WAIT = 30_000; // a list check-in waits the 4 second undo, then the ledger, which can be slow on testnet
 
 const linkFor = (event: MadeEvent) => doorLink("", "fast", event.id, event.door);
 const ticketFor = (event: MadeEvent, key: { publicKey(): string }, nickname?: string) =>
