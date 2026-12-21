@@ -33,8 +33,9 @@ export function EventLoading({ card }: { card?: EventCard | null }) {
 }
 
 export function Dead({
-  icon: Icon, title, children, action, color,
+  icon: Icon, title, children, action, color, id,
 }: {
+  id?: string;
   color?: RoomColor;
   icon: LucideIcon;
   title: string;
@@ -42,7 +43,7 @@ export function Dead({
   action: ReactNode;
 }) {
   return (
-    <main data-page-room={color} className="page flex flex-1 flex-col items-center justify-center gap-4 py-16 text-center">
+    <main id={id} tabIndex={id ? -1 : undefined} data-page-room={color} className="page flex flex-1 flex-col items-center justify-center gap-4 py-16 text-center">
       <span aria-hidden className="relative">
         <Chair state="free" className="size-32 rounded-card bg-floor" />
         <Icon className="absolute top-[35%] left-1/2 size-8 -translate-x-1/2 text-chair" />

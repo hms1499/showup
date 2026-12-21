@@ -85,6 +85,9 @@ function NoKey({
   const { action, setUp } = useNewDoorKey({ instance, id, refresh, follow });
   const { signIn } = useAccount();
   const [problem, setProblem] = useState("");
+  const [signingIn, setSigningIn] = useState(false);
+  // The Sign in button goes away once signed in, so the keyboard moves to the page that replaces it.
+  const followSignIn = useFollow("no-key", signedOut);
   const { title, capacity } = data.event.input;
   const color = planRoom(title, capacity).color;
   const back = <Link className={TEXT_ACTION} href={`/e/${instance}/${id}`}>Back to the event</Link>;
@@ -94,12 +97,21 @@ function NoKey({
       <Dead
         icon={KeyRound}
         title="This device can’t check people in"
+        id="no-key"
         color={color}
         action={
           <>
             {signedOut && (
               <>
-                <Button onClick={() => signIn().then(() => setProblem(""), () => setProblem("We couldn’t sign you in. Try again."))}>
+                <Button
+                  busy={signingIn}
+                  onClick={async () => {
+                    setSigningIn(true);
+                    const done = await followSignIn(() => signIn().then(() => true, () => false));
+                    setSigningIn(false);
+                    setProblem(done ? "" : "We couldn’t sign you in. Try again.");
+                  }}
+                >
                   Sign in
                 </Button>
                 <p role="status" className="font-semibold text-alert empty:sr-only">{problem}</p>
@@ -119,6 +131,7 @@ function NoKey({
     <Dead
       icon={KeyRound}
       title="Set up this device"
+      id="no-key"
       color={color}
       action={
         <>
