@@ -38,7 +38,8 @@ const keyFor = (instance: Instance, id: number) =>
  */
 export async function readOrganized(organizer: string, onBatch: (found: OrganizedEvent[]) => void): Promise<void> {
   const server = new rpc.Server(CONFIG.rpcUrl);
-  await Promise.all(
+  // Wait for both, so a late batch from one never follows the failure of the other.
+  const results = await Promise.allSettled(
     INSTANCES.map(async (instance) => {
       const api = showup(instance);
       const count = await api.eventCount();
@@ -61,4 +62,6 @@ export async function readOrganized(organizer: string, onBatch: (found: Organize
       }
     }),
   );
+  const failed = results.find((r) => r.status === "rejected");
+  if (failed) throw failed.reason;
 }

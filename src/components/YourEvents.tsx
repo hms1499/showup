@@ -70,7 +70,7 @@ function Rows({ organizer }: { organizer: string }) {
         return readOrganized(organizer, (found) => {
           if (stale) return;
           all.push(...found);
-          setRead({ events: [...all], configs, state: "loading" });
+          setRead((was) => ({ ...was, events: [...all], configs }));
         }).then(() => !stale && setRead({ events: [...all], configs, state: "done" }));
       })
       .catch(() => !stale && setRead((was) => ({ ...was, state: "offline" })));

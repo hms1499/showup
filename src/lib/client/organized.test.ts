@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { Event } from "@/bindings/showup/types";
 import { eventBatches, pickOrganized } from "./organized";
 
@@ -20,5 +20,30 @@ describe("pickOrganized", () => {
   it("keeps this organizer's events and skips archived ones", () => {
     const mine = event("G1");
     expect(pickOrganized([5, 4, 3], [event("G2"), undefined, mine], "G1")).toEqual([{ id: 3, event: mine }]);
+  });
+});
+
+describe("readOrganized", () => {
+  it("settles both instances before it fails, so no read goes on after the error", async () => {
+    vi.resetModules();
+    const log: string[] = [];
+    const mine = { organizer: "G1", input: {} } as Event;
+    let release!: () => void;
+    const slow = new Promise<void>((resolve) => (release = resolve));
+    vi.doMock("./showup", () => ({
+      showup: (instance: string) =>
+        instance === "live"
+          ? { eventCount: async () => { throw new Error("offline"); } }
+          : { eventCount: async () => (await slow, 1), event: async () => mine },
+    }));
+    vi.doMock("@stellar/stellar-sdk", async (original) => ({
+      ...(await original<object>()),
+      rpc: { Server: class { getLedgerEntries = async () => (log.push("other instance read"), { entries: [] }); } },
+    }));
+    const { readOrganized } = await import("./organized");
+    const read = readOrganized("G1", () => log.push("batch")).catch(() => log.push("failed"));
+    setTimeout(release, 10);
+    await read;
+    expect(log).toEqual(["other instance read", "failed"]);
   });
 });
