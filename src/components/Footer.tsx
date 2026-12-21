@@ -20,6 +20,7 @@ export function Footer() {
           <a className={LINK} href="https://github.com/hms1499/showup" target="_blank" rel="noreferrer">Source code</a>
           <a
             className={LINK}
+            aria-label="Public record on stellar.expert, opens in a new tab"
             href={`https://stellar.expert/explorer/testnet/contract/${CONFIG.showup.live}`}
             target="_blank"
             rel="noreferrer"
