@@ -60,7 +60,7 @@ export default async function Home() {
         <h2 className="text-2xl">One event, from the link to the day after</h2>
         <ol className="mt-8">
           {STORY.map(({ when, step, title, text }) => (
-            <li key={when} className="grid grid-cols-1 items-center gap-x-7 gap-y-3 border-t border-line py-5 sm:grid-cols-[8rem_18rem_minmax(0,1fr)]">
+            <li key={when} className="grid grid-cols-[minmax(0,1fr)] items-center gap-x-7 gap-y-3 border-t border-line py-5 md:grid-cols-[8rem_minmax(0,18rem)_minmax(0,1fr)]">
               <span className="text-soft">{when}</span>
               <StoryArt step={step} fund={fund} />
               <div>

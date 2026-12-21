@@ -3,9 +3,9 @@ import { Chair, Room } from "@/components/Room";
 /** A step of the home page's example event, drawn with the ticket stub, the door's result band and the room. */
 export function StoryArt({ step, fund }: { step: "link" | "ticket" | "door" | "empty"; fund?: string }) {
   return (
-    <div aria-hidden className="w-full max-w-72">
+    <div aria-hidden className="w-full min-w-0 max-w-72">
       {step === "link" && (
-        <div className="w-36">
+        <div className="w-36 max-w-full">
           <Room title="Clay night" capacity={12} stateOf={() => "free"} label="A room with every chair free" />
         </div>
       )}
@@ -30,7 +30,7 @@ export function StoryArt({ step, fund }: { step: "link" | "ticket" | "door" | "e
         <div className="flex items-center gap-3 rounded-control bg-floor p-3">
           <Chair state="free" className="size-12 shrink-0" />
           <Chair state="free" className="size-12 shrink-0" />
-          <p className="text-sm font-semibold">To {fund?.replace(/ \(.*\)$/, "") ?? "its fund"}</p>
+          <p className="min-w-0 text-sm font-semibold [overflow-wrap:anywhere]">To {fund?.replace(/ \(.*\)$/, "") ?? "its fund"}</p>
         </div>
       )}
     </div>
