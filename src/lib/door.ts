@@ -46,3 +46,8 @@ export function signDoor(
 ): Uint8Array {
   return Keypair.fromSecret(key.secret).sign(doorMessage(contractId, eventId, attendee));
 }
+
+/** The count of deposits on their way back. Empty at zero, so the status region stays silent. */
+export function returningLabel(count: number): string {
+  return count === 0 ? "" : `Returning ${count} ${count === 1 ? "deposit" : "deposits"}`;
+}

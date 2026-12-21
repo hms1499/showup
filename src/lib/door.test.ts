@@ -1,6 +1,6 @@
 import { Keypair } from "@stellar/stellar-sdk";
 import { describe, expect, it } from "vitest";
-import { createDoorKey, doorKeyFromSecret, doorMessage, signDoor } from "./door";
+import { createDoorKey, doorKeyFromSecret, doorMessage, returningLabel, signDoor } from "./door";
 
 // What door_message returned from the live testnet contract on 16 December 2026.
 const CONTRACT = "CDAA5UEDS24HSHA3IAXQ24SKBJ4YKG7KD4Q3H5NABY6HZZZTMWNJZMJ6";
@@ -43,4 +43,10 @@ describe("doorKeyFromSecret", () => {
     expect(doorKeyFromSecret(key.secret)).toEqual(key);
     expect(doorKeyFromSecret("nope")).toBeNull();
   });
+});
+
+it("counts the deposits on their way back, and says nothing at zero", () => {
+  expect(returningLabel(0)).toBe("");
+  expect(returningLabel(1)).toBe("Returning 1 deposit");
+  expect(returningLabel(3)).toBe("Returning 3 deposits");
 });

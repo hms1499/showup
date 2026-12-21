@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { dayOf, formatHere, formatWhen, zonedToUnix } from "./time";
+import { dayOf, formatHere, formatWhen, zonedToUnix, ageLabel } from "./time";
 
 const utc = (iso: string) => Date.parse(iso) / 1000;
 const machineZone = process.env.TZ;
@@ -68,4 +68,10 @@ it("names the day on your own clock only when it differs", () => {
   expect(here("Europe/Berlin")).toBe("19:00–21:00 CET");
   expect(here("Asia/Tokyo")).toMatch(/^Sun,? 20 Dec, 03:00–05:00 GMT\+9$/);
   expect(here("Europe/Berlin", 7)).toMatch(/19 Dec.* 20 Dec/);
+});
+
+it("words how old a door result is, silent while it is fresh", () => {
+  expect(ageLabel(2999)).toBe("");
+  expect(ageLabel(12_000)).toBe("12 s ago");
+  expect(ageLabel(120_000)).toBe("2 min ago");
 });

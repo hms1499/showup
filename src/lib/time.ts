@@ -56,3 +56,9 @@ export function dayOf(unix: number, timeZone: string, locale?: string): { month:
     return { month: part({ month: "short" }), day: part({ day: "numeric" }) };
   });
 }
+
+/** How old a door result is, once it has stopped being fresh (3 seconds). */
+export function ageLabel(elapsedMs: number): string {
+  if (elapsedMs < 3_000) return "";
+  return elapsedMs < 60_000 ? `${Math.floor(elapsedMs / 1000)} s ago` : `${Math.floor(elapsedMs / 60_000)} min ago`;
+}

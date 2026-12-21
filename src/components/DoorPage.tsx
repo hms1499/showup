@@ -9,11 +9,11 @@ import { doorLink, loadDoorKey, loadOwed, saveDoorKey, saveOwed, takeDoorKeyFrom
 import { pretendGuests } from "@/lib/client/pretend-guests";
 import { showup } from "@/lib/client/showup";
 import { contractIdFor, type Instance } from "@/lib/config";
-import { createDoorKey, type DoorKey, signDoor } from "@/lib/door";
+import { createDoorKey, type DoorKey, returningLabel, signDoor } from "@/lib/door";
 import { describe, graceEnds } from "@/lib/event-view";
 import { formatDollars } from "@/lib/money";
 import { planRoom } from "@/lib/room";
-import { formatWhen } from "@/lib/time";
+import { ageLabel, formatWhen } from "@/lib/time";
 import { useAccount } from "./Account";
 import { Dead, EventLoading, EventMissing, EventOffline } from "./EventStates";
 import { useFollow, useQuestion } from "./focus";
@@ -153,6 +153,16 @@ function Desk({
   const returning = items.filter((item) => item.state === "returning").length;
   const failed = items.filter((item) => item.state === "failed").sort((a, b) => a.spot - b.spot);
   const [latest, setLatest] = useState<string>();
+  // When the newest result arrived. Age comes from the clock, never a counter: a hidden page keeps its state.
+  const [shownAt, setShownAt] = useState(0);
+  const [, tick] = useState(0);
+  const age = Date.now() - shownAt;
+  const every = age < 60_000 ? 1_000 : 60_000;
+  useEffect(() => {
+    if (!shownAt) return;
+    const timer = setInterval(() => tick((n) => n + 1), every);
+    return () => clearInterval(timer);
+  }, [shownAt, every]);
   const [problem, setProblem] = useState("");
   const [screen, setScreen] = useState<"camera" | "list">("camera");
   const [camera, setCamera] = useState<"unset" | "on" | "blocked">("unset");
@@ -183,12 +193,18 @@ function Desk({
   function admit(guest: DoorGuest) {
     queue.add(guest);
     setLatest(guest.address);
+    setShownAt(Date.now());
     setProblem("");
+    navigator.vibrate?.(50);
   }
 
   async function take(text: string) {
     const verdict = await judge(text, { instance, id }, guests, (attendee) => api.reservation(id, attendee));
-    if (!verdict.ok) return setProblem(verdict.message);
+    if (!verdict.ok) {
+      navigator.vibrate?.([80, 60, 80]);
+      setShownAt(Date.now());
+      return setProblem(verdict.message);
+    }
     // The ledger doesn't know yet about people we let in a moment ago.
     const known = queue.get().find((item) => item.address === verdict.guest.address);
     if (known && known.state !== "failed") {
@@ -202,6 +218,7 @@ function Desk({
   for (const item of items) if (item.state !== "failed") arrived.add(item.spot);
   const spots = new Set(guests.map((guest) => guest.spot));
   const newest = items.find((item) => item.address === latest);
+  const refusal = problem ? true : newest?.state === "failed";
   const at = (unix: number) => formatWhen(unix, event.input.timezone);
 
   return (
@@ -241,30 +258,39 @@ function Desk({
         )}
         {camera === "blocked" && <Notice>The camera isn’t available. Allow it for this site and scan again, or use the guest list.</Notice>}
         <div role="status" aria-live="assertive" className="empty:sr-only">
-          {problem ? (
-            <Notice tone="problem"><strong className="text-lg">{problem}</strong></Notice>
-          ) : (
-            newest && (
-              <div
-                key={newest.address}
-                className={`flex items-center gap-4 rounded-control p-3 ${newest.state === "failed" ? "bg-alert-tint" : "bg-floor"}`}
-              >
-                <Chair state={newest.state === "failed" ? "taken" : "here"} number={newest.spot} lively className="size-24 shrink-0" />
-                <div className="min-w-0">
-                  <p className="text-xl font-bold tracking-tight [overflow-wrap:anywhere] sm:text-2xl">
-                    {newest.name || `Spot ${newest.spot}`} is here
-                  </p>
-                  <p className={`mt-1 font-semibold ${newest.state === "failed" ? "text-alert" : ""}`}>
-                    {newest.name && `Spot ${newest.spot}. `}
-                    {newest.state === "returned"
-                      ? `${money} returned`
-                      : newest.state === "returning"
-                        ? `Returning ${money}`
-                        : newest.message}
-                  </p>
-                </div>
-              </div>
-            )
+          {(problem || newest) && (
+            <div
+              key={problem || newest?.address}
+              className={`flex items-center gap-4 rounded-control p-3 ${
+                age >= 3_000 ? "border border-line bg-white" : refusal ? "bg-alert text-white" : "bg-chair text-white"
+              }`}
+            >
+              {problem ? (
+                <strong className="text-lg">{problem}</strong>
+              ) : (
+                newest && (
+                  <>
+                    <div className="shrink-0 rounded-control bg-floor p-1">
+                      <Chair state={newest.state === "failed" ? "taken" : "here"} number={newest.spot} lively className="size-20" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-xl font-bold tracking-tight [overflow-wrap:anywhere] sm:text-2xl">
+                        {newest.name || `Spot ${newest.spot}`} is here
+                      </p>
+                      <p className={`mt-1 font-semibold ${age >= 3_000 && refusal ? "text-alert" : ""}`}>
+                        {newest.name && `Spot ${newest.spot}. `}
+                        {newest.state === "returned"
+                          ? `${money} returned`
+                          : newest.state === "returning"
+                            ? `Returning ${money}`
+                            : newest.message}
+                      </p>
+                    </div>
+                  </>
+                )
+              )}
+              {age >= 3_000 && <p className="ml-auto shrink-0 text-sm text-soft tabular-nums">{ageLabel(age)}</p>}
+            </div>
           )}
         </div>
         {/* The card above is about the last guest only, and on a phone the list is out of sight. */}
@@ -288,7 +314,7 @@ function Desk({
         <div className="flex items-center gap-5 lg:flex-col lg:items-stretch">
           <div className="lg:flex lg:flex-wrap lg:items-baseline lg:justify-between lg:gap-x-6">
             <p className="text-2xl font-bold tracking-tight tabular-nums">{arrived.size} of {guests.length} arrived</p>
-            <p role="status" className="text-sm text-soft tabular-nums max-lg:mt-1">Returning deposits: {returning}</p>
+            <p role="status" className="text-sm text-soft tabular-nums empty:sr-only max-lg:mt-1">{returningLabel(returning)}</p>
           </div>
           <div className="@container w-36 shrink-0 max-lg:order-first lg:w-full">
             <Room

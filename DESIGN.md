@@ -146,6 +146,7 @@ Controls have 12 px corners, cards and rooms 20 px. Cards are white with a 1 px 
 - **Fields:** label above, hint below, then the error with an icon. White with an edge border.
 - **Notices and chips:** a tint, an icon and words.
 - **Ticket:** the event's floor with your red chair, torn along the dashes from the code. The saved image looks the same.
+- **Door results:** the newest result is a solid band for 3 seconds, in the room's chair color for a guest and in alert for a refusal, with white text. After that it becomes a neutral card (white, 1 px line, normal text) with its age ("12 s ago"), never dimmed. Age comes from a stored time, not a counter.
 - **Link preview:** the event's room with every chair free, and no words. `ROOM_HEX` repeats its colors, and a test keeps them equal to `globals.css`.
 - **The site's own preview:** a picture of the top of the home page with its headline, `src/app/opengraph-image.png`. Take it again when that changes.
 - **Icons:** Lucide, 20 px, always beside words.

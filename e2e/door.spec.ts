@@ -45,8 +45,8 @@ test("three tickets in quick succession, one needing a second try", async ({ per
     await expect(page.getByText(`${name} is here`)).toBeVisible({ timeout: 5_000 });
   }
   await expect(page.getByText("3 of 3 arrived")).toBeVisible();
-  await expect(page.getByText("Returning deposits: 3")).toBeVisible({ timeout: 1_000 });
-  await expect(page.getByText("Returning deposits: 0")).toBeVisible();
+  await expect(page.getByText("Returning 3 deposits")).toBeVisible({ timeout: 1_000 });
+  await expect(page.getByText(/^Returning \d+ deposits?$/)).toHaveCount(0);
   await expect(page.getByRole("list", { name: "Guests" }).getByText("$5 returned")).toHaveCount(2);
   blocked = "";
   await page.getByRole("button", { name: "Try spot 3 again" }).click();
@@ -160,7 +160,7 @@ test("tickets that won't do each say why", async ({ person, makeEvent }) => {
   await call(gone, showup.fast, "cancel_reservation", u32(event.id), who(gone));
   await page.goto(linkFor(event));
   await paste(page, ticketFor(event, here));
-  await expect(page.getByText("Returning deposits: 0")).toBeVisible();
+  await expect(page.getByText(/^Returning \d+ deposits?$/)).toHaveCount(0);
   await paste(page, ticketFor(event, here));
   await expect(page.getByText("Spot 1 is already checked in.")).toBeVisible();
   await paste(page, ticketFor({ ...event, id: event.id + 1 }, here));
