@@ -74,7 +74,7 @@ export function TicketCard({
         <span aria-hidden className="absolute -bottom-2.5 -left-2.5 size-5 rounded-full bg-canvas" />
         <span aria-hidden className="absolute -right-2.5 -bottom-2.5 size-5 rounded-full bg-canvas" />
       </div>
-      <details className="group -my-2" open={nickname !== ""}>
+      <details className="group" open={nickname !== ""}>
         <summary className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 font-semibold text-chair underline-offset-4 hover:underline">
           Add your name to this ticket
           <ChevronDown aria-hidden className="size-4 transition-transform group-open:rotate-180" />
@@ -87,7 +87,7 @@ export function TicketCard({
           </Field>
         </div>
       </details>
-      <div ref={shown} tabIndex={-1} className="mx-auto w-full max-w-72" data-testid="phone-link" data-link={phoneLink}>
+      <div ref={shown} tabIndex={-1} className="mx-auto w-full max-w-72 [@media(max-height:700px)]:max-w-64" data-testid="phone-link" data-link={phoneLink}>
         {phoneLink ? (
           <QrCode text={phoneLink} label="Code that opens this ticket on your phone" />
         ) : (
