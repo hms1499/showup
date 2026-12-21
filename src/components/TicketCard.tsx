@@ -1,6 +1,6 @@
 "use client";
 
-import { Download, QrCode as QrIcon, Smartphone } from "lucide-react";
+import { ChevronDown, Download, QrCode as QrIcon, Smartphone } from "lucide-react";
 import { type ReactNode, useRef, useState } from "react";
 import { saveTicketImage } from "@/lib/client/ticket-image";
 import type { Instance } from "@/lib/config";
@@ -74,6 +74,19 @@ export function TicketCard({
         <span aria-hidden className="absolute -bottom-2.5 -left-2.5 size-5 rounded-full bg-canvas" />
         <span aria-hidden className="absolute -right-2.5 -bottom-2.5 size-5 rounded-full bg-canvas" />
       </div>
+      <details className="group -my-2" open={nickname !== ""}>
+        <summary className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 font-semibold text-chair underline-offset-4 hover:underline">
+          Add your name to this ticket
+          <ChevronDown aria-hidden className="size-4 transition-transform group-open:rotate-180" />
+        </summary>
+        <div className="pb-2">
+          <Field label="Name on your ticket (optional)" hint="Only the person scanning it sees this. It isn’t stored online.">
+            {(control) => (
+              <input {...control} value={nickname} maxLength={MAX_NICKNAME} autoComplete="nickname" onChange={(e) => rename(e.target.value)} />
+            )}
+          </Field>
+        </div>
+      </details>
       <div ref={shown} tabIndex={-1} className="mx-auto w-full max-w-72" data-testid="phone-link" data-link={phoneLink}>
         {phoneLink ? (
           <QrCode text={phoneLink} label="Code that opens this ticket on your phone" />
@@ -109,11 +122,6 @@ export function TicketCard({
       )}
       <p role="status" className="text-sm font-semibold text-alert empty:sr-only">{problem}</p>
       {children}
-      <Field label="Name on your ticket (optional)" hint="Only the person scanning it sees this. It isn’t stored online.">
-        {(control) => (
-          <input {...control} value={nickname} maxLength={MAX_NICKNAME} autoComplete="nickname" onChange={(e) => rename(e.target.value)} />
-        )}
-      </Field>
     </div>
   );
 }

@@ -102,7 +102,7 @@ export default function Home() {
         <h2 className="text-2xl">
           <span className="block">Five ways a deposit ends.</span> <span className="block">None of them pays you.</span>
         </h2>
-        <p className="mt-3 max-w-xl text-lg text-soft">Each one links to a public record of it happening on the test network.</p>
+        <p className="mt-3 max-w-xl text-lg text-soft">Each link opens the transaction on stellar.expert, a public explorer of the Stellar test network.</p>
         <div className="mt-7">
           <DepositRules />
         </div>

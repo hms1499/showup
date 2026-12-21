@@ -9,11 +9,12 @@ export function Proof({ instance, hash }: { instance: Instance; hash?: string })
   return (
     <a
       className={`${TEXT_ACTION} text-sm`}
+      aria-label="Public record on stellar.expert, opens in a new tab"
       href={hash ? `${EXPLORER}/tx/${hash}` : `${EXPLORER}/contract/${contractIdFor(instance)}`}
       target="_blank"
       rel="noreferrer"
     >
-      View proof
+      Public record
       <ArrowUpRight aria-hidden className="size-4" />
     </a>
   );

@@ -25,7 +25,7 @@ test("save a spot, keep the ticket after a reload, give it up", async ({ person,
   await page.getByRole("button", { name: "Give up my spot" }).click();
   await expect(page.getByRole("heading", { name: "$5 returned to you" })).toBeVisible();
   await expect(page.getByText("You gave up your spot.")).toBeVisible();
-  await expect(page.getByRole("link", { name: "View proof" })).toHaveAttribute("href", /\/tx\/[0-9a-f]{64}$/);
+  await expect(page.getByRole("link", { name: /^Public record on stellar\.expert/ })).toHaveAttribute("href", /\/tx\/[0-9a-f]{64}$/);
 });
 
 test("the last spot goes to someone else while I look", async ({ person, makeEvent }) => {

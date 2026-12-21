@@ -1,6 +1,6 @@
 "use client";
 
-import { Copy, Fingerprint, Undo2 } from "lucide-react";
+import { ChevronDown, Copy, Fingerprint, Undo2 } from "lucide-react";
 import { useRef, useState } from "react";
 import { showup } from "@/lib/client/showup";
 import type { Instance } from "@/lib/config";
@@ -117,10 +117,6 @@ export function ReservePanel({
     return (
       <Panel issuing={issuing} onIssued={() => setIssuing(false)}>
         <TicketCard {...{ instance, id, attendee, nickname }} spot={mine.spot} title={event.input.title} when={at(Number(event.input.starts_at))}>
-        <p className="flex flex-wrap items-center justify-between gap-x-4 border-t border-line pt-3">
-          <strong className="text-lg">{money} deposit held</strong>
-          <Proof {...{ instance, hash }} />
-        </p>
         {view.phase === "needs-refunds" ? (
           <Notice tone="warning">
             {event.cancelled ? "The organizer cancelled this event." : "Nobody was checked in at this event."} Your{" "}
@@ -153,6 +149,9 @@ export function ReservePanel({
             </div>
           ))}
         {!view.canGiveUp && view.phase === "open" && <p className="text-sm text-soft">This spot can’t be given up anymore.</p>}
+        <p className="flex flex-wrap items-center gap-x-2 text-sm text-soft">
+          {money} deposit held <span aria-hidden>·</span> <Proof {...{ instance, hash }} />
+        </p>
       </Panel>
     );
   }
@@ -207,8 +206,11 @@ export function ReservePanel({
           </div>
           <p className="text-sm text-soft">No card needed: your account gets free test dollars for this.</p>
           {known && !me && !action.busy && <AccountChoice returning={returning} busy={action.busy} onOther={() => save(otherWay)} />}
-          <details className="text-sm text-soft">
-            <summary className={`${TEXT_ACTION} text-sm`}>What’s a passkey account?</summary>
+          <details className="group text-sm text-soft">
+            <summary className={`${TEXT_ACTION} text-sm`}>
+              What’s a passkey account?
+              <ChevronDown aria-hidden className="size-4 transition-transform group-open:rotate-180" />
+            </summary>
             <p className="pb-2">
               There’s no password. Your phone’s screen lock, like Face ID, a fingerprint or a PIN, is your account. If your
               passkeys sync, as with iCloud Keychain or Google Password Manager, you can sign in on your other devices too.

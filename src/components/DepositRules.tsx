@@ -18,9 +18,9 @@ export function DepositRules() {
             href={`https://stellar.expert/explorer/testnet/tx/${hash}`}
             target="_blank"
             rel="noreferrer"
-            aria-label={`View proof: ${rule}`}
+            aria-label={`Public record of ${rule} on stellar.expert, opens in a new tab`}
           >
-            View proof
+            Public record
             <ArrowUpRight aria-hidden className="size-4" />
           </a>
         </li>
