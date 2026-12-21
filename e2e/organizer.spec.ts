@@ -56,7 +56,8 @@ test("create an event, share it, cancel it, and everyone is refunded", async ({ 
   const list = await context.newPage();
   await list.goto("/events");
   await expect(list.getByRole("heading", { name: "Your events" })).toBeVisible();
-  await expect(list.getByRole("link", { name: /Rust & <i>coffee<\/i> 🦀/ })).toHaveAttribute("href", new URL(page.url()).pathname, { timeout: 60_000 });
+  // "Opened on this device" links to it too, so look in the account's own list.
+  await expect(list.getByRole("list", { name: "Events you organize" }).getByRole("link", { name: /Rust & <i>coffee<\/i> 🦀/ })).toHaveAttribute("href", new URL(page.url()).pathname, { timeout: 60_000 });
   await list.close();
   const guests = await Promise.all([scriptedGuest(event, "live"), scriptedGuest(event, "live")]);
   await expect(page.getByText("2 of 3", { exact: true })).toBeVisible();

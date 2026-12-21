@@ -19,7 +19,7 @@ export function YourEvents() {
   const { me, signIn } = useAccount();
   const follow = useFollow("your-events-result", me);
   return (
-    <main className="page flex-1 pt-2 pb-12 lg:pt-5">
+    <div className="page pt-2 pb-12 lg:pt-5">
       <h1 className="text-3xl lg:text-4xl">Your events</h1>
       <div id="your-events-result" tabIndex={-1} className="mt-6 outline-none">
         {me === undefined ? (
@@ -32,7 +32,7 @@ export function YourEvents() {
           <Rows key={me} organizer={me} />
         )}
       </div>
-    </main>
+    </div>
   );
 }
 
@@ -84,13 +84,14 @@ function Rows({ organizer }: { organizer: string }) {
     setAttempt((n) => n + 1);
   };
   const { events, configs, state } = read;
+  const now = useNow();
   const newest = [...events].sort((a, b) => Number(b.event.input.starts_at - a.event.input.starts_at));
 
   return (
     <>
       {configs && newest.length > 0 && (
-        <ul className="grid gap-3">
-          {newest.map((found) => <Row key={`${found.instance}${found.id}`} found={found} config={configs[found.instance]} />)}
+        <ul aria-label="Events you organize" className="grid gap-3">
+          {newest.map((found) => <Row key={`${found.instance}${found.id}`} found={found} config={configs[found.instance]} now={now} />)}
         </ul>
       )}
       {state === "loading" && newest.length === 0 && <Skeleton />}
@@ -112,8 +113,7 @@ function Rows({ organizer }: { organizer: string }) {
   );
 }
 
-function Row({ found: { instance, id, event }, config }: { found: OrganizedEvent; config: Config }) {
-  const now = useNow();
+function Row({ found: { instance, id, event }, config, now }: { found: OrganizedEvent; config: Config; now: number }) {
   const { title, capacity, starts_at, timezone } = event.input;
   const [tone, label] = STATES[event.cancelled ? "cancelled" : describe(event, undefined, undefined, now, config).phase];
   return (
