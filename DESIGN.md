@@ -149,7 +149,7 @@ Controls have 12 px corners, cards and rooms 20 px. Cards are white with a 1 px 
 - **Link preview:** the event's room with every chair free, and no words. `ROOM_HEX` repeats its colors, and a test keeps them equal to `globals.css`.
 - **The site's own preview:** a picture of the top of the home page with its headline, `src/app/opengraph-image.png`. Take it again when that changes.
 - **Icons:** Lucide, 20 px, always beside words.
-- **Motion:** people take their seats once when the home page opens, chairs glide when their number changes, and at the door a guest sits down when scanned. Everything else is 150 to 300 ms and only when something changes. With reduced motion everything is in place at once.
+- **Motion:** people take their seats once when the home page opens, chairs glide when their number changes, at the door a guest sits down when scanned, and a ticket comes out below its stub in 500 ms once a guest saves a spot. Everything else is 150 to 300 ms and only when something changes. With reduced motion everything is in place at once.
 
 ## Do's and Don'ts
 

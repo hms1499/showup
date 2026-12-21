@@ -36,6 +36,8 @@ export function ReservePanel({
   const [doing, setDoing] = useState<"save" | "give up" | "claim">("save");
   const [step, setStep] = useState("");
   const [hash, setHash] = useState<string>();
+  // The ticket comes out once, after a save here. Opening it again, or coming back to the page, shows it still.
+  const [issuing, setIssuing] = useState(false);
   const { asking, question, opener, ask, keep } = useQuestion();
   const follow = useFollow("your-spot", view.spot);
   // Someone this device knows may have a spot already, so a new account is the second choice.
@@ -55,6 +57,7 @@ export function ReservePanel({
   async function save(enter: () => Promise<string>) {
     setDoing("save");
     setHash(undefined);
+    setIssuing(true);
     await follow(() => action.start(
       async () => {
         setStep("Follow your device’s prompt. Setting up takes about 10 seconds.");
@@ -111,7 +114,7 @@ export function ReservePanel({
 
   if (view.spot === "held" && mine && attendee) {
     return (
-      <Panel>
+      <Panel issuing={issuing} onIssued={() => setIssuing(false)}>
         <TicketCard {...{ instance, id, attendee, nickname }} spot={mine.spot} title={event.input.title} when={at(Number(event.input.starts_at))}>
         <p className="flex flex-wrap items-center justify-between gap-x-4 border-t border-line pt-3">
           <strong className="text-lg">{money} deposit held</strong>
@@ -234,13 +237,21 @@ const CANCELLED: typeof CLOSED = {
   cancelled: "The organizer cancelled this event. Every deposit is back with its guest.",
 };
 
-function Panel({ children }: { children: React.ReactNode }) {
+function Panel({ children, issuing = false, onIssued }: { children: React.ReactNode; issuing?: boolean; onIssued?: () => void }) {
   return (
     <section
       id="your-spot"
       tabIndex={-1}
       aria-label="Your spot"
-      className={`${CARD} flex flex-col gap-3 overflow-hidden lg:gap-4`}
+      className={`${CARD} flex flex-col gap-3 overflow-hidden lg:gap-4 ${issuing ? "animate-issue" : ""}`}
+      onAnimationEnd={(e) => e.target === e.currentTarget && onIssued?.()}
+      // React has no onAnimationCancel. A page Next hides mid-way would otherwise play it again when shown.
+      ref={(el) => {
+        if (!el || !onIssued) return;
+        const cancelled = (e: Event) => e.target === el && onIssued();
+        el.addEventListener("animationcancel", cancelled);
+        return () => el.removeEventListener("animationcancel", cancelled);
+      }}
     >
       {children}
     </section>

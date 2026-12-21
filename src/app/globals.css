@@ -42,11 +42,22 @@
 
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --animate-sit: sit 300ms var(--ease-out) backwards;
+  --animate-issue: issue 500ms var(--ease-out);
 
   @keyframes sit {
     from {
       opacity: 0;
       transform: translateY(-8px);
+    }
+  }
+
+  /* The stub with "Spot N is yours" is there at once, and the rest of the ticket comes out below it. The 8 px keep the card's shadow. */
+  @keyframes issue {
+    from {
+      clip-path: inset(-8px -8px calc(100% - 9rem) -8px);
+    }
+    to {
+      clip-path: inset(-8px);
     }
   }
 }
