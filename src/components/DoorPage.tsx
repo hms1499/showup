@@ -2,7 +2,8 @@
 
 import { ArrowLeft, Camera, Check, KeyRound, List, RefreshCw, ScanLine, UserPlus } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { createPendingCheckIns } from "@/lib/client/door-pending";
 import { createDoorQueue, type DoorGuest, judge } from "@/lib/client/door-queue";
 import { doorLink, loadDoorKey, loadOwed, saveDoorKey, saveOwed, takeDoorKeyFromLink } from "@/lib/client/door-store";
 import { pretendGuests } from "@/lib/client/pretend-guests";
@@ -135,6 +136,9 @@ function Desk({
   const [names] = useState(
     () => new Map(instance === "fast" ? pretendGuests(id).map((address) => [address, "Simulated guest"]) : []),
   );
+  const [pending] = useState(() => createPendingCheckIns(4000, (guest) => admitRef.current(guest)));
+  // Leaving or hiding the page must not lose a check-in that is still waiting.
+  useEffect(() => () => pending.flush(), [pending]);
   const items = useSyncExternalStore(queue.subscribe, queue.get, queue.get);
   const returning = items.filter((item) => item.state === "returning").length;
   const failed = items.filter((item) => item.state === "failed").sort((a, b) => a.spot - b.spot);
@@ -163,6 +167,9 @@ function Desk({
     if (items.length > 0 && returning === 0) refresh();
   }, [items.length, returning, refresh]);
 
+  const admitRef = useRef(admit);
+  useEffect(() => { admitRef.current = admit; });
+
   function admit(guest: DoorGuest) {
     queue.add(guest);
     setLatest(guest.address);
@@ -177,6 +184,7 @@ function Desk({
     if (known && known.state !== "failed") {
       return setProblem(`Spot ${verdict.guest.spot} is already checked in.`);
     }
+    pending.drop(verdict.guest.address);
     admit(verdict.guest);
   }
 
@@ -300,7 +308,7 @@ function Desk({
       </section>
 
       <section aria-label="Guest list" className={`${CARD} min-w-0 flex-col gap-5 ${screen === "list" ? "flex" : "hidden lg:flex"}`}>
-        <GuestList {...{ guests, items, names, money }} closed={!view.canCheckIn} onCheckIn={admit} onTicket={take} />
+        <GuestList {...{ guests, items, names, money }} closed={!view.canCheckIn} pending={pending} onTicket={take} />
         <div className="border-t border-line pt-3">
           <Button
             look="ghost"

@@ -5,6 +5,8 @@ import { createDoorKey } from "../src/lib/door";
 import { encodeTicket } from "../src/lib/ticket";
 import { expect, type MadeEvent, openList, saveSpot, scriptedGuest, test } from "./fixtures";
 
+const WAIT = 15_000; // the 4 second undo, then the ledger
+
 const linkFor = (event: MadeEvent) => doorLink("", "fast", event.id, event.door);
 const ticketFor = (event: MadeEvent, key: { publicKey(): string }, nickname?: string) =>
   encodeTicket({ instance: "fast", eventId: event.id, attendee: key.publicKey(), nickname });
@@ -22,7 +24,8 @@ test("check in from the guest list, and the guest's ticket updates", async ({ pe
   await openList(helper.page);
   expect(helper.page.url()).not.toContain("#");
   await helper.page.getByRole("button", { name: "Check in spot 1" }).click();
-  await expect(helper.page.getByText("1 of 1 arrived")).toBeVisible();
+  await expect(helper.page.getByText("Checking in spot 1")).toBeVisible();
+  await expect(helper.page.getByText("1 of 1 arrived")).toBeVisible({ timeout: WAIT });
   await expect(helper.page.getByRole("list", { name: "Guests" }).getByText("$5 returned")).toBeVisible();
   await expect(guest.page.getByText("You’re checked in. Thanks for showing up.")).toBeVisible();
 });
@@ -110,7 +113,35 @@ test("the keyboard stays with the guest who was checked in", async ({ page, make
   await page.getByRole("button", { name: "Check in spot 1" }).press("Enter");
   await expect(page.getByRole("listitem").filter({ hasText: "Spot 1" })).toBeFocused();
   await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "Undo" })).toBeFocused();
+  await page.keyboard.press("Tab");
   await expect(page.getByRole("button", { name: "Check in spot 2" })).toBeFocused();
+});
+
+test("typing a spot number finds the guest and checks nobody in", async ({ page, makeEvent }) => {
+  const event = await makeEvent();
+  await scriptedGuest(event);
+  await page.goto(linkFor(event));
+  const search = await openList(page);
+  await search.fill("1");
+  await search.press("Enter");
+  await expect(page.getByRole("button", { name: "Check in spot 1" })).toBeFocused();
+  await page.waitForTimeout(4_500);
+  await expect(page.getByText("0 of 1 arrived")).toBeVisible();
+  await expect(page.getByText("Checking in spot 1")).toHaveCount(0);
+});
+
+test("undo within 4 seconds leaves the guest unchecked", async ({ page, makeEvent }) => {
+  const event = await makeEvent();
+  await scriptedGuest(event);
+  await page.goto(linkFor(event));
+  await openList(page);
+  await page.getByRole("button", { name: "Check in spot 1" }).click();
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(page.getByRole("button", { name: "Check in spot 1" })).toBeFocused();
+  await page.waitForTimeout(4_500);
+  await expect(page.getByText("0 of 1 arrived")).toBeVisible();
+  await expect(page.getByRole("list", { name: "Guests" }).getByText("$5 returned")).toHaveCount(0);
 });
 
 test("a door link pasted into a tab that is already open works", async ({ person, makeEvent }) => {
@@ -162,7 +193,7 @@ test("a lost door key is replaced, and the old one stops working", async ({ pers
   await page.getByRole("button", { name: "Set up this device" }).click();
   await openList(page);
   await page.getByRole("button", { name: "Check in spot 1" }).click();
-  await expect(page.getByRole("list", { name: "Guests" }).getByText("$5 returned")).toBeVisible();
+  await expect(page.getByRole("list", { name: "Guests" }).getByText("$5 returned")).toBeVisible({ timeout: WAIT });
 
   await expect(helper.page.getByRole("heading", { name: "This device can’t check people in" })).toBeVisible();
 
