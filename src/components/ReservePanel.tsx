@@ -7,12 +7,13 @@ import type { Instance } from "@/lib/config";
 import { cutoffAt, type describe, graceEnds } from "@/lib/event-view";
 import { formatDollars } from "@/lib/money";
 import { formatWhen } from "@/lib/time";
+import { AccountChoice } from "./AccountChoice";
 import { useAccount } from "./Account";
 import { useFollow, useQuestion } from "./focus";
 import { Proof } from "./Proof";
 import { Chair } from "./Room";
 import { TicketCard } from "./TicketCard";
-import { Button, CARD, Notice } from "./ui";
+import { Button, CARD, Notice, TEXT_ACTION } from "./ui";
 import { useAction } from "./useAction";
 import type { EventData } from "./useEvent";
 
@@ -152,7 +153,6 @@ export function ReservePanel({
             </div>
           ))}
         {!view.canGiveUp && view.phase === "open" && <p className="text-sm text-soft">This spot can’t be given up anymore.</p>}
-        <TestMoney />
       </Panel>
     );
   }
@@ -182,7 +182,7 @@ export function ReservePanel({
       {view.canReserve && next && (
         <>
           <div className="flex items-center gap-4">
-            <Chair state="marked" number={next} className="size-10 shrink-0 rounded-control bg-floor lg:size-18" />
+            <Chair state="marked" number={next} className="size-7 shrink-0 rounded-control bg-floor sm:size-10 lg:size-18" />
             <h2 className="text-xl">Spot {next} is free</h2>
           </div>
           <p>
@@ -190,10 +190,28 @@ export function ReservePanel({
           </p>
           {lastCall && <Notice tone="warning">This spot can’t be given up. It’s too close to the start.</Notice>}
           {status}
-          <SaveButton main={!view.isOrganizer} busy={action.busy} ready={known} money={money} onSave={() => save(enter)} />
-          {known && !me && !action.busy && (
-            <Button look="quiet" size="medium" onClick={() => save(otherWay)}>{returning ? "I’m new here" : "I’ve used ShowUp before"}</Button>
-          )}
+          <div className="flex flex-col gap-1.5">
+            {me !== undefined && (
+              <p className="text-sm leading-snug text-soft">
+                {me
+                  ? `Your phone asks once, to put down ${money}.`
+                  : returning
+                    ? `Your phone asks twice: once to sign in, then to put down ${money}.`
+                    : `Your phone asks twice: once to make your account, then to put down ${money}.`}
+              </p>
+            )}
+            <SaveButton main={!view.isOrganizer} busy={action.busy} ready={known} money={money} onSave={() => save(enter)} />
+          </div>
+          <p className="text-sm text-soft">No card needed: your account gets free test dollars for this.</p>
+          {known && !me && !action.busy && <AccountChoice returning={returning} busy={action.busy} onOther={() => save(otherWay)} />}
+          <details className="text-sm text-soft">
+            <summary className={`${TEXT_ACTION} text-sm`}>What’s a passkey account?</summary>
+            <p className="pb-2">
+              There’s no password. Your phone’s screen lock, like Face ID, a fingerprint or a PIN, is your account. If your
+              passkeys sync, as with iCloud Keychain or Google Password Manager, you can sign in on your other devices too.
+              If they don’t, a lost phone means a lost account.
+            </p>
+          </details>
           {!lastCall && <p className="text-sm text-soft">Change of plans? You can give up your spot until {at(cutoff)}.</p>}
         </>
       )}
@@ -206,7 +224,6 @@ export function ReservePanel({
           {status}
         </>
       )}
-      <TestMoney />
     </Panel>
   );
 }
@@ -243,7 +260,7 @@ function Panel({ children, issuing = false, onIssued }: { children: React.ReactN
       id="your-spot"
       tabIndex={-1}
       aria-label="Your spot"
-      className={`${CARD} flex flex-col gap-3 overflow-hidden lg:gap-4 ${issuing ? "animate-issue" : ""}`}
+      className={`${CARD} flex flex-col gap-3 overflow-hidden max-sm:gap-1.5 max-sm:p-4 max-sm:pt-3.5 lg:gap-4 ${issuing ? "animate-issue" : ""}`}
       onAnimationEnd={(e) => e.target === e.currentTarget && onIssued?.()}
       // React has no onAnimationCancel. A page Next hides mid-way would otherwise play it again when shown.
       ref={(el) => {
@@ -289,8 +306,4 @@ function SaveButton({
       {busy ? "Saving your spot" : `Save my spot, ${money}`}
     </Button>
   );
-}
-
-function TestMoney() {
-  return <p className="text-sm text-soft">Test money only</p>;
 }

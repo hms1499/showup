@@ -7,7 +7,8 @@ test("save a spot, keep the ticket after a reload, give it up", async ({ person,
   await expect(page.getByText(
     "Put down $5 to save your spot. Show up and get it back. If you don’t come, it goes to Demo Community Fund (simulated).",
   )).toBeVisible();
-  await expect(page.getByText("Test money only")).toBeVisible();
+  await expect(page.getByText("No card needed: your account gets free test dollars for this.")).toBeVisible();
+  await expect(page.getByText("Your phone asks twice: once to make your account, then to put down $5.")).toBeVisible();
 
   await page.getByRole("button", { name: "Save my spot, $5" }).click();
   await expect(page.getByText("$5 deposit held")).toBeVisible();

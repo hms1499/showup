@@ -9,6 +9,7 @@ import { createDoorKey, type DoorKey } from "@/lib/door";
 import { type FormErrors, type FormValues, spotsFrom, validateEvent } from "@/lib/event-form";
 import { planRoom } from "@/lib/room";
 import { useAccount } from "./Account";
+import { AccountChoice } from "./AccountChoice";
 import { Room } from "./Room";
 import { Button, Field, Notice } from "./ui";
 import { useAction } from "./useAction";
@@ -184,7 +185,7 @@ export function EventForm() {
             {busy ? "Creating your event" : "Create event"}
           </Button>
           {me === null && !action.busy && (
-            <Button look="ghost" size="medium" onClick={() => void create(otherWay)}>{returning ? "I’m new here" : "I’ve used ShowUp before"}</Button>
+            <AccountChoice returning={returning} busy={action.busy} onOther={() => void create(otherWay)} />
           )}
         </div>
       </form>

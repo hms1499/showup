@@ -24,7 +24,6 @@ export default function Page() {
           <Fact icon={Eye}>Everything else is what real events use, on the Stellar test network.</Fact>
         </ul>
         <DemoStart />
-        <p className="text-sm text-soft">Test money only</p>
       </section>
       <section className={CARD}>
         <h2 className="text-xl">Or look at one that’s finished</h2>
