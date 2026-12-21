@@ -1,7 +1,7 @@
 "use client";
 
-import { Check, Copy, QrCode as QrIcon, ScanLine, Smartphone } from "lucide-react";
-import { useRef, useState } from "react";
+import { Check, Copy, QrCode as QrIcon, ScanLine, Share2, Smartphone } from "lucide-react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
 import { closeEvent } from "@/lib/client/close-event";
 import { doorLink, loadDoorKey } from "@/lib/client/door-store";
@@ -31,6 +31,8 @@ export function OrganizerPanel({
   const follow = useFollow("your-event", event.cancelled);
   const [returning, setReturning] = useState(false);
   const [copied, setCopied] = useState(false);
+  // false on the server and during hydration, so the markup matches
+  const canShare = useSyncExternalStore(() => () => {}, () => typeof navigator.share === "function", () => false);
   const { capacity, deposit, starts_at, timezone } = event.input;
   const money = formatDollars(deposit);
   const at = (unix: number) => formatWhen(unix, timezone);
@@ -133,6 +135,11 @@ export function OrganizerPanel({
                   <Button look="quiet" size="medium" icon={copied ? Check : Copy} onClick={() => navigator.clipboard.writeText(link).then(() => setCopied(true), () => {})}>
                     Copy
                   </Button>
+                  {canShare && (
+                    <Button look="quiet" size="medium" icon={Share2} onClick={() => navigator.share({ title: event.input.title, url: link }).catch(() => {})}>
+                      Share
+                    </Button>
+                  )}
                 </div>
               )}
             </Field>
