@@ -47,3 +47,11 @@ export function formatLeft(seconds: number): string {
   const left = Math.max(0, seconds);
   return `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
 }
+
+/** "5 guests: 4 came, 1 didn’t". A spot given up isn’t a guest. */
+export function finishedSummary(statuses: string[]): string {
+  const guests = statuses.filter((s) => s !== "GaveUp");
+  if (guests.length === 0) return "Nobody had a spot";
+  const came = guests.filter((s) => s === "CheckedIn").length;
+  return `${guests.length} ${guests.length === 1 ? "guest" : "guests"}: ${came} came, ${guests.length - came} didn’t`;
+}

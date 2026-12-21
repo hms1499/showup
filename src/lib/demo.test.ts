@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type DemoFacts, demoSteps, formatLeft } from "./demo";
+import { type DemoFacts, demoSteps, finishedSummary, formatLeft } from "./demo";
 
 const START = 1_000;
 const facts = (changes: Partial<DemoFacts> = {}): DemoFacts => ({
@@ -35,4 +35,12 @@ describe("formatLeft", () => {
   it.each([[134, "2:14"], [60, "1:00"], [9, "0:09"], [0, "0:00"], [-4, "0:00"]])("%i s is %s", (s, text) =>
     expect(formatLeft(s)).toBe(text),
   );
+});
+
+describe("finishedSummary", () => {
+  it("counts who came and who didn't, and leaves out spots given up", () => {
+    expect(finishedSummary(["CheckedIn", "CheckedIn", "CheckedIn", "CheckedIn", "Reserved", "GaveUp"])).toBe("5 guests: 4 came, 1 didn’t");
+    expect(finishedSummary(["CheckedIn"])).toBe("1 guest: 1 came, 0 didn’t");
+    expect(finishedSummary([])).toBe("Nobody had a spot");
+  });
 });

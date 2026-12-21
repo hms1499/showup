@@ -1,13 +1,17 @@
 import { Clock, Eye, Users } from "lucide-react";
 import type { Metadata } from "next";
 import { DemoStart } from "@/components/DemoStart";
-import { DepositRules } from "@/components/DepositRules";
+import { Room, type SeatState } from "@/components/Room";
 import { ButtonLink, CARD, Fact } from "@/components/ui";
+import { finishedSummary } from "@/lib/demo";
+import { finishedRoom } from "@/lib/server/finished-room";
 import deployments from "../../../deployments.json";
 
 export const metadata: Metadata = { title: "Try the demo" };
 
-export default function Page() {
+export default async function Page() {
+  const finished = await finishedRoom().catch(() => null);
+  const seats = new Map(finished?.seats);
   return (
     <main className="page grid flex-1 content-start items-start gap-x-16 gap-y-12 pt-6 pb-16 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:pt-12 lg:pb-22">
       <section className="flex flex-col items-start gap-6">
@@ -27,8 +31,19 @@ export default function Page() {
       </section>
       <section className={CARD}>
         <h2 className="text-xl">Or look at one that’s finished</h2>
-        <p className="mt-2 mb-3 text-soft">Each way a deposit can go, with the public record of it happening.</p>
-        <DepositRules />
+        {finished && (
+          <>
+            <div className="mt-4">
+              <Room
+                title={finished.title}
+                capacity={finished.capacity}
+                stateOf={(spot): SeatState => (seats.get(spot) === "CheckedIn" ? "here" : seats.has(spot) ? "taken" : "free")}
+                label={`${finished.title}, as it ended`}
+              />
+            </div>
+            <p className="mt-3 text-soft">{finishedSummary(finished.seats.map(([, status]) => status))}</p>
+          </>
+        )}
         <ButtonLink className="mt-4 w-full sm:w-auto" href={`/e/fast/${deployments.finishedDemo}`} look="quiet" size="medium">
           Open the finished event
         </ButtonLink>

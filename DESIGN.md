@@ -36,6 +36,17 @@ typography:
     fontWeight: 650
     lineHeight: 1.2
     letterSpacing: "-0.028em"
+  display-phone:
+    fontFamily: "Reddit Sans, system-ui, sans-serif"
+    fontSize: "2.375rem"
+    fontWeight: 650
+    lineHeight: 1.04
+    letterSpacing: "-0.028em"
+  wordmark:
+    fontFamily: "Reddit Sans, system-ui, sans-serif"
+    fontSize: "1.3125rem"
+    fontWeight: 650
+    lineHeight: 1
   body:
     fontFamily: "Reddit Sans, system-ui, sans-serif"
     fontSize: "1.0625rem"
@@ -73,6 +84,10 @@ components:
     backgroundColor: "{colors.white}"
     rounded: "{rounded.card}"
     padding: "24px"
+  story-art:
+    backgroundColor: "{colors.sky-floor}"
+    rounded: "{rounded.control}"
+    padding: "12px"
 ---
 
 # Design System: ShowUp
@@ -133,6 +148,10 @@ Reddit Sans for everything, in regular, semibold and 650 for headings. It covers
 - **Section** 32 px and **title** 24 px: sections, and what a card is about.
 - **Body** 17 px, introductions 19 px, lines up to 65 characters.
 - **Fine print** 15 px, in soft. Nothing is smaller, except numbers drawn on chairs.
+
+## Home timeline and /demo
+
+`StoryArt` draws each step of the home page's example event from the real parts: the free room, the ticket stub ("Spot 19 is yours"), the door's solid result band ("Spot 19 is here") and two free chairs with the fund's name. The /demo card for a finished event shows that event's room as it ended, then one line saying who came, and the link to it.
 
 ## Layout
 

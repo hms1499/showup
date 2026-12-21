@@ -1,32 +1,34 @@
 import { DepositRules } from "@/components/DepositRules";
 import { HomeRoom } from "@/components/HomeRoom";
 import { RecentEvents } from "@/components/RecentEvents";
-import { Chair, Room, type SeatState } from "@/components/Room";
+import { Room } from "@/components/Room";
+import { StoryArt } from "@/components/StoryArt";
+import { firstFundName } from "@/lib/server/finished-room";
 import { ButtonLink } from "@/components/ui";
 
 /** One example event, told by its chairs. */
-const STORY: { when: string; chair: SeatState; title: string; text: string }[] = [
+const STORY: { when: string; step: "link" | "ticket" | "door" | "empty"; title: string; text: string }[] = [
   {
     when: "Mon 11 Jan",
-    chair: "free",
+    step: "link",
     title: "You share one link.",
     text: "Every chair is free. Guests need no app and no card, and their screen lock is the whole account.",
   },
   {
     when: "Tue 12 Jan",
-    chair: "taken",
+    step: "ticket",
     title: "A guest puts down $5 and gets spot 19.",
     text: "If plans change, the guest can give the spot up until a day before the start, and the $5 goes back.",
   },
   {
     when: "Wed 20 Jan",
-    chair: "here",
+    step: "door",
     title: "You scan the ticket, and the $5 goes back.",
     text: "It returns on its own within seconds. Helpers can scan too, and the line doesn’t wait for the network.",
   },
   {
     when: "Thu 21 Jan",
-    chair: "taken",
+    step: "empty",
     title: "Two chairs stayed empty.",
     text: "A day after the end, anyone can close the event. Those two deposits then go to its fund, never to you.",
   },
@@ -47,7 +49,8 @@ const QUESTIONS = [
   ["Has the code been audited?", "No. Real money would first need an audit and legal advice in each country. The source code is public."],
 ];
 
-export default function Home() {
+export default async function Home() {
+  const fund = await firstFundName().catch(() => undefined);
   return (
     <main className="flex-1 bg-white">
       <HomeRoom />
@@ -56,11 +59,11 @@ export default function Home() {
       <section className="page py-16 lg:py-22">
         <h2 className="text-2xl">One event, from the link to the day after</h2>
         <ol className="mt-8">
-          {STORY.map(({ when, chair, title, text }) => (
-            <li key={when} className="grid grid-cols-[4.5rem_minmax(0,1fr)] items-center gap-x-5 gap-y-2 border-t border-line py-5 sm:grid-cols-[8rem_5.25rem_minmax(0,1fr)] sm:gap-x-7">
-              <span className="text-soft max-sm:col-start-2">{when}</span>
-              <Chair state={chair} className="w-full rounded-control bg-floor max-sm:row-span-2 max-sm:row-start-1 max-sm:self-start" />
-              <div className="max-sm:col-start-2">
+          {STORY.map(({ when, step, title, text }) => (
+            <li key={when} className="grid grid-cols-1 items-center gap-x-7 gap-y-3 border-t border-line py-5 sm:grid-cols-[8rem_18rem_minmax(0,1fr)]">
+              <span className="text-soft">{when}</span>
+              <StoryArt step={step} fund={fund} />
+              <div>
                 <h3 className="text-lg font-semibold tracking-tight">{title}</h3>
                 <p className="mt-1 max-w-prose text-soft">{text}</p>
               </div>
