@@ -29,8 +29,8 @@ export function Header() {
           <Logo />
         </Link>
         <nav aria-label="Main" className="flex flex-wrap items-center gap-1">
-          <Suspense fallback={<DemoLink onEvent={false} />}>
-            <DemoOnPath />
+          <Suspense fallback={<DemoLink crowded={!!me} />}>
+            <DemoOnPath crowded={!!me} />
           </Suspense>
           <Link href="/new" className={`${ITEM} max-sm:hidden`}>
             Create event
@@ -43,9 +43,10 @@ export function Header() {
             </button>
           )}
           {me && (
+            // A phone keeps only the icon, so the header stays one row beside "Your events".
             <button type="button" className={ITEM} onClick={() => attempt(followOut, signOut)}>
               <LogOut aria-hidden className="size-5" />
-              Sign out
+              <span className="max-sm:sr-only">Sign out</span>
             </button>
           )}
         </nav>
@@ -57,14 +58,18 @@ export function Header() {
   );
 }
 
-/** A phone has no room for "Demo" beside an event's own actions. The path is read here so the rest of the header can be prerendered. */
-function DemoOnPath() {
-  return <DemoLink onEvent={/^\/(e|door)\//.test(usePathname())} />;
+/**
+ * A phone has no room for "Demo" beside an event's own actions, or beside "Your events" once signed in.
+ * The path is read here so the rest of the header can be prerendered.
+ */
+function DemoOnPath({ crowded }: { crowded: boolean }) {
+  const onEvent = /^\/(e|door)\//.test(usePathname());
+  return <DemoLink crowded={crowded || onEvent} />;
 }
 
-function DemoLink({ onEvent }: { onEvent: boolean }) {
+function DemoLink({ crowded }: { crowded: boolean }) {
   return (
-    <Link href="/demo" className={`${ITEM} ${onEvent ? "max-sm:hidden" : "max-[23.4rem]:hidden"}`}>
+    <Link href="/demo" className={`${ITEM} ${crowded ? "max-sm:hidden" : "max-[23.4rem]:hidden"}`}>
       Demo
     </Link>
   );
