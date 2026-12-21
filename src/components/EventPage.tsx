@@ -89,7 +89,7 @@ function Loaded({
     open && view.spotsLeft === 0 ? (["info", "Full"] as const) : (STATES[event.cancelled ? "cancelled" : view.phase]);
 
   const facts = (
-    <ul key="facts" className="flex flex-col gap-3 md:order-first lg:gap-4">
+    <ul key="facts" className={`flex flex-col gap-3 lg:gap-4 ${view.spot === "held" ? "" : "md:order-first"}`}>
       <Where mark={<Day unix={startsAt} timezone={timezone} />}>
         {formatWhen(startsAt, timezone, undefined, endsAt)}
         <LocalTime from={startsAt} until={endsAt} timezone={timezone} />
@@ -160,7 +160,7 @@ function Loaded({
           </div>
         </section>
         <div className="flex min-w-0 flex-col gap-4 md:col-start-2 md:row-start-2 lg:gap-7">
-          {/* At the door the ticket is what counts, and before a spot is saved the button is. The keys let them move up without starting over. On a phone the cards go first so the Save button fits; from md up the facts lead (md:order-first), so the screen order differs from the DOM order. */}
+          {/* At the door the ticket is what counts, and before a spot is saved the button is. The keys let them move up without starting over. On a phone the cards go first so the Save button fits; from md up the facts lead (md:order-first), so the screen order differs from the DOM order. A held spot keeps its ticket first, so the code is on screen at the door. */}
           {view.spot === "held" || view.canReserve ? [...cards, facts] : [facts, ...cards]}
           {(open || view.phase === "started" || view.phase === "closing") && (
             <Outcomes money={formatDollars(event.input.deposit)} fund={config.funds[event.input.fund]?.name ?? "the event’s fund"} />
