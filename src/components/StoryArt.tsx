@@ -18,7 +18,7 @@ export function StoryArt({ step, fund }: { step: "link" | "ticket" | "door" | "e
       {step === "door" && (
         <div className="flex items-center gap-3 rounded-control bg-chair p-3 text-white">
           <div className="shrink-0 rounded-control bg-floor p-1">
-            <Chair state="arrived" number={19} className="size-14" />
+            <Chair state="here" number={19} className="size-14" />
           </div>
           <p className="font-bold tracking-tight">
             Spot 19 is here
@@ -27,10 +27,11 @@ export function StoryArt({ step, fund }: { step: "link" | "ticket" | "door" | "e
         </div>
       )}
       {step === "empty" && (
-        <div className="flex items-center gap-3 rounded-control bg-floor p-3">
+        <div className="flex flex-wrap items-center gap-3 rounded-control bg-floor p-3">
           <Chair state="free" className="size-12 shrink-0" />
           <Chair state="free" className="size-12 shrink-0" />
-          <p className="min-w-0 text-sm font-semibold [overflow-wrap:anywhere]">To {fund?.replace(/ \(.*\)$/, "") ?? "its fund"}</p>
+          {/* Below the chairs when the text is large, never a letter per line. */}
+          <p className="min-w-0 flex-1 basis-32 text-sm font-semibold [overflow-wrap:anywhere]">To {fund ?? "its fund"}</p>
         </div>
       )}
     </div>
