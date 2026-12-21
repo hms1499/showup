@@ -165,7 +165,8 @@ test("the event's name is there before the ledger answers", async ({ page, makeE
   await page.route("https://soroban-testnet.stellar.org/**", () => {});
   await page.goto(event.path);
   await expect(page.getByRole("heading", { level: 1, name: "Rust meetup" })).toBeVisible({ timeout: 10_000 });
-  await expect(page.locator('[data-page-room="mint"]')).toBeVisible();
+  // While the page streams in, a hidden copy can exist for a moment.
+  await expect(page.locator('main[data-page-room="mint"]:visible')).toBeVisible();
 });
 
 test("a place that is a link can be opened", async ({ page, makeEvent }) => {
