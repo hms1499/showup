@@ -37,7 +37,9 @@ export function GuestList({
       setSearch("");
     } else if (exact?.status === "Reserved" && !closed) {
       // Typing only finds the guest. The check-in is the button's, so a typo can't admit the wrong person.
-      list.current?.querySelector<HTMLButtonElement>(`[data-spot="${exact.spot}"] button`)?.focus();
+      // A guest already waiting gets the row, never Undo, so a second Enter can't take the check-in back.
+      const row = list.current?.querySelector<HTMLElement>(`[data-spot="${exact.spot}"]`);
+      (row?.querySelector<HTMLElement>("[data-check-in]") ?? row)?.focus();
     }
   }
 
@@ -132,6 +134,7 @@ function Row({
           look="quiet"
           size="medium"
           aria-label={item ? `Try spot ${guest.spot} again` : `Check in spot ${guest.spot}`}
+          data-check-in
           disabled={closed}
           onClick={(event) => {
             // This button makes way for the wait, so the keyboard stays with the guest.

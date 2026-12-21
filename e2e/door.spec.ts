@@ -137,8 +137,12 @@ test("undo within 4 seconds leaves the guest unchecked", async ({ page, makeEven
   const event = await makeEvent();
   await scriptedGuest(event);
   await page.goto(linkFor(event));
-  await openList(page);
+  const search = await openList(page);
   await page.getByRole("button", { name: "Check in spot 1" }).click();
+  // Enter on the number of a guest who is waiting goes to the row, so a second Enter can't undo.
+  await search.fill("1");
+  await search.press("Enter");
+  await expect(page.getByRole("listitem").filter({ hasText: "Spot 1" })).toBeFocused();
   await page.getByRole("button", { name: "Undo" }).click();
   await expect(page.getByRole("button", { name: "Check in spot 1" })).toBeFocused();
   await page.waitForTimeout(4_500);
