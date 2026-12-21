@@ -3,7 +3,7 @@
 import { LogIn, LogOut } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { messageFor } from "@/lib/errors";
 import { useAccount } from "./Account";
 import { useFollow } from "./focus";
@@ -22,9 +22,6 @@ export function Header() {
     setProblem("");
     void follow(() => action().then(() => true, (error) => (setProblem(messageFor(error).text), false)));
   };
-  // A phone has no room for it beside the event's own actions.
-  const pathname = usePathname();
-  const onEvent = /^\/(e|door)\//.test(pathname);
   return (
     <header className="page relative z-10">
       <div className="flex min-h-16 flex-wrap items-center justify-between gap-x-4">
@@ -32,15 +29,12 @@ export function Header() {
           <Logo />
         </Link>
         <nav aria-label="Main" className="flex flex-wrap items-center gap-1">
-          {[["/demo", "Demo", onEvent ? "max-sm:hidden" : "max-[23.4rem]:hidden"], ["/new", "Create event", "max-sm:hidden"]].map(([href, name, room]) => (
-            <Link
-              key={href}
-              href={href}
-              className={`${ITEM} ${room}`}
-            >
-              {name}
-            </Link>
-          ))}
+          <Suspense fallback={<DemoLink onEvent={false} />}>
+            <DemoOnPath />
+          </Suspense>
+          <Link href="/new" className={`${ITEM} max-sm:hidden`}>
+            Create event
+          </Link>
           {me && <Link id="your-events" href="/events" className={ITEM}>Your events</Link>}
           {me === null && (
             <button id="sign-in" type="button" className={ITEM} onClick={() => attempt(followIn, signIn)}>
@@ -60,5 +54,18 @@ export function Header() {
         {problem}
       </p>
     </header>
+  );
+}
+
+/** A phone has no room for "Demo" beside an event's own actions. The path is read here so the rest of the header can be prerendered. */
+function DemoOnPath() {
+  return <DemoLink onEvent={/^\/(e|door)\//.test(usePathname())} />;
+}
+
+function DemoLink({ onEvent }: { onEvent: boolean }) {
+  return (
+    <Link href="/demo" className={`${ITEM} ${onEvent ? "max-sm:hidden" : "max-[23.4rem]:hidden"}`}>
+      Demo
+    </Link>
   );
 }
