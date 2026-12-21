@@ -190,6 +190,13 @@ function Desk({
   const admitRef = useRef(admit);
   useEffect(() => { admitRef.current = admit; });
 
+  // Every refusal starts its own clock and buzzes twice.
+  function refuse(message: string) {
+    setShownAt(Date.now());
+    setProblem(message);
+    navigator.vibrate?.([80, 60, 80]);
+  }
+
   function admit(guest: DoorGuest) {
     queue.add(guest);
     setLatest(guest.address);
@@ -200,15 +207,11 @@ function Desk({
 
   async function take(text: string) {
     const verdict = await judge(text, { instance, id }, guests, (attendee) => api.reservation(id, attendee));
-    if (!verdict.ok) {
-      navigator.vibrate?.([80, 60, 80]);
-      setShownAt(Date.now());
-      return setProblem(verdict.message);
-    }
+    if (!verdict.ok) return refuse(verdict.message);
     // The ledger doesn't know yet about people we let in a moment ago.
     const known = queue.get().find((item) => item.address === verdict.guest.address);
     if (known && known.state !== "failed") {
-      return setProblem(`Spot ${verdict.guest.spot} is already checked in.`);
+      return refuse(`Spot ${verdict.guest.spot} is already checked in.`);
     }
     pending.drop(verdict.guest.address);
     admit(verdict.guest);
@@ -277,7 +280,7 @@ function Desk({
                       <p className="text-xl font-bold tracking-tight [overflow-wrap:anywhere] sm:text-2xl">
                         {newest.name || `Spot ${newest.spot}`} is here
                       </p>
-                      <p className={`mt-1 font-semibold ${age >= 3_000 && refusal ? "text-alert" : ""}`}>
+                      <p className="mt-1 font-semibold">
                         {newest.name && `Spot ${newest.spot}. `}
                         {newest.state === "returned"
                           ? `${money} returned`
@@ -289,7 +292,7 @@ function Desk({
                   </>
                 )
               )}
-              {age >= 3_000 && <p className="ml-auto shrink-0 text-sm text-soft tabular-nums">{ageLabel(age)}</p>}
+              {age >= 3_000 && <p aria-hidden className="ml-auto shrink-0 text-sm text-soft tabular-nums">{ageLabel(age)}</p>}
             </div>
           )}
         </div>
