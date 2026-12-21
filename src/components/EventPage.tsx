@@ -17,7 +17,7 @@ import { OrganizerPanel } from "./OrganizerPanel";
 import { ReservePanel } from "./ReservePanel";
 import { Room, RoomKey, type SeatState } from "./Room";
 import { toIcs, icsFileName } from "@/lib/calendar";
-import { Button, Chip, Notice } from "./ui";
+import { Chip, Notice, TEXT_ACTION } from "./ui";
 import { type EventData, useEvent, useNow } from "./useEvent";
 
 type Props = { instance: Instance; id: number };
@@ -92,21 +92,22 @@ function Loaded({
       <Where mark={<Day unix={startsAt} timezone={timezone} />}>
         {formatWhen(startsAt, timezone, undefined, endsAt)}
         <LocalTime from={startsAt} until={endsAt} timezone={timezone} />
-        <Button
-          look="quiet"
-          size="medium"
-          icon={CalendarPlus}
-          className="-ml-4 mt-1 block"
-          onClick={() => {
-            const ics = toIcs({ title, place, startsAt, endsAt, url: `${location.origin}/e/${instance}/${id}` });
-            const href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
-            const a = Object.assign(document.createElement("a"), { href, download: icsFileName(title) });
-            a.click();
-            URL.revokeObjectURL(href);
-          }}
-        >
-          Add to calendar
-        </Button>
+        {(view.phase === "open" || view.phase === "started") && (
+          <button
+            type="button"
+            className={`${TEXT_ACTION} mt-1 block`}
+            onClick={() => {
+              const ics = toIcs({ title, place, startsAt, endsAt, url: `${location.origin}/e/${instance}/${id}` });
+              const href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
+              const a = Object.assign(document.createElement("a"), { href, download: icsFileName(title) });
+              a.click();
+              setTimeout(() => URL.revokeObjectURL(href), 1000);
+            }}
+          >
+            <CalendarPlus aria-hidden className="mr-1.5 inline size-4 align-[-2px]" />
+            Add to calendar
+          </button>
+        )}
       </Where>
       <Where mark={<MapPin className="size-5" />}>
         {linkTo(place) ? (
