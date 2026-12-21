@@ -25,6 +25,20 @@ test("create an event, share it, cancel it, and everyone is refunded", async ({ 
   await expect(page).toHaveURL(/\/e\/live\/\d+$/, { timeout: 90_000 });
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Rust & <i>coffee</i> 🦀");
   await expect(page.getByRole("heading", { name: "You’re the organizer" })).toBeVisible();
+  // The desk that made the event can hand check-in to a phone.
+  await page.getByRole("button", { name: "Open check-in on my phone" }).click();
+  const qr = page.getByTestId("door-link");
+  await expect(qr).toBeFocused();
+  const doorUrl = (await qr.getAttribute("data-link"))!;
+  expect(new URL(doorUrl).pathname).toBe(`/door/live/${new URL(page.url()).pathname.split("/").pop()}`);
+  expect(doorUrl).toContain("#key=");
+  const phone = await context.newPage();
+  await phone.goto(doorUrl);
+  await expect(phone.getByRole("heading", { name: "This device can’t check people in" })).toHaveCount(0);
+  await expect(phone.getByRole("region", { name: "At the door" })).toBeVisible();
+  await phone.close();
+  await page.getByRole("button", { name: "Hide the code" }).press("Enter");
+  await expect(page.getByRole("button", { name: "Open check-in on my phone" })).toBeFocused();
   await page.getByRole("button", { name: "Copy", exact: true }).click();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(page.url());
 

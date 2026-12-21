@@ -1,6 +1,6 @@
 import { CloudOff, type LucideIcon, RotateCw, SearchX } from "lucide-react";
 import type { ReactNode } from "react";
-import { planRoom } from "@/lib/room";
+import { planRoom, type RoomColor } from "@/lib/room";
 import { Chair } from "./Room";
 import { Button, ButtonLink, CARD } from "./ui";
 
@@ -33,15 +33,16 @@ export function EventLoading({ card }: { card?: EventCard | null }) {
 }
 
 export function Dead({
-  icon: Icon, title, children, action,
+  icon: Icon, title, children, action, color,
 }: {
+  color?: RoomColor;
   icon: LucideIcon;
   title: string;
   children: ReactNode;
   action: ReactNode;
 }) {
   return (
-    <main className="page flex flex-1 flex-col items-center justify-center gap-4 py-16 text-center">
+    <main data-page-room={color} className="page flex flex-1 flex-col items-center justify-center gap-4 py-16 text-center">
       <span aria-hidden className="relative">
         <Chair state="free" className="size-32 rounded-card bg-floor" />
         <Icon className="absolute top-[35%] left-1/2 size-8 -translate-x-1/2 text-chair" />
@@ -53,9 +54,9 @@ export function Dead({
   );
 }
 
-export function EventMissing() {
+export function EventMissing({ color }: { color?: RoomColor }) {
   return (
-    <Dead icon={SearchX} title="We can’t find this event" action={<ButtonLink href="/">Go to the home page</ButtonLink>}>
+    <Dead color={color} icon={SearchX} title="We can’t find this event" action={<ButtonLink href="/">Go to the home page</ButtonLink>}>
       Check that you have the whole link, or ask the organizer to send it again.
     </Dead>
   );

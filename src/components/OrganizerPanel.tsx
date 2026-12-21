@@ -1,14 +1,17 @@
 "use client";
 
-import { Check, Copy, ScanLine } from "lucide-react";
-import { useState } from "react";
+import { Check, Copy, QrCode as QrIcon, ScanLine, Smartphone } from "lucide-react";
+import { useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { closeEvent } from "@/lib/client/close-event";
+import { doorLink, loadDoorKey } from "@/lib/client/door-store";
 import { showup } from "@/lib/client/showup";
 import type { Instance } from "@/lib/config";
 import { type describe, graceEnds } from "@/lib/event-view";
 import { formatDollars } from "@/lib/money";
 import { formatWhen } from "@/lib/time";
 import { useFollow, useQuestion } from "./focus";
+import { QrCode } from "./QrCode";
 import { Button, ButtonLink, CARD, Field, Notice } from "./ui";
 import { useAction } from "./useAction";
 import type { EventData } from "./useEvent";
@@ -34,6 +37,16 @@ export function OrganizerPanel({
   const closes = graceEnds(event, config);
   const waiting = guests.filter((guest) => guest.status === "Reserved");
   const link = `${location.origin}/e/${instance}/${id}`;
+  // Only the device that made the event holds the key.
+  const doorKey = loadDoorKey(event.door_key);
+  const [phoneDoor, setPhoneDoor] = useState(false);
+  const code = useRef<HTMLDivElement>(null);
+  const phoneOpener = useRef<HTMLButtonElement>(null);
+  /** The pressed button goes away, so the keyboard moves to what takes its place. */
+  function showDoor(to: boolean) {
+    flushSync(() => setPhoneDoor(to));
+    (to ? code : phoneOpener).current?.focus({ preventScroll: true });
+  }
 
   async function cancel() {
     const api = showup(instance);
@@ -100,6 +113,18 @@ export function OrganizerPanel({
           ) : (
             <p className="text-soft">Check-in opens {at(Number(starts_at) - 7_200)}.</p>
           )}
+          {doorKey && (phoneDoor ? (
+            <div className="flex flex-col gap-3">
+              <div ref={code} tabIndex={-1} className="mx-auto w-full max-w-72" data-testid="door-link" data-link={doorLink(location.origin, instance, id, doorKey)}>
+                <QrCode text={doorLink(location.origin, instance, id, doorKey)} label="Code that opens check-in on your phone" />
+              </div>
+              <p className="text-center">Scan this with your phone’s camera. Your phone becomes the door, and this device keeps working too.</p>
+              <p className="text-center text-sm text-soft">The code holds the door key. It can only return deposits to guests.</p>
+              <Button look="quiet" size="medium" icon={QrIcon} onClick={() => showDoor(false)}>Hide the code</Button>
+            </div>
+          ) : (
+            <Button ref={phoneOpener} look="quiet" size="medium" icon={Smartphone} onClick={() => showDoor(true)}>Open check-in on my phone</Button>
+          ))}
           {view.phase === "open" && (
             <Field label="Link for your guests" hint={<span role="status">{copied ? "Copied." : ""}</span>}>
               {(control) => (

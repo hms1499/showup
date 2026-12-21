@@ -217,6 +217,13 @@ test("a stranger's key opens nothing", async ({ person, makeEvent }) => {
   await expect(page.getByRole("heading", { name: "This device can’t check people in" })).toBeVisible();
 });
 
+test("signed out, the page without a key offers Sign in", async ({ page, makeEvent }) => {
+  const event = await makeEvent();
+  await page.goto(`/door/fast/${event.id}`);
+  await expect(page.getByRole("main").getByRole("button", { name: "Sign in" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Back to the event" })).toBeVisible();
+});
+
 test("the keyboard stays with the row when the wait ends under Undo", async ({ page, makeEvent }) => {
   const event = await makeEvent();
   await scriptedGuest(event);

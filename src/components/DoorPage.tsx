@@ -83,16 +83,34 @@ function NoKey({
   instance, id, data, refresh, organizer, signedOut, follow,
 }: Path & { data: EventData; refresh: () => void; organizer: boolean; signedOut: boolean; follow: Follow }) {
   const { action, setUp } = useNewDoorKey({ instance, id, refresh, follow });
+  const { signIn } = useAccount();
+  const [problem, setProblem] = useState("");
+  const { title, capacity } = data.event.input;
+  const color = planRoom(title, capacity).color;
+  const back = <Link className={TEXT_ACTION} href={`/e/${instance}/${id}`}>Back to the event</Link>;
 
   if (!organizer) {
     return (
       <Dead
         icon={KeyRound}
         title="This device can’t check people in"
-        action={<Link className={TEXT_ACTION} href={`/e/${instance}/${id}`}>See {data.event.input.title}</Link>}
+        color={color}
+        action={
+          <>
+            {signedOut && (
+              <>
+                <Button onClick={() => signIn().then(() => setProblem(""), () => setProblem("We couldn’t sign you in. Try again."))}>
+                  Sign in
+                </Button>
+                <p role="status" className="font-semibold text-alert empty:sr-only">{problem}</p>
+              </>
+            )}
+            {back}
+          </>
+        }
       >
         {signedOut
-          ? "If you’re the organizer, sign in at the top of this page. If you’re helping, ask the organizer for the door link. An older link stops working when they make a new one."
+          ? "If you’re the organizer, sign in. If you’re helping, ask the organizer for the door link. An older link stops working when they make a new one."
           : "Ask the organizer for the door link. An older link stops working when they make a new one."}
       </Dead>
     );
@@ -101,17 +119,20 @@ function NoKey({
     <Dead
       icon={KeyRound}
       title="Set up this device"
+      color={color}
       action={
         <>
           <Button onClick={setUp} busy={action.busy}>{action.busy ? "Setting up" : "Set up this device"}</Button>
           <p role="status" className={action.state === "failed" ? "font-semibold text-alert" : "text-soft"}>
             {action.state === "failed" ? action.message : action.busy ? "This takes about 10 seconds." : ""}
           </p>
+          {back}
         </>
       }
     >
-      Checking people in needs a key that isn’t on this device. Confirm once with your screen lock to make a new one.
-      Other devices at the door stop working until you send them the new door link.
+      This event’s door key is on the device you created it on. Open the event there and choose Open check-in on my
+      phone. Or set up this device: confirm once with your screen lock to make a new key. Other devices at the door
+      stop working until you send them the new door link.
     </Dead>
   );
 }
