@@ -161,7 +161,7 @@ export function ReservePanel({
       {view.spot === "returned" && (
         <div className="flex flex-col gap-4">
           <div className="-mx-4 -mt-3.5 flex items-center gap-3 bg-floor p-4 sm:-mx-6 sm:-mt-6 sm:px-5">
-            <Chair state={mine?.status.tag === "CheckedIn" ? "arrived" : "marked"} className="size-20 shrink-0 sm:size-26" />
+            <Chair state={mine?.status.tag === "CheckedIn" ? "arrived" : mine?.status.tag === "GaveUp" ? "free" : "marked"} className="size-20 shrink-0 sm:size-26" />
             <h2 className="text-xl sm:text-2xl">{money} returned to you</h2>
           </div>
           <p>
