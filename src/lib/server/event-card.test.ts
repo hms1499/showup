@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import { eventCard } from "./event-card";
+import { eventCard, isMissingEvent } from "./event-card";
 
 const get_event = vi.hoisted(() => vi.fn());
 vi.mock("next/cache", () => ({ cacheLife: () => {} }));
@@ -15,4 +15,11 @@ it("has what a link preview needs", async () => {
 it("fails for an event that isn't there yet, so that isn't remembered", async () => {
   get_event.mockResolvedValue({ result: { isOk: () => false } });
   await expect(eventCard("live", 2)).rejects.toThrow();
+});
+
+it("tells a missing event from a network failure", async () => {
+  get_event.mockResolvedValue({ result: { isOk: () => false } });
+  const missing = await eventCard("live", 3).catch((e) => e);
+  expect(isMissingEvent(missing)).toBe(true);
+  expect(isMissingEvent(new Error("fetch failed"))).toBe(false);
 });

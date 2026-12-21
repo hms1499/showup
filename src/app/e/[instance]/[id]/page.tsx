@@ -4,16 +4,21 @@ import { Suspense } from "react";
 import { EventPage } from "@/components/EventPage";
 import { EventLoading } from "@/components/EventStates";
 import { parseEventPath } from "@/lib/config";
-import { eventCard } from "@/lib/server/event-card";
+import { eventCard, isMissingEvent } from "@/lib/server/event-card";
 
 type Props = PageProps<"/e/[instance]/[id]">;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { instance, id } = await params;
   const path = parseEventPath(instance, id);
-  // A preview without a title beats a page that fails because the network did.
-  const event = path && (await eventCard(path.instance, path.id).catch(() => null));
-  return event ? { title: event.title, openGraph: { title: event.title } } : {};
+  if (!path) return {};
+  try {
+    const { title } = await eventCard(path.instance, path.id);
+    return { title, openGraph: { title } };
+  } catch (error) {
+    // Network failures keep a preview without a title. The status stays 200: a 404 would hold the page until the ledger answers.
+    return isMissingEvent(error) ? { title: "Event not found", robots: { index: false } } : {};
+  }
 }
 
 export default function Page({ params }: Props) {
