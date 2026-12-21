@@ -66,6 +66,8 @@ export function EventForm() {
       const capacity = spotsFrom(new URLSearchParams(location.search).get("spots"));
       setValues((now) => ({ ...now, capacity }));
       setShown((now) => ({ ...now, capacity: Number(capacity) }));
+      // A review left open would still show, and create, the spots from before.
+      setReview(undefined);
     });
   }, []);
 
@@ -156,7 +158,7 @@ export function EventForm() {
     <main data-page-room={color} className="page grid flex-1 content-start gap-x-10 gap-y-7 pt-2 pb-16 md:grid-cols-[minmax(0,18.75rem)_minmax(0,1fr)] lg:grid-cols-[minmax(0,23.75rem)_minmax(0,1fr)] lg:pt-5 lg:pb-22">
       <aside className="flex flex-wrap items-center gap-5 self-start md:sticky md:top-6 md:block">
         <div className={`@container shrink-0 rounded-card shadow-room md:w-full ${review ? "w-full" : "w-32"}`}>
-          <Room {...shown} color={color} stateOf={(spot) => (spot === 1 ? "marked" : "free")} label={`A room with ${shown.capacity} spots`} />
+          <Room {...shown} color={color} stateOf={(spot) => (spot === 1 ? "marked" : "free")} label={`A room with ${spots(shown.capacity)}`} />
         </div>
         <div className="min-w-0 flex-1 basis-32 md:mt-5">
           <p className="font-semibold">What guests will see</p>
@@ -179,7 +181,7 @@ export function EventForm() {
                 <LocalTime from={Number(review.starts_at)} until={Number(review.ends_at)} timezone={review.timezone} />
               </Fact>
               <Fact icon={MapPin}>{review.place}</Fact>
-              <Fact icon={Armchair}>{review.capacity} spots</Fact>
+              <Fact icon={Armchair}>{spots(review.capacity)}</Fact>
               <Fact icon={Banknote}>{formatDollars(review.deposit)} deposit</Fact>
               <Fact icon={HandCoins}>
                 If someone doesn’t come, their deposit goes to {funds[review.fund]?.name ?? "the event’s fund"}.
@@ -297,6 +299,8 @@ export function EventForm() {
     </main>
   );
 }
+
+const spots = (n: number) => (n === 1 ? "1 spot" : `${n} spots`);
 
 function laterThatDay(starts: string): string {
   const [day, time] = starts.split("T");

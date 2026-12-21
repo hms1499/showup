@@ -37,6 +37,19 @@ test("a half-filled form survives a look at another page", async ({ page }) => {
   await expect(spots).toHaveValue("80");
 });
 
+test("a new link to the form closes a review left open", async ({ page }) => {
+  await page.goto("/new");
+  await page.getByLabel("Event name").fill("Left open");
+  await page.getByLabel("Place").fill("Kreuzberg");
+  await page.getByRole("button", { name: "Review event" }).click();
+  await expect(page.getByText("Nothing can be changed after this.")).toBeVisible();
+  await page.getByRole("banner").getByRole("link", { name: "ShowUp" }).click();
+  await page.getByRole("main").getByRole("link", { name: "Create event" }).first().click();
+  // The review would still show, and create, the spots from before.
+  await expect(page.getByRole("textbox", { name: "Spots" })).toHaveValue("50");
+  await expect(page.getByText("Nothing can be changed after this.")).toHaveCount(0);
+});
+
 test("the ticket is on screen once the spot is saved", async ({ person, makeEvent }) => {
   const [{ page }, event] = await Promise.all([person(), makeEvent()]);
   // Safari on iPhone doesn't hold the page still when something above it moves away.
