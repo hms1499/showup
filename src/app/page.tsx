@@ -82,7 +82,7 @@ export default function Home() {
         <ul
           tabIndex={0}
           aria-label="Example rooms"
-          className="mx-auto mt-9 grid max-w-7xl snap-x auto-cols-[min(70vw,15rem)] grid-flow-col gap-5 overflow-x-auto px-5 pb-2 lg:auto-cols-fr lg:px-6"
+          className="page mt-9 grid snap-x auto-cols-[min(70vw,15rem)] grid-flow-col gap-5 overflow-x-auto pb-2 lg:auto-cols-fr"
         >
           {ROOMS.map(([title, capacity, taken]) => (
             <li key={title} className="snap-center">

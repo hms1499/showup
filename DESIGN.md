@@ -136,7 +136,7 @@ Reddit Sans for everything, in regular, semibold and 650 for headings. It covers
 
 ## Layout
 
-Pages are 980 px wide. An event has its room on the left, 380 px and staying in view, and facts, cards and rules on the right. On a phone the room comes first but small, 96 px beside the count, so a guest sees the button that saves a spot without scrolling. Judge that at 390 by 664 px, which is what Safari leaves of an iPhone. Once the person has a ticket it comes right after the name, before the date and place, so its code is on screen when they open the link at the door. The room is then large, at the end, as it is for whoever runs the event.
+Pages are 980 px wide, 20 px from the screen's edges on a phone and 24 px from 1024 px up. The header, every section and the footer keep these edges through the `page` utility, and a band of color may run past them but its content may not. An event has its room on the left, 380 px and staying in view, and facts, cards and rules on the right. On a phone the room comes first but small, 96 px beside the count, so a guest sees the button that saves a spot without scrolling. Judge that at 390 by 664 px, which is what Safari leaves of an iPhone. Once the person has a ticket it comes right after the name, before the date and place, so its code is on screen when they open the link at the door. The room is then large, at the end, as it is for whoever runs the event.
 
 Controls have 12 px corners, cards and rooms 20 px. Cards are white with a 1 px line and almost no shadow, and never sit inside cards. Only the room casts a real shadow, in its own color.
 

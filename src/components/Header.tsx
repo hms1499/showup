@@ -19,8 +19,8 @@ export function Header() {
     action().catch((error) => setProblem(messageFor(error).text));
   };
   return (
-    <header className="relative z-10">
-      <div className="flex min-h-16 flex-wrap items-center justify-between gap-x-4 px-5 lg:px-6">
+    <header className="page relative z-10">
+      <div className="flex min-h-16 flex-wrap items-center justify-between gap-x-4">
         <Link href="/" className="inline-flex min-h-11 items-center">
           <Logo />
         </Link>
@@ -43,7 +43,7 @@ export function Header() {
           )}
         </nav>
       </div>
-      <p role="status" className="mx-5 rounded-control bg-alert-tint px-4 py-3 text-sm font-semibold text-alert empty:sr-only lg:mx-6">
+      <p role="status" className="rounded-control bg-alert-tint px-4 py-3 text-sm font-semibold text-alert empty:sr-only">
         {problem}
       </p>
     </header>
