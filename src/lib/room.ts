@@ -131,6 +131,27 @@ function curved(count: number, { stage, width, height, top, largest }: Hall): Pl
   }
 }
 
+/** Rooms of up to four spots are drawn zoomed in on their chairs and furniture, in a square. Rendering only. */
+export function viewBoxFor(plan: RoomPlan, capacity: number): string {
+  if (capacity > 4) return "0 0 400 400";
+  const MARGIN = 40;
+  const xs: number[] = [];
+  const ys: number[] = [];
+  for (const { x, y, scale } of plan.places) {
+    xs.push(x - 17 * scale, x + 17 * scale);
+    ys.push(y - 17 * scale, y + 17 * scale);
+  }
+  for (const f of plan.furniture) {
+    if (f.kind === "round") { xs.push(f.x - f.r, f.x + f.r); ys.push(f.y - f.r, f.y + f.r); }
+    else { xs.push(f.x, f.x + f.width); ys.push(f.y, f.y + f.height); }
+  }
+  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  const side = Math.min(400, Math.max(x1 - x0, y1 - y0) + 2 * MARGIN);
+  const left = Math.min(Math.max((x0 + x1) / 2 - side / 2, 0), 400 - side);
+  const top = Math.min(Math.max((y0 + y1) / 2 - side / 2, 0), 400 - side);
+  return `${round(left)} ${round(top)} ${round(side)} ${round(side)}`;
+}
+
 /** The home page's room: the headline stands on the stage and everyone faces it. */
 export function planAudience(count: number, size: "wide" | "narrow") {
   const hall: Hall =

@@ -1,4 +1,4 @@
-import { type Furniture, type Place, planAudience, planRoom, type RoomColor } from "@/lib/room";
+import { type Furniture, type Place, planAudience, planRoom, type RoomColor, viewBoxFor } from "@/lib/room";
 
 export type SeatState = "free" | "taken" | "marked" | "here" | "arrived";
 
@@ -97,7 +97,7 @@ export function Room({
   // Too small to read on a phone above 40, anywhere above 80, and in a room drawn small (inside an `@container`).
   const numbers = capacity <= 40 ? "@max-3xs:hidden" : "max-sm:hidden @max-3xs:hidden";
   return (
-    <svg role="img" aria-label={label} viewBox="0 0 400 400" data-room={color ?? plan.color} className="block h-auto w-full rounded-card bg-floor">
+    <svg role="img" aria-label={label} viewBox={viewBoxFor(plan, capacity)} data-room={color ?? plan.color} className="block h-auto w-full rounded-card bg-floor">
       {plan.furniture.map((item, i) => <Piece key={i} item={item} />)}
       {plan.places.map((place, i) => {
         const spot = i + 1;

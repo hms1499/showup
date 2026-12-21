@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { type Furniture, type Place, planAudience, planRoom, ROOM_COLORS } from "./room";
+import { type Furniture, type Place, planAudience, planRoom, ROOM_COLORS, viewBoxFor } from "./room";
 
 const TITLES = ["Soroban Night Berlin", "Pottery for beginners", "Đêm nhạc ở Quận 3", "🎉", "x", "Rust & coffee"];
 const CAPACITIES = Array.from({ length: 200 }, (_, i) => i + 1);
@@ -65,6 +65,27 @@ describe.each(["wide", "narrow"] as const)("planAudience, %s", (size) => {
       expect(x + 17 * scale).toBeLessThanOrEqual(width);
       expect(y + 17 * scale).toBeLessThanOrEqual(height);
       expect(Math.hypot(x - stage.x, y - stage.y) - stage.r).toBeGreaterThanOrEqual(17 * scale);
+    }
+  });
+});
+
+describe("viewBoxFor", () => {
+  test("a room of more than four spots keeps the whole floor", () => {
+    expect(viewBoxFor(planRoom("Test night", 30), 30)).toBe("0 0 400 400");
+  });
+
+  test.each(TITLES.flatMap((t) => [1, 2, 3, 4].map((c) => [t, c] as const)))("%s with %i spot(s) is a smaller square holding every chair with margin", (title, capacity) => {
+    const plan = planRoom(title, capacity);
+    const [left, top, w, h] = viewBoxFor(plan, capacity).split(" ").map(Number);
+    expect(w).toBe(h);
+    expect(w).toBeLessThan(400);
+    expect(left).toBeGreaterThanOrEqual(0);
+    expect(top + h).toBeLessThanOrEqual(400);
+    for (const p of plan.places) {
+      expect(p.x - left).toBeGreaterThanOrEqual(40);
+      expect(left + w - p.x).toBeGreaterThanOrEqual(40);
+      expect(p.y - top).toBeGreaterThanOrEqual(40);
+      expect(top + h - p.y).toBeGreaterThanOrEqual(40);
     }
   });
 });
