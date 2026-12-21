@@ -47,7 +47,7 @@ To run that last one against the live site, use `E2E_URL=https://goshowup.vercel
 | 24 hours after the end, nobody was checked in | Every guest | Anyone |
 | 24 hours after the end, someone was checked in | No-show deposits go to the event's fund | Anyone |
 
-There are no other ways out. The contract has no admin and can't be upgraded, so these rules can't change while it holds money. `deployments.json` has a testnet transaction for each row, and `/demo` links to them.
+There are no other ways out. The contract has no admin and can't be upgraded, so these rules can't change while it holds money. `deployments.json` has a testnet transaction for each row, and the home page links to them.
 
 ## How it works
 

@@ -41,7 +41,7 @@ Creating an event at a desk; sharing a link in a chat; opening it on a phone; sc
 
 ## Evidence on Hand
 
-- Real testnet transactions for every way a deposit can leave the contract: `deployments.json`, linked from `/demo`.
+- Real testnet transactions for every way a deposit can leave the contract: `deployments.json`, linked from the home page.
 - No customers, testimonials or usage numbers exist. Don't invent any.
 
 ## Product Principles
