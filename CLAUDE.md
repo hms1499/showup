@@ -9,7 +9,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `PRODUCT.md` holds the product facts and what must not be claimed. `DESIGN.md` holds the interface rules.
 - Code, comments, commits, docs and the interface are in English.
 - The deployed contracts have no admin and can't be upgraded. Editing `contracts/` doesn't change the live app, and it breaks the hash check against `deployments.json`.
-- `planRoom` in `src/lib/room.ts` gives each event its room, and nothing is stored. A new hash, threshold or color order repaints events people already know.
+- `planRoom` in `src/lib/room.ts` gives each event its room, and nothing is stored. A new hash or threshold rearranges events people already know.
 
 ## Easy to get wrong
 

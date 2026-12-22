@@ -6,7 +6,7 @@ People sign up for free events and then don't come. With ShowUp, each guest puts
 
 **For** organizers of meetups and workshops with 10 to 200 people, who plan food, chairs and waiting lists around guests who may not come. Organizers and guests already use web3: guests bring their own USDC from a Stellar wallet, the way they would on mainnet.
 
-**Try it:** https://goshowup.vercel.app. Get some testnet USDC first (see below), then press **Try the demo**.
+**Try it:** https://goshowup.vercel.app/demo. Get some testnet USDC first (see below).
 
 Everything runs on Stellar testnet, with Circle's testnet USDC.
 
@@ -18,7 +18,7 @@ You need Node 22.18 or newer and pnpm.
 pnpm install && pnpm dev
 ```
 
-Open http://localhost:3000 and press **Try the demo**. It leads you through both roles: save a spot, give it up, check someone in, and see where a no-show's deposit goes.
+Open http://localhost:3000/demo. It leads you through both roles: save a spot, give it up, check someone in, and see where a no-show's deposit goes.
 
 There is nothing to sign up for and nothing to configure. The first run fetches a free testnet key for the service that pays network fees and saves it in `.env.local`. If that service can't be reached or has used up its budget, the server pays from a free testnet account instead.
 

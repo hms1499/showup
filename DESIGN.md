@@ -4,90 +4,89 @@ description: An event is a room seen from above. Chairs fill in, then people sit
 colors:
   ink: "#161c18"
   ink-raised: "#303a34"
-  edge: "#6c7f8b"
+  soft: "#5a6367"
+  line: "#e2e5e6"
+  canvas: "#f6f7f7"
   white: "#ffffff"
   mine: "#d9330f"
   alert: "#b3261e"
   alert-tint: "#fdecea"
   warn: "#7a4b00"
   warn-tint: "#fff4da"
-  sky-floor: "#a9d5f2"
-  sky-stage: "#c6e4f7"
-  sky-chair: "#1e4668"
-  sky-tint: "#f0f7fc"
-  sky-soft: "#46606f"
-  sky-line: "#cfe0eb"
+  floor: "#a9d5f2"
+  stage: "#c6e4f7"
+  chair: "#1e4668"
 typography:
   display:
     fontFamily: "Reddit Sans, system-ui, sans-serif"
-    fontSize: "3.75rem"
+    fontSize: "3.375rem"
     fontWeight: 650
-    lineHeight: 1.02
-    letterSpacing: "-0.028em"
-  headline:
-    fontFamily: "Reddit Sans, system-ui, sans-serif"
-    fontSize: "2.75rem"
-    fontWeight: 650
-    lineHeight: 1.04
-    letterSpacing: "-0.028em"
-  title:
-    fontFamily: "Reddit Sans, system-ui, sans-serif"
-    fontSize: "1.5rem"
-    fontWeight: 650
-    lineHeight: 1.2
+    lineHeight: 1.03
     letterSpacing: "-0.028em"
   display-phone:
     fontFamily: "Reddit Sans, system-ui, sans-serif"
     fontSize: "2.375rem"
     fontWeight: 650
-    lineHeight: 1.04
+    lineHeight: 1.03
     letterSpacing: "-0.028em"
-  wordmark:
+  page:
     fontFamily: "Reddit Sans, system-ui, sans-serif"
-    fontSize: "1.3125rem"
+    fontSize: "2.75rem"
     fontWeight: 650
-    lineHeight: 1
-  body:
+    lineHeight: 1.05
+    letterSpacing: "-0.028em"
+  page-phone:
+    fontFamily: "Reddit Sans, system-ui, sans-serif"
+    fontSize: "2.125rem"
+    fontWeight: 650
+    lineHeight: 1.05
+    letterSpacing: "-0.028em"
+  section:
+    fontFamily: "Reddit Sans, system-ui, sans-serif"
+    fontSize: "1.875rem"
+    fontWeight: 650
+    lineHeight: 1.12
+    letterSpacing: "-0.028em"
+  section-phone:
+    fontFamily: "Reddit Sans, system-ui, sans-serif"
+    fontSize: "1.75rem"
+    fontWeight: 650
+    lineHeight: 1.12
+    letterSpacing: "-0.028em"
+  card:
+    fontFamily: "Reddit Sans, system-ui, sans-serif"
+    fontSize: "1.375rem"
+    fontWeight: 650
+    lineHeight: 1.2
+    letterSpacing: "-0.028em"
+  base:
     fontFamily: "Reddit Sans, system-ui, sans-serif"
     fontSize: "1.0625rem"
     fontWeight: 400
     lineHeight: 1.5
-  label:
+  small:
     fontFamily: "Reddit Sans, system-ui, sans-serif"
-    fontSize: "1.0625rem"
-    fontWeight: 600
-    lineHeight: 1.5
+    fontSize: "0.9375rem"
+    fontWeight: 400
+    lineHeight: 1.45
 rounded:
   control: "12px"
   card: "20px"
 components:
   button-main:
-    backgroundColor: "{colors.sky-chair}"
-    textColor: "{colors.white}"
-    rounded: "{rounded.control}"
-    height: "52px"
-    padding: "12px 24px"
-  button-dark:
     backgroundColor: "{colors.ink}"
     textColor: "{colors.white}"
     rounded: "{rounded.control}"
-  button-quiet:
-    backgroundColor: "{colors.white}"
+    height: "52px"
+  button-soft:
+    backgroundColor: "ink at 9%"
     textColor: "{colors.ink}"
     rounded: "{rounded.control}"
-  input:
-    backgroundColor: "{colors.white}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.control}"
-    height: "48px"
+    height: "44px"
   card:
     backgroundColor: "{colors.white}"
     rounded: "{rounded.card}"
-    padding: "24px"
-  story-art:
-    backgroundColor: "{colors.sky-floor}"
-    rounded: "{rounded.control}"
-    padding: "12px"
+    border: "1px {colors.line}"
 ---
 
 # Design System: ShowUp
@@ -100,7 +99,7 @@ Tokens live in `src/app/globals.css`, the room in `src/lib/room.ts` (where chair
 
 An event is a room seen from above. Chairs stand empty, fill in as spots are taken, and then people sit down. That picture is the one loud thing in the product. Type, forms and buttons stay quiet, because people use them while standing at a door or putting money down.
 
-Luma set the bar for calm: narrow pages, modest type, a square picture beside the facts, and color that comes from the event. The theme is light only, because people read this in daylight and a ticket has to scan.
+Luma set the bar for calm: narrow pages, modest type, a square picture beside the facts, and one color. The room brings that color. Everything around it is white, grey and ink. The theme is light only, because people read this in daylight and a ticket has to scan.
 
 ## The chair
 
@@ -119,23 +118,15 @@ People's clothes and hair come from the spot's number. They say nothing about th
 
 ## The room
 
-The number of spots and the name decide the layout: up to 12 a circle or a long table, up to 30 tables, curved rows or rows, above that rows. The name picks one of five color pairs. Nothing is stored, so `planRoom` must keep giving the same answer: changing its hash, its thresholds or the order of `ROOM_COLORS` repaints events people already know.
+The number of spots and the name decide the layout: up to 12 a circle or a long table, up to 30 tables, curved rows or rows, above that rows. Every room has the same color. Nothing is stored, so `planRoom` must keep giving the same answer: changing its hash or its thresholds rearranges events people already know.
 
 The room is a picture with a text label, never a set of buttons. Numbers show up to 40 spots, up to 80 on larger screens, and never in a room drawn small. Words beside it always name the guest's own spot.
 
 ## Colors
 
-White and ink everywhere. Each room brings six colors: **floor**, **stage** (stages and tables), **chair** (taken chairs, links, the main button, focus rings), **tint** (behind cards), **soft** (secondary text) and **line** (dividers).
+White, grey and ink everywhere: **ink** for text, links, focus rings and the main button, **soft** for secondary text, **line** for dividers and card edges, **canvas** behind cards.
 
-| Room | Floor | Stage | Chair |
-|---|---|---|---|
-| Sky | `#a9d5f2` | `#c6e4f7` | `#1e4668` |
-| Mint | `#bfe3cf` | `#d6efe0` | `#1f5a41` |
-| Butter | `#f7dc8a` | `#fbe9b5` | `#6b3f12` |
-| Blush | `#f5c3cc` | `#f9d9df` | `#7e2440` |
-| Stone | `#d9dee2` | `#eaedef` | `#33424e` |
-
-`data-page-room` on a page's `<main>` colors the whole page. `data-room` colors one picture. Pages that aren't about one event are sky. `room-colors.test.ts` checks the contrast of every pair.
+The room has three colors of its own: **floor** `#a9d5f2`, **stage** `#c6e4f7` (stages and tables) and **chair** `#1e4668` (taken chairs). They stay inside a room and what is drawn like one: a ticket's stub, a single chair, the band at the end of the home page. Buttons and links never use them. `room-colors.test.ts` checks the contrast, and that `ROOM_HEX` equals `globals.css`.
 
 **Alert** red means something went wrong or can't be undone. **Warn** means a deadline. Both always come with an icon and words.
 
@@ -143,38 +134,57 @@ White and ink everywhere. Each room brings six colors: **floor**, **stage** (sta
 
 Reddit Sans for everything, in regular, semibold and 650 for headings. It covers Vietnamese, because event names can be in any language.
 
-- **Display** 60 px, 38 px on a phone: the home page's headline.
-- **Headline** 44 px, 34 px on a phone: page titles.
-- **Section** 32 px and **title** 24 px: sections, and what a card is about.
-- **Body** 17 px, introductions 19 px, lines up to 65 characters.
-- **Fine print** 15 px, in soft. Nothing is smaller, except numbers drawn on chairs.
+Six sizes, and no others. Each class sets its own size for a phone and a computer, so a screen never sets two.
 
-## Home timeline and /demo
+| Class | Phone | From 1024 px | For |
+|---|---|---|---|
+| `text-display` | 38 px | 54 px | The home page's headline |
+| `text-page` | 34 px | 44 px | A page's title |
+| `text-section` | 28 px | 30 px | A part of a page |
+| `text-card` | 22 px | 22 px | What a card is about |
+| `text-base` | 17 px | 17 px | Everything else |
+| `text-sm` | 15 px | 15 px | Hints and fine print, in soft |
 
-`StoryArt` draws each step of the home page's example event from the real parts: the free room, the ticket stub ("Spot 19 is yours"), the door's solid result band ("Spot 19 is here") and two free chairs with the fund's name. The /demo card for a finished event shows that event's room as it ended, then one line saying who came, and the link to it.
+Nothing is smaller, except numbers drawn on chairs. Lines run up to 65 characters.
+
+## Home
+
+One room of 25 spots tells the story of one evening. It stays in view, beside the text on a computer and above it on a phone, while the headline and four steps scroll past. Its chairs and the four amounts under it ("Held", "Back to guests", "To the fund", "To you") show the step being read. `lib/home-story.ts` holds who sits where and what is held at each step, and a test checks that the amounts add up. "To you" is always $0.
+
+Without JavaScript the room shows the evening itself, and every step can be read. Nothing else on the page moves.
+
+`HomeViews` draws three phone screens from the app's own parts. They are pictures: inert, and hidden from screen readers, with a caption each. The demo is offered once, at the end of the page, and in the footer.
 
 ## Layout
 
 Pages are 980 px wide, 20 px from the screen's edges on a phone and 24 px from 1024 px up. The header, every section and the footer keep these edges through the `page` utility, and a band of color may run past them but its content may not. An event leads with its name and state. From 768 px it has two columns: the room on the left, 300 px up to 1023 px and 380 px from 1024 px and staying in view, and the name, facts, cards and rules on the right. On a phone the order is the name, then the room, small, 96 px beside the count, then the card with the button that saves a spot, then the date and place, so a guest sees that button without scrolling. Judge that at 390 by 664 px, which is what Safari leaves of an iPhone. From 768 px the date and place come first in the right column, before the card that saves a spot. A held ticket still comes first. Once the person has a ticket it comes right after the name, before the date and place, so its code is on screen when they open the link at the door. The room is then large, at the end, as it is for whoever runs the event and for a guest who is offered no action (the event is full, over or cancelled). /new uses the same two columns.
 
-Controls have 12 px corners, cards and rooms 20 px. Cards are white with a 1 px line and almost no shadow, and never sit inside cards. Only the room casts a real shadow, in its own color.
+/demo has its title across the top and two equal cards: running one yourself, and a finished event with its room as it ended.
+
+At the door a computer shows the camera, the last result, the count and the room on the left, and the guest list on the right. A phone shows one card after the other, with a bar at the bottom for "Scan" and "Guest list". The bar ends with the page's content and respects the phone's safe area, so it never covers a guest's button.
+
+Controls have 12 px corners, cards and rooms 20 px. Cards are white on canvas with a 1 px line, never sit inside cards, and nothing casts a shadow.
 
 ## Components
 
-- **Buttons:** 52 px tall, or 44 px in secondary places. Main (chair color), dark (ink), quiet (outlined), ghost (plain), danger (alert text). `busy` shows a spinner and blocks a second press.
-- **Fields:** label above, hint below, then the error with an icon. White with an edge border.
+- **Buttons:** three looks. Main (ink), soft (ink at 9%) and danger (alert text, with a tint under the pointer). `large` is 52 px for what the screen is for, `medium` is 44 px for everything beside it. A button's height, padding and text size are never overridden, and `parts.test.ts` checks that. `busy` shows a spinner and blocks a second press.
+- **Text actions:** `TEXT_ACTION`, semibold ink, 44 px tall, for a way out or a small choice.
+- **Choice bar:** two or more ways to go, side by side in one grey bar. The chosen one is white with an ink edge.
+- **Folds:** a row with a chevron that opens in place, for what most people don't need.
+- **Fields:** label above, hint below, then the error with an icon. In a wide card the label stands beside the field. Filled with a light grey, without an edge.
 - **Notices and chips:** a tint, an icon and words.
-- **Header:** quiet links, never a pill. Signed out: "Demo", "Create event" (from 640 px) and "Sign in". Signed in: "Your events" and "Sign out". It stays one row on a phone: there "Sign out" is its icon alone, still named "Sign out" and 44 px square or more, and "Demo" makes way once signed in and on event and door pages.
-- **Review step:** on /new the valid form makes way, on the same page, for what will be created: the room drawn large, the title, the times in the event's zone with the organizer's own time beside them when it differs, then the place, spots, deposit and fund as facts with icons. "Create event" is the one solid button, with "Nothing can be changed after this." beside it, and it alone asks for the passkey. A quiet "Edit" brings the form back with every value kept. A new link to /new closes the review, so it never shows spots the form no longer holds.
-- **Deposit presets:** the deposit field has "$" before the number and four quiet buttons under it, $1, $5, $10 and $20, that fill it. Spots use the home page's stepper, with a number you can type between − and +.
+- **Header:** quiet links. Signed out: "Create event" (from 640 px) and "Sign in", a soft button that opens the passkey prompt where you are. If that fails, a notice says so right under it. Signed in: "Your events" and "Sign out". It stays one row on a phone: there "Sign out" is its icon alone, still named "Sign out" and 44 px square or more.
+- **Create:** the event's name is typed straight into a field the size of a page title. Two cards follow: when and where, then spots and deposit.
+- **Review step:** on /new the valid form makes way, on the same page, for what will be created: the room drawn large, the title, the times in the event's zone with the organizer's own time beside them when it differs, then the place, spots, deposit and fund as facts with icons. "Create event" is the one solid button, with "Nothing can be changed after this." beside it, and it alone asks for the passkey. A soft "Edit" brings the form back with every value kept. A link that asks for a number of spots, `/new?spots=70`, closes the review, so it never shows spots the form no longer holds. After a look at another page the review is still there.
+- **Deposit presets:** the deposit field has "$" before the number and a choice bar under it, $1, $5, $10 and $20, that fills it. Spots use a stepper, with a number you can type between − and +.
 - **Time zone labels:** the menu names each zone by its city with the offset, "Ho Chi Minh City (GMT+7)", from `Intl`, while the value stays the IANA name. This browser's zone comes first, then the common ones, then the rest.
-- **Your events:** /events lists the events the signed-in account organizes, in both instances, newest first. Each row is one link: a small room with every chair free, the title, the date in the event's zone, the phase chip as on the event page, and "Demo" for demo events. Rows appear as the ledger answers, and the list's shape shows until the first ones do. "Opened on this device" follows in the same page.
+- **Your events:** /events starts with an account bar: the balance, the short address, "Copy address" and "Send", which opens the form in place. A fold holds the full address and its code. Then come the events the signed-in account organizes, in both instances, on a timeline with the latest start first. Each row is one link: the title, "41 of 48 spots taken", the state as on the event page, "Demo" for demo events, and a small room with every chair free, because the list knows how many spots are taken and not which. Rows appear as the ledger answers, and the list's shape shows until the first ones do. "Opened on this device" follows in the same page.
 - **Ticket:** the event's floor with your red chair, torn along the dashes from the code. The saved image looks the same.
-- **Door results:** the newest result is a solid band for 3 seconds, in the room's chair color for a guest and in alert for a refusal, with white text. After that it becomes a neutral card (white, 1 px line, normal text) with its age ("12 s ago"), never dimmed. Age comes from a stored time, not a counter.
+- **Door results:** the newest result is a solid band for 3 seconds, in ink for a guest and in alert for a refusal, with white text. After that it becomes a neutral card (white, 1 px line, normal text) with its age ("12 s ago"), never dimmed. Age comes from a stored time, not a counter.
 - **Link preview:** the event's room with every chair free, and no words. `ROOM_HEX` repeats its colors, and a test keeps them equal to `globals.css`.
 - **The site's own preview:** a picture of the top of the home page with its headline, `src/app/opengraph-image.png`. Take it again when that changes.
 - **Icons:** Lucide, 20 px, always beside words.
-- **Motion:** people take their seats once when the home page opens, chairs glide when their number changes, at the door a guest sits down when scanned, and a ticket comes out below its stub in 500 ms once a guest saves a spot. Everything else is 150 to 300 ms and only when something changes. With reduced motion everything is in place at once.
+- **Motion:** on the home page chairs fade from one step's state to the next, one after the other. Chairs glide when their number changes, at the door a guest sits down when scanned, and a ticket comes out below its stub in 500 ms once a guest saves a spot. Everything else is 150 to 300 ms and only when something changes. With reduced motion everything is in place at once.
 
 ## Do's and Don'ts
 
