@@ -187,7 +187,7 @@ Controls have 12 px corners, cards and rooms 20 px. Cards are white with a 1 px 
 - **Do** take the keyboard along when a button makes way for something else, with `useFollow` and `useQuestion` in `focus.ts`.
 
 ### Don't:
-- **Don't** write "wallet", "gas", "token" or "sign transaction" in a task.
+- **Don't** write "gas", "token" or "sign transaction" in a task. "USDC", "wallet" and "address" are fine: the people using ShowUp already use web3 (owner, 2026-12-22).
 - **Don't** use the red of your chair for anything else.
 - **Don't** put a small label above a heading.
 - **Don't** add a cover image, a gradient or an illustration next to a room. The room is the picture.

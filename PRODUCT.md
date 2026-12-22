@@ -9,12 +9,12 @@ web
 ## Users
 
 - **Organizers** of meetups and workshops with 10 to 200 people, first of all web3 communities. They plan food, chairs and waiting lists at a computer, then stand at the door with a phone. The home page speaks to them first (owner, 2026-12-17).
-- **Guests** who open an event link, mostly on a phone, and may never have heard of ShowUp or held crypto.
-- **Hackathon judges** who walk the whole lifecycle in about five minutes through the demo.
+- **Guests** who open an event link, mostly on a phone. They already use web3: they have a Stellar wallet and know what a faucet and an address are (owner, 2026-12-22).
+- **Hackathon judges** who get testnet USDC into a wallet, then walk the whole lifecycle in about five minutes through the demo.
 
 ## Product Purpose
 
-People sign up for free events and then don't come. Each guest puts down $1 to $20 to save a numbered spot and gets it back the moment they are checked in. Success is a newcomer saving a spot unaided, and an organizer who can trust the guest count.
+People sign up for free events and then don't come. Each guest puts down $1 to $20 to save a numbered spot and gets it back the moment they are checked in. Success is a web3 user funding their ShowUp account and saving a spot unaided, and an organizer who can trust the guest count.
 
 ## Positioning
 
@@ -29,9 +29,9 @@ Creating an event at a desk; sharing a link in a chat; opening it on a phone; sc
 - An event has a name, place, start, end, time zone, capacity (1 to 200), deposit and fund. There is no cover image and no description, and the deployed contracts can't be changed.
 - Spots are numbered, and one account holds one spot.
 - Guest names are never public. A nickname exists only inside the QR code. Guest lists show spots, not people.
-- Testnet and test money only. The interface has to say so.
+- Testnet only, with Circle's testnet USDC. People bring their own; the app never puts money in a real person's account. The interface has to say so.
 - Responsive web app. Desktop and phone are equally important. The interface is in English.
-- Use "deposit", "spot", "returned". Never "wallet", "gas", "token" or "sign transaction" in a task.
+- Use "deposit", "spot", "returned". "USDC", "wallet" and "address" are fine for this audience (owner, 2026-12-22). Never "gas", "token" or "sign transaction" in a task.
 
 ## Brand Commitments
 
@@ -47,7 +47,7 @@ Creating an event at a desk; sharing a link in a chat; opening it on a phone; sc
 ## Product Principles
 
 1. Say what happens to the money, next to the button that moves it.
-2. A guest understands the page without learning anything about crypto.
+2. A guest needs no seed phrase and pays no fees. They bring their own USDC, and the page says exactly where to send it.
 3. The door never waits for the network.
 4. Claims link to a public record or aren't made.
 

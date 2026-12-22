@@ -44,7 +44,7 @@ const ROOMS: [title: string, capacity: number, taken: number][] = [
 ];
 
 const QUESTIONS = [
-  ["Is this real money?", "No. ShowUp runs on the Stellar test network with test dollars that are worth nothing, and the fund is simulated."],
+  ["Is this real money?", "No. ShowUp runs on the Stellar test network with Circle’s testnet USDC, which is worth nothing, and the fund is simulated."],
   ["What if someone came but wasn’t checked in?", "You can still check them in until 24 hours after the event ends. After that the deposit goes to the fund, and there’s no dispute process."],
   ["Has the code been audited?", "No. Real money would first need an audit and legal advice in each country. The source code is public."],
 ];
