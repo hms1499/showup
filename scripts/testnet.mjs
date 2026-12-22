@@ -6,7 +6,9 @@ import {
   scValToNative, TransactionBuilder, xdr,
 } from "@stellar/stellar-sdk";
 
-export const { testDollar, showup } = JSON.parse(readFileSync("deployments.json", "utf8"));
+import { buyUsdc } from "../src/lib/usdc.ts";
+
+export const { testDollar, showup, usdc } = JSON.parse(readFileSync("deployments.json", "utf8"));
 const server = new rpc.Server("https://soroban-testnet.stellar.org");
 const NOBODY = "GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF";
 export const u32 = (n) => nativeToScVal(n, { type: "u32" });
@@ -27,7 +29,7 @@ export async function send(tx) {
   if (status !== "PENDING") throw new Error(`The network answered ${status}`);
   const result = await server.pollTransaction(hash, { attempts: 40 });
   if (result.status !== "SUCCESS") throw new Error(`${result.status}: ${hash}`);
-  return { hash, ledger: result.ledger, value: scValToNative(result.returnValue) };
+  return { hash, ledger: result.ledger, value: result.returnValue && scValToNative(result.returnValue) };
 }
 
 /** Prepares again if it fails: two calls in one ledger can need the same event number, or the public RPC is busy. */
@@ -58,6 +60,22 @@ export async function newKey() {
   const key = Keypair.random();
   const response = await fetch(`https://friendbot.stellar.org?addr=${key.publicKey()}`);
   if (!response.ok) throw new Error(`Friendbot: HTTP ${response.status}`);
+  return key;
+}
+
+/** A new account that bought `units` of USDC with its own XLM, the way a simulated guest does. */
+export async function withUsdc(units) {
+  const key = await newKey();
+  const tx = buyUsdc(await server.getAccount(key.publicKey()), usdc.issuer, units, Networks.TESTNET);
+  tx.sign(key);
+  await send(tx);
+  return key;
+}
+
+/** Puts `units` of USDC into any account, a passkey one included, as a person would from their wallet. */
+export async function fundAccount(address, units) {
+  const key = await withUsdc(units);
+  await call(key, usdc.contract, "transfer", who(key), new Address(address).toScVal(), nativeToScVal(units, { type: "i128" }));
   return key;
 }
 

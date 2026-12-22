@@ -12,3 +12,10 @@ export function parseDollars(text: string): bigint | null {
   if (!match) return null;
   return BigInt(match[1]) * UNIT + BigInt((match[2] ?? "").padEnd(7, "0"));
 }
+
+/** An amount to send out of an account holding `balance`. */
+export function checkAmount(text: string, balance: bigint): { units: bigint } | { problem: string } {
+  const units = parseDollars(text);
+  if (!units) return { problem: "Enter an amount, like 5 or 2.50." };
+  return units > balance ? { problem: "That’s more than your account has." } : { units };
+}

@@ -1,0 +1,41 @@
+import { Account, Keypair, Networks } from "@stellar/stellar-sdk";
+import { expect, it } from "vitest";
+import { checkAmount } from "./money";
+import { buyUsdc, checkDestination, unitsToAmount } from "./usdc";
+
+const G = Keypair.random().publicKey();
+const C = "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA";
+const ISSUER = "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5";
+
+it("writes classic amounts", () => {
+  expect(unitsToAmount(50_000_000n)).toBe("5.0000000");
+  expect(unitsToAmount(1n)).toBe("0.0000001");
+});
+
+it("buys exactly the deposit for itself", () => {
+  const tx = buyUsdc(new Account(G, "1"), ISSUER, 50_000_000n, Networks.TESTNET);
+  expect(tx.operations.map((op) => op.type)).toEqual(["changeTrust", "pathPaymentStrictReceive"]);
+  expect(tx.operations[1]).toMatchObject({
+    destination: G,
+    destAmount: "5.0000000",
+    destAsset: { code: "USDC", issuer: ISSUER },
+  });
+});
+
+it("reads a destination", () => {
+  expect(checkDestination(`  ${G} `, C)).toEqual({ address: G });
+  expect(checkDestination(C, G)).toEqual({ address: C });
+  expect(checkDestination(C, C)).toEqual({ problem: "That’s this account’s own address." });
+  for (const bad of ["", "hello", "M" + G.slice(1)]) {
+    expect(checkDestination(bad, C)).toEqual({ problem: "Enter a Stellar address that starts with G or C." });
+  }
+});
+
+it("reads an amount", () => {
+  expect(checkAmount("5", 50_000_000n)).toEqual({ units: 50_000_000n });
+  expect(checkAmount("$2.50", 50_000_000n)).toEqual({ units: 25_000_000n });
+  for (const bad of ["0", "abc", "0.00000001"]) {
+    expect(checkAmount(bad, 50_000_000n)).toEqual({ problem: "Enter an amount, like 5 or 2.50." });
+  }
+  expect(checkAmount("5.01", 50_000_000n)).toEqual({ problem: "That’s more than your account has." });
+});
