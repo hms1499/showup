@@ -213,13 +213,16 @@ test("a new account waits for USDC before saving a spot", async ({ person, makeE
   await page.goto(event.path);
   const save = page.getByRole("button", { name: /^Save my spot/ });
   await save.click();
-  await expect(page.getByRole("heading", { name: "Add USDC to your ShowUp account" })).toBeVisible({ timeout: 60_000 });
-  await expect(page.getByText("This needs $5. Your account has $0.")).toBeVisible();
+  const funding = page.getByRole("heading", { name: "Add USDC to your ShowUp account" });
+  await expect(funding).toBeVisible({ timeout: 60_000 });
+  // The button went quiet, so the keyboard goes to what took its place.
+  await expect(funding).toBeFocused();
+  await expect(page.getByRole("status").filter({ hasText: "This needs $5. Your account has $0." })).toHaveCount(1);
   await expect(save).toBeDisabled();
   const me = await accountOf(page);
   await expect(page.getByRole("textbox", { name: "Your ShowUp address" })).toHaveValue(me);
   await fundAccount(me, 30_000_000n);
-  await expect(page.getByText("This needs $5. Your account has $3.")).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole("status").filter({ hasText: "This needs $5. Your account has $3." })).toHaveCount(1, { timeout: 30_000 });
   await expect(save).toBeDisabled();
   await fundAccount(me, 20_000_000n);
   await expect(save).toBeEnabled({ timeout: 30_000 });
@@ -247,12 +250,14 @@ test("send USDC from a ShowUp account to a wallet", async ({ person, makeEvent }
   await expect(card.getByText("That’s this account’s own address.")).toBeVisible();
 
   await to.fill((await newKey()).publicKey());
+  await amount.fill("2.50");
   await send.click();
   await expect(card.getByText("That address needs a USDC trustline first.")).toBeVisible({ timeout: 30_000 });
+  // What they typed stays: sending again must not quietly send everything.
+  await expect(amount).toHaveValue("2.50");
 
   const wallet = await withUsdc(10_000_000n);
   await to.fill(wallet.publicKey());
-  await amount.fill("2.50");
   await send.click();
   await expect(card.getByText("Sent. It’s in your wallet in a few seconds.")).toBeVisible({ timeout: 60_000 });
   await expect(card.getByText("Balance: $2.50")).toBeVisible({ timeout: 30_000 });

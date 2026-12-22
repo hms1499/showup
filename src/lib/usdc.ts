@@ -37,3 +37,12 @@ export function checkDestination(text: string, own: string): { address: string }
   }
   return address === own ? { problem: "That’s this account’s own address." } : { address };
 }
+
+/**
+ * Whether pressing Save should show where to send USDC rather than try the deposit.
+ * A new account, or an organizer the first time, gets the way to fund it. A guest
+ * whose balance dropped after Save turned on is told so by the reservation instead.
+ */
+export function asksForUsdc(o: { fresh: boolean; organizer: boolean; asked: boolean; balance: bigint; deposit: bigint }): boolean {
+  return (o.fresh || (o.organizer && !o.asked)) && o.balance < o.deposit;
+}

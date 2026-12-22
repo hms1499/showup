@@ -33,6 +33,12 @@ test("create an event, share it, cancel it, and everyone is refunded", async ({ 
   await expect(page).toHaveURL(/\/e\/live\/\d+$/, { timeout: 90_000 });
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Rust & <i>coffee</i> 🦀");
   await expect(page.getByRole("heading", { name: "You’re the organizer" })).toBeVisible();
+  // Organizers need no USDC, so where to send it shows only once they press Save for themselves.
+  const funding = page.getByRole("heading", { name: "Add USDC to your ShowUp account" });
+  await expect(page.getByRole("button", { name: /^Save my spot/ })).toBeEnabled({ timeout: 30_000 });
+  await expect(funding).toHaveCount(0);
+  await page.getByRole("button", { name: /^Save my spot/ }).click();
+  await expect(funding).toBeVisible();
   // The desk that made the event can hand check-in to a phone.
   await page.getByRole("button", { name: "Open check-in on my phone" }).click();
   const qr = page.getByTestId("door-link");

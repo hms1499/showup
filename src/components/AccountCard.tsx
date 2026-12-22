@@ -28,12 +28,13 @@ export function AccountCard({ address }: { address: string }) {
     setErrors({ to: "problem" in where ? where.problem : undefined, amount: "problem" in much ? much.problem : undefined });
     if (!("address" in where) || !("units" in much)) return;
     setHash(undefined);
-    await action.start(
+    const sent = await action.start(
       async () => setHash((await sendUsdc(address, where.address, much.units)).hash),
       // A transfer that may have landed shows in the balance; sending again could pay twice.
       async () => false,
     );
-    setAmount(undefined);
+    // After a failure the typed amount stays, or the next press would send everything.
+    if (sent) setAmount(undefined);
   }
 
   return (

@@ -68,7 +68,7 @@ Browser ── passkey ──► the guest's own contract account
    └─ /api/relay ────► pays the fee ──► ShowUp contract ◄──► USDC (Circle, testnet)
 ```
 
-- **No seed phrase and no fees.** An account is a passkey-controlled contract account, made with `smart-account-kit` and OpenZeppelin's account code. The relay pays fees for our own calls and refuses everything else.
+- **No seed phrase and no fees.** An account is a passkey-controlled contract account, made with `smart-account-kit` and OpenZeppelin's account code. The relay pays fees for our own calls, and for USDC sent out of a ShowUp account, and refuses everything else.
 - **No database.** Events, spots and deposits live in the contract. A guest's nickname exists only inside their QR code.
 - **A queue that keeps moving.** The organizer's device holds a door key that signs check-ins. Scanning is instant and deposits go back in the background. The key can be shared with helpers, because all it can do is return deposits to guests.
 - **Nothing depends on us.** Anyone can close a finished event or send refunds. There is no background job that could stop.

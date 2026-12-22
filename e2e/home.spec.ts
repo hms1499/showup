@@ -70,3 +70,9 @@ test("the demo is one press away at every width", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 });
+
+test("the story doesn't promise more than a guest gets", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByText("Guests need no app and no card")).toHaveCount(0);
+  await expect(page.getByText("Guests need no seed phrase and pay no fees, and their screen lock is the whole account.")).toBeVisible();
+});

@@ -1,7 +1,7 @@
 import { Account, Keypair, Networks } from "@stellar/stellar-sdk";
 import { expect, it } from "vitest";
 import { checkAmount } from "./money";
-import { buyUsdc, checkDestination, unitsToAmount } from "./usdc";
+import { asksForUsdc, buyUsdc, checkDestination, unitsToAmount } from "./usdc";
 
 const G = Keypair.random().publicKey();
 const C = "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA";
@@ -38,4 +38,15 @@ it("reads an amount", () => {
     expect(checkAmount(bad, 50_000_000n)).toEqual({ problem: "Enter an amount, like 5 or 2.50." });
   }
   expect(checkAmount("5.01", 50_000_000n)).toEqual({ problem: "That’s more than your account has." });
+});
+
+it("asks for USDC only where nobody expects a reservation yet", () => {
+  const short = { balance: 30_000_000n, deposit: 50_000_000n };
+  // A new account, or an organizer pressing Save for themselves the first time, is shown where to send USDC.
+  expect(asksForUsdc({ ...short, fresh: true, organizer: false, asked: false })).toBe(true);
+  expect(asksForUsdc({ ...short, fresh: false, organizer: true, asked: false })).toBe(true);
+  // A guest whose balance dropped after Save turned on is told so by the reservation itself.
+  expect(asksForUsdc({ ...short, fresh: false, organizer: false, asked: false })).toBe(false);
+  expect(asksForUsdc({ ...short, fresh: false, organizer: true, asked: true })).toBe(false);
+  expect(asksForUsdc({ balance: 50_000_000n, deposit: 50_000_000n, fresh: true, organizer: true, asked: false })).toBe(false);
 });

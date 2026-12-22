@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, Copy } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { formatDollars } from "@/lib/money";
 import { QrCode } from "./QrCode";
 import { Button, Field } from "./ui";
@@ -30,11 +30,24 @@ export function ShowUpAddress({ address }: { address: string }) {
 }
 
 /** Shown while an account holds less than it needs. Real people fund it themselves, from their own wallet. */
-export function AddUsdc({ address, needed, balance }: { address: string; needed: bigint; balance: bigint | undefined }) {
+export function AddUsdc({ address, needed, balance, takeFocus = false }: {
+  address: string;
+  needed: bigint;
+  balance: bigint | undefined;
+  /** Set when a press made this appear: the button it replaces went quiet, so the keyboard comes here. */
+  takeFocus?: boolean;
+}) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    const active = document.activeElement;
+    // Someone who has moved on in the meantime isn't pulled back.
+    if (takeFocus && (active === document.body || (active as HTMLButtonElement | null)?.disabled)) heading.current?.focus();
+  }, [takeFocus]);
   return (
     <div className="flex flex-col gap-3 rounded-control bg-canvas p-4 ring-1 ring-line">
-      <h2 className="text-lg">Add USDC to your ShowUp account</h2>
-      <p>This needs {formatDollars(needed)}. Your account has {formatDollars(balance ?? 0n)}.</p>
+      <h2 ref={heading} tabIndex={-1} className="text-lg">Add USDC to your ShowUp account</h2>
+      {/* Read out as USDC arrives. */}
+      <p role="status">This needs {formatDollars(needed)}. Your account has {formatDollars(balance ?? 0n)}.</p>
       <ShowUpAddress address={address} />
       <ol className="flex list-decimal flex-col gap-2 pl-5">
         <li>
@@ -46,7 +59,7 @@ export function AddUsdc({ address, needed, balance }: { address: string; needed:
         </li>
         <li>Send the USDC from your wallet to the address above.</li>
       </ol>
-      <p role="status" className="text-sm text-soft">Waiting for USDC. This updates by itself.</p>
+      <p className="text-sm text-soft">Waiting for USDC. This updates by itself.</p>
     </div>
   );
 }

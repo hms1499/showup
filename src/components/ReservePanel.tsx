@@ -7,6 +7,7 @@ import { showup } from "@/lib/client/showup";
 import type { Instance } from "@/lib/config";
 import { cutoffAt, type describe, graceEnds } from "@/lib/event-view";
 import { formatDollars } from "@/lib/money";
+import { asksForUsdc } from "@/lib/usdc";
 import { formatWhen } from "@/lib/time";
 import { AccountChoice } from "./AccountChoice";
 import { AddUsdc } from "./AddUsdc";
@@ -57,6 +58,9 @@ export function ReservePanel({
   const at = (unix: number) => formatWhen(unix, timezone);
   const balance = useBalance(view.canReserve ? me : null);
   const funded = balance !== undefined && balance >= deposit;
+  // Organizers need no USDC, so they see where to send it only once they press Save for themselves.
+  const [askedToFund, setAskedToFund] = useState(false);
+  const showFunding = !!me && balance !== undefined && !funded && (!view.isOrganizer || askedToFund);
 
   const statusOf = async () => (who.current ? (await api.reservation(id, who.current))?.status.tag : undefined);
 
@@ -67,11 +71,15 @@ export function ReservePanel({
     await follow(() => action.start(
       async () => {
         setStep("Follow your device’s prompt. Setting up takes about 10 seconds.");
+        const fresh = !me;
         who.current = me ?? (await enter());
         // Someone signing in may have saved a spot on another device.
         if ((await statusOf()) === "Reserved") return;
-        // A new account holds nothing yet. The panel then shows where to send USDC.
-        if ((await api.balance(who.current)) < deposit) return;
+        const ask = { fresh, organizer: view.isOrganizer, asked: askedToFund, deposit };
+        if (asksForUsdc({ ...ask, balance: await api.balance(who.current) })) {
+          setAskedToFund(true);
+          return;
+        }
         setStep(`Confirm the ${money} deposit with your device’s screen lock. It then takes about 10 seconds.`);
         setHash((await api.reserve(id, who.current, deposit)).hash);
       },
@@ -203,7 +211,7 @@ export function ReservePanel({
           </p>
           {lastCall && <Notice tone="warning">This spot can’t be given up. It’s too close to the start.</Notice>}
           {status}
-          {me && balance !== undefined && !funded && <AddUsdc address={me} needed={deposit} balance={balance} />}
+          {showFunding && <AddUsdc address={me} needed={deposit} balance={balance} takeFocus={askedToFund} />}
           <div className="flex flex-col gap-1.5">
             {me !== undefined && (
               <p className="text-sm leading-snug text-soft">
@@ -214,7 +222,7 @@ export function ReservePanel({
                     : `Your phone asks twice: once to make your account, then to put down ${money}.`}
               </p>
             )}
-            <SaveButton main={!view.isOrganizer} busy={action.busy} ready={known && (!me || funded)} money={money} onSave={() => save(enter)} />
+            <SaveButton main={!view.isOrganizer} busy={action.busy} ready={known && (!me || funded || (view.isOrganizer && !askedToFund))} money={money} onSave={() => save(enter)} />
           </div>
           <p className="text-sm text-soft">The deposit is paid in testnet USDC from your ShowUp account.</p>
           {known && !me && !action.busy && <AccountChoice returning={returning} busy={action.busy} onOther={() => save(otherWay)} />}

@@ -76,7 +76,7 @@ export function DemoStart() {
   const busy = action.busy || action.state === "done";
   return (
     <>
-      {me && balance !== undefined && !funded && <AddUsdc address={me} needed={DEPOSIT} balance={balance} />}
+      {me && balance !== undefined && !funded && <AddUsdc address={me} needed={DEPOSIT} balance={balance} takeFocus={joining.state === "done"} />}
       <Button className="w-full sm:w-auto" icon={Play} onClick={start} busy={busy} disabled={!funded}>
         {busy ? "Setting up your demo" : "Start the demo"}
       </Button>

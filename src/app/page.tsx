@@ -12,7 +12,7 @@ const STORY: { when: string; step: "link" | "ticket" | "door" | "empty"; title: 
     when: "Mon 11 Jan",
     step: "link",
     title: "You share one link.",
-    text: "Every chair is free. Guests need no app and no card, and their screen lock is the whole account.",
+    text: "Every chair is free. Guests need no seed phrase and pay no fees, and their screen lock is the whole account.",
   },
   {
     when: "Tue 12 Jan",
