@@ -1,5 +1,5 @@
 import deployments from "../deployments.json" with { type: "json" };
-import { fundAccount } from "../scripts/testnet.mjs";
+import { ask, fundAccount, newKey, usdc, withUsdc } from "../scripts/testnet.mjs";
 import { accountOf, cancelEvent, expect, saveSpot, scriptedGuest, test, topUp } from "./fixtures";
 
 test("save a spot, keep the ticket after a reload, give it up", async ({ person, makeEvent }) => {
@@ -225,4 +225,36 @@ test("a new account waits for USDC before saving a spot", async ({ person, makeE
   await expect(save).toBeEnabled({ timeout: 30_000 });
   await save.click();
   await expect(page.getByText("$5 deposit held")).toBeVisible();
+});
+
+test("send USDC from a ShowUp account to a wallet", async ({ person, makeEvent }) => {
+  test.setTimeout(300_000);
+  const [{ page }, event] = await Promise.all([person(), makeEvent()]);
+  await saveSpot(page, event.path);
+  await page.getByRole("button", { name: "Give up my spot" }).click();
+  await page.getByRole("button", { name: "Give up my spot" }).click();
+  await expect(page.getByText("It’s back in your ShowUp account.")).toBeVisible();
+  await page.getByRole("link", { name: "Send it to your wallet" }).click();
+
+  const card = page.getByRole("region", { name: "Your ShowUp account" });
+  await expect(card.getByText("Balance: $5")).toBeVisible({ timeout: 30_000 });
+  const to = card.getByRole("textbox", { name: "Send to" });
+  const amount = card.getByRole("textbox", { name: "Amount in USDC" });
+  const send = card.getByRole("button", { name: "Send to my wallet" });
+
+  await to.fill(await accountOf(page));
+  await send.click();
+  await expect(card.getByText("That’s this account’s own address.")).toBeVisible();
+
+  await to.fill((await newKey()).publicKey());
+  await send.click();
+  await expect(card.getByText("That address needs a USDC trustline first.")).toBeVisible({ timeout: 30_000 });
+
+  const wallet = await withUsdc(10_000_000n);
+  await to.fill(wallet.publicKey());
+  await amount.fill("2.50");
+  await send.click();
+  await expect(card.getByText("Sent. It’s in your wallet in a few seconds.")).toBeVisible({ timeout: 60_000 });
+  await expect(card.getByText("Balance: $2.50")).toBeVisible({ timeout: 30_000 });
+  expect(await ask(usdc.contract, "balance", wallet.publicKey())).toBe(35_000_000n);
 });

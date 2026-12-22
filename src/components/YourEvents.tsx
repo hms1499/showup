@@ -9,6 +9,7 @@ import { showup } from "@/lib/client/showup";
 import { describe } from "@/lib/event-view";
 import { formatWhen } from "@/lib/time";
 import { useAccount } from "./Account";
+import { AccountCard } from "./AccountCard";
 import { STATES } from "./EventPage";
 import { useFollow } from "./focus";
 import { Room } from "./Room";
@@ -29,7 +30,10 @@ export function YourEvents() {
             <Button size="medium" onClick={() => void follow(() => signIn().then(() => true, () => false))}>Sign in</Button>
           </Say>
         ) : (
-          <Rows key={me} organizer={me} />
+          <>
+            <AccountCard address={me} />
+            <Rows key={me} organizer={me} />
+          </>
         )}
       </div>
     </div>

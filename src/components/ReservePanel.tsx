@@ -1,6 +1,7 @@
 "use client";
 
 import { ChevronDown, Copy, Fingerprint, Undo2 } from "lucide-react";
+import Link from "next/link";
 import { useRef, useState } from "react";
 import { showup } from "@/lib/client/showup";
 import type { Instance } from "@/lib/config";
@@ -178,6 +179,10 @@ export function ReservePanel({
                 : event.cancelled
                   ? "The organizer cancelled this event."
                   : "Nobody was checked in at this event, so everyone got their deposit back."}
+          </p>
+          <p>
+            It’s back in your ShowUp account.{" "}
+            <Link className={TEXT_ACTION} href="/events#your-account">Send it to your wallet</Link>
           </p>
           <Proof {...{ instance, hash }} />
         </div>
