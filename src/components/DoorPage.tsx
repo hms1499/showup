@@ -198,6 +198,7 @@ function Desk({
   const [camera, setCamera] = useState<"unset" | "on" | "blocked">("unset");
   const [copied, setCopied] = useState(false);
   const list = useRef<HTMLElement>(null);
+  const result = useRef<HTMLDivElement>(null);
 
   // A phone at the door wants the camera straight away. A computer asks first.
   useEffect(() => {
@@ -223,8 +224,12 @@ function Desk({
 
   // Every refusal starts its own clock and buzzes twice.
   function refuse(message: string) {
-    setShownAt(Date.now());
-    setProblem(message);
+    flushSync(() => {
+      setShownAt(Date.now());
+      setProblem(message);
+    });
+    // On a phone it stands above the list, where a ticket may just have been pasted.
+    result.current?.scrollIntoView({ block: "nearest" });
     navigator.vibrate?.([80, 60, 80]);
   }
 
@@ -298,7 +303,7 @@ function Desk({
           </Button>
         )}
         {camera === "blocked" && <Notice>The camera isn’t available. Allow it for this site and scan again, or use the guest list.</Notice>}
-        <div role="status" aria-live="assertive" className="empty:sr-only">
+        <div ref={result} role="status" aria-live="assertive" className="empty:sr-only">
           {(problem || newest) && (
             <div
               key={problem || newest?.address}

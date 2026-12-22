@@ -35,20 +35,31 @@ export function HomeStory() {
   const [step, setStep] = useState<Scene>();
   const scene = step ?? "door";
   const story = useRef<HTMLElement>(null);
+  const room = useRef<HTMLDivElement>(null);
+  const [fits, setFits] = useState(true);
 
   // Next hides a page that was left and runs this again when it comes back, so the room catches up by itself.
   useEffect(() => {
     // A line a little below the middle: on a phone the room covers the upper half.
+    const parts = [...story.current!.querySelectorAll<HTMLElement>("[data-part]")];
+    // Two parts can be on the line at once, and leaving one of them has to bring the other back.
+    const onLine = new Set<Element>();
     const watch = new IntersectionObserver(
       (entries) => {
-        for (const { isIntersecting, target } of entries) {
-          if (isIntersecting) setStep((target as HTMLElement).dataset.scene as Scene | undefined);
-        }
+        for (const { isIntersecting, target } of entries) onLine[isIntersecting ? "add" : "delete"](target);
+        const read = parts.findLast((part) => onLine.has(part));
+        if (read) setStep(read.dataset.scene as Scene | undefined);
       },
       { rootMargin: "-60% 0px -39% 0px" },
     );
-    story.current!.querySelectorAll("[data-part]").forEach((part) => watch.observe(part));
-    return () => watch.disconnect();
+    parts.forEach((part) => watch.observe(part));
+    // Large text or a high zoom can make the room cover the steps. It then scrolls away with the page.
+    const measure = new ResizeObserver(() => setFits(room.current!.offsetHeight < innerHeight * 0.62));
+    measure.observe(room.current!);
+    return () => {
+      watch.disconnect();
+      measure.disconnect();
+    };
   }, []);
 
   return (
@@ -63,7 +74,7 @@ export function HomeStory() {
         <p className="text-sm text-soft">Test money only. Nothing here costs real dollars.</p>
       </div>
 
-      <div className="sticky top-0 z-1 -mx-5 bg-white px-5 pt-3 pb-3 lg:top-6 lg:mt-5 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mx-0 lg:self-start lg:p-0">
+      <div ref={room} className={`${fits ? "" : "max-lg:static"} sticky top-0 z-1 -mx-5 bg-white px-5 pt-3 pb-3 lg:top-6 lg:mt-5 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mx-0 lg:self-start lg:p-0`}>
         <div className="rounded-card bg-floor">
           <MovingRoom
             title="Open mic"

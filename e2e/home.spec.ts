@@ -32,6 +32,32 @@ test("the room matches the step on screen after a look at another page", async (
   await expect(amounts(page)).toHaveText("Held$10Back to guests$95To the fund$0To you$0");
 });
 
+test("the room follows a small scroll back", async ({ page }) => {
+  await page.goto("/");
+  // The next step has just reached the line that decides which step is read.
+  await step(page, "A guest puts down $5 and gets spot 19.").evaluate((el) =>
+    scrollBy({ top: el.closest("li")!.getBoundingClientRect().top - innerHeight * 0.605, behavior: "instant" }));
+  await expect(amounts(page)).toHaveText("Held$105Back to guests$0To the fund$0To you$0");
+  await page.evaluate(() => scrollBy({ top: -30, behavior: "instant" }));
+  await expect(amounts(page)).toHaveText("Held$0Back to guests$0To the fund$0To you$0");
+});
+
+for (const [name, width, height, text] of [["large text", 390, 664, "200%"], ["a small window", 320, 256, "100%"]] as const) {
+  test(`the room leaves space for the steps with ${name}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    await page.addStyleTag({ content: `html { font-size: ${text} }` });
+    const words = page.getByText("If plans change, the guest can give the spot up");
+    await expect(async () => {
+      expect(await words.evaluate((el) => {
+        el.scrollIntoView({ block: "center", behavior: "instant" });
+        const { left, top } = el.getBoundingClientRect();
+        return document.elementFromPoint(left + 4, Math.max(top, 0) + 4) === el;
+      })).toBe(true);
+    }).toPass({ timeout: 5_000 });
+  });
+}
+
 test("the headline keeps its three lines", async ({ page }) => {
   await page.goto("/");
   for (const width of [390, 1024, 1440]) {

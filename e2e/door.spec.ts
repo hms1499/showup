@@ -253,6 +253,10 @@ test("the bar on a phone never covers a guest's button", async ({ page, makeEven
   await bar.getByRole("button", { name: "Guest list" }).click();
   await expect(page.getByLabel("Find a spot number, or paste a ticket")).toBeInViewport({ ratio: 1 });
 
+  // The result stands above the list, and whoever is at the door has to see a refusal.
+  await paste(page, "nonsense:1");
+  await expect(page.getByText("That isn’t a ShowUp ticket.")).toBeInViewport({ ratio: 1 });
+
   const last = page.getByRole("button", { name: "Check in spot 4" });
   await last.evaluate((el) => el.scrollIntoView({ block: "end", behavior: "instant" }));
   await expect(last).toBeInViewport({ ratio: 1 });

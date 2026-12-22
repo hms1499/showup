@@ -151,6 +151,8 @@ Nothing is smaller, except numbers drawn on chairs. Lines run up to 65 character
 
 One room of 25 spots tells the story of one evening. It stays in view, beside the text on a computer and above it on a phone, while the headline and four steps scroll past. Its chairs and the four amounts under it ("Held", "Back to guests", "To the fund", "To you") show the step being read. `lib/home-story.ts` holds who sits where and what is held at each step, and a test checks that the amounts add up. "To you" is always $0.
 
+When large text or a high zoom would make the room cover the steps on a small screen, it scrolls away with the page instead of staying.
+
 Without JavaScript the room shows the evening itself, and every step can be read. Nothing else on the page moves.
 
 `HomeViews` draws three phone screens from the app's own parts. They are pictures: inert, and hidden from screen readers, with a caption each. The demo is offered once, at the end of the page, and in the footer.
