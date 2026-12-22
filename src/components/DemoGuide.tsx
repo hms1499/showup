@@ -35,7 +35,7 @@ export function DemoGuide({
   return (
     <section aria-label="Demo guide" className={`${CARD} mb-8 grid gap-x-12 gap-y-5 lg:mb-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:p-8`}>
       <div>
-      <h2 className="text-2xl">{finished ? "That’s the whole life of an event" : "Run this event yourself"}</h2>
+      <h2 className="text-section">{finished ? "That’s the whole life of an event" : "Run this event yourself"}</h2>
       <p className="mt-3 max-w-prose text-soft">
         {finished
           ? "A real event works the same way, with a day instead of seconds for each deadline."
@@ -44,7 +44,7 @@ export function DemoGuide({
       {finished && (
         <div className="mt-5 flex flex-wrap gap-3">
           <ButtonLink size="medium" href="/new">Create a real event</ButtonLink>
-          <ButtonLink size="medium" href="/demo" look="quiet">Run the demo again</ButtonLink>
+          <ButtonLink size="medium" href="/demo" look="soft">Run the demo again</ButtonLink>
         </div>
       )}
       </div>
@@ -57,7 +57,7 @@ export function DemoGuide({
           >
             <span
               className={`grid size-9 shrink-0 place-items-center rounded-full font-semibold ${
-                step.state === "done" ? "bg-chair text-white" : step.state === "now" ? "bg-ink text-white" : "bg-line text-soft"
+                step.state === "done" ? "bg-ink/9 text-ink" : step.state === "now" ? "bg-ink text-white" : "bg-line text-soft"
               }`}
             >
               {step.state === "done" ? (
@@ -153,7 +153,7 @@ function Now({ step, id, refresh, nobodyCame, deposit }: { step: DemoStep; id: n
 }
 
 function Go({ href, children }: { href: string; children: string }) {
-  return <ButtonLink className="mt-3" size="medium" look="quiet" icon={ArrowDown} href={href}>{children}</ButtonLink>;
+  return <ButtonLink className="mt-3" size="medium" look="soft" icon={ArrowDown} href={href}>{children}</ButtonLink>;
 }
 
 function countPretend(id: number, guests: Guest[]): number {

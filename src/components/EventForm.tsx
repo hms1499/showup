@@ -9,7 +9,6 @@ import { showup } from "@/lib/client/showup";
 import { createDoorKey, type DoorKey } from "@/lib/door";
 import { type FormErrors, type FormValues, spotsFrom, validateEvent, zoneOrder } from "@/lib/event-form";
 import { formatDollars } from "@/lib/money";
-import { planRoom } from "@/lib/room";
 import { formatWhen, nextRoundHour, zoneLabel } from "@/lib/time";
 import { useAccount } from "./Account";
 import { AccountChoice } from "./AccountChoice";
@@ -140,7 +139,6 @@ export function EventForm() {
     return InputFor;
   };
 
-  const color = shown.title ? planRoom(shown.title, shown.capacity).color : "sky";
   const status = (
     <div role="status" className="empty:sr-only">
       {action.state === "working" && (
@@ -155,10 +153,10 @@ export function EventForm() {
   );
   const funds = config?.funds ?? [];
   return (
-    <main data-page-room={color} className="page grid flex-1 content-start gap-x-10 gap-y-7 pt-2 pb-16 md:grid-cols-[minmax(0,18.75rem)_minmax(0,1fr)] lg:grid-cols-[minmax(0,23.75rem)_minmax(0,1fr)] lg:pt-5 lg:pb-22">
+    <main className="page grid flex-1 content-start gap-x-10 gap-y-7 pt-2 pb-16 md:grid-cols-[minmax(0,18.75rem)_minmax(0,1fr)] lg:grid-cols-[minmax(0,23.75rem)_minmax(0,1fr)] lg:pt-5 lg:pb-22">
       <aside className="flex flex-wrap items-center gap-5 self-start md:sticky md:top-6 md:block">
-        <div className={`@container shrink-0 rounded-card shadow-room md:w-full ${review ? "w-full" : "w-32"}`}>
-          <Room {...shown} color={color} stateOf={(spot) => (spot === 1 ? "marked" : "free")} label={`A room with ${spots(shown.capacity)}`} />
+        <div className={`@container shrink-0 rounded-card md:w-full ${review ? "w-full" : "w-32"}`}>
+          <Room {...shown} stateOf={(spot) => (spot === 1 ? "marked" : "free")} label={`A room with ${spots(shown.capacity)}`} />
         </div>
         <div className="min-w-0 flex-1 basis-32 md:mt-5">
           <p className="font-semibold">What guests will see</p>
@@ -167,12 +165,12 @@ export function EventForm() {
       </aside>
       <div className="flex min-w-0 flex-col gap-6">
         <div>
-          <h1 id="new-event" tabIndex={-1} className="text-3xl lg:text-4xl">Create an event</h1>
+          <h1 id="new-event" tabIndex={-1} className="text-page">Create an event</h1>
           <p className="mt-1.5 text-soft">The name and place are public. Nothing can be changed once the event exists, so check the times too.</p>
         </div>
         {review ? (
           <section id="review" tabIndex={-1} aria-labelledby="review-title" className="flex flex-col gap-6">
-            <h2 id="review-title" className="text-2xl [overflow-wrap:anywhere] lg:text-3xl">{review.title}</h2>
+            <h2 id="review-title" className="text-section [overflow-wrap:anywhere]">{review.title}</h2>
             <ul className="flex flex-col gap-3">
               <Fact icon={CalendarDays}>
                 <p className="font-semibold">
@@ -200,7 +198,7 @@ export function EventForm() {
               )}
             </div>
             <Button
-              look="quiet"
+              look="soft"
               size="medium"
               className="self-start"
               disabled={busy}
@@ -224,7 +222,7 @@ export function EventForm() {
               {({ className, ...control }) =>
                 input("title", { autoComplete: "off", placeholder: "Rust meetup" })({
                   ...control,
-                  className: `${className} min-h-18 text-2xl font-bold tracking-tight placeholder:font-normal placeholder:text-soft lg:text-3xl`,
+                  className: `${className} min-h-18 text-section font-bold tracking-tight placeholder:font-normal placeholder:text-soft`,
                 })
               }
             </Field>
@@ -264,7 +262,7 @@ export function EventForm() {
                     </div>
                     <div className="flex flex-wrap gap-2">
                       {PRESETS.map((dollars) => (
-                        <Button key={dollars} look="quiet" size="medium" className="grow" onClick={() => set("deposit")({ target: { value: dollars } })}>
+                        <Button key={dollars} look="soft" size="medium" className="grow" onClick={() => set("deposit")({ target: { value: dollars } })}>
                           ${dollars}
                         </Button>
                       ))}

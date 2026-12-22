@@ -67,7 +67,7 @@ export function OrganizerPanel({
 
   return (
     <section id="your-event" tabIndex={-1} aria-label="Your event" className={`${CARD} flex flex-col gap-5`}>
-      <h2 className="text-xl">You’re the organizer</h2>
+      <h2 className="text-card">You’re the organizer</h2>
       <dl className="grid grid-cols-3 gap-3">
         {[
           ["Spots taken", `${event.held + event.checked_in} of ${capacity}`],
@@ -76,7 +76,7 @@ export function OrganizerPanel({
         ].map(([name, value]) => (
           <div key={name} className="flex flex-col-reverse justify-end">
             <dt className="text-sm text-soft">{name}</dt>
-            <dd className="text-xl font-bold tabular-nums">{value}</dd>
+            <dd className="text-card font-bold tabular-nums">{value}</dd>
           </div>
         ))}
       </dl>
@@ -122,21 +122,21 @@ export function OrganizerPanel({
               </div>
               <p className="text-center">Scan this with your phone’s camera. Your phone becomes the door, and this device keeps working too.</p>
               <p className="text-center text-sm text-soft">The code holds the door key. It can only return deposits to guests.</p>
-              <Button look="quiet" size="medium" icon={QrIcon} onClick={() => showDoor(false)}>Hide the code</Button>
+              <Button look="soft" size="medium" icon={QrIcon} onClick={() => showDoor(false)}>Hide the code</Button>
             </div>
           ) : (
-            <Button ref={phoneOpener} look="quiet" size="medium" icon={Smartphone} onClick={() => showDoor(true)}>Open check-in on my phone</Button>
+            <Button ref={phoneOpener} look="soft" size="medium" icon={Smartphone} onClick={() => showDoor(true)}>Open check-in on my phone</Button>
           ))}
           {view.phase === "open" && (
             <Field label="Link for your guests" hint={<span role="status">{copied ? "Copied." : ""}</span>}>
               {(control) => (
                 <div className="flex gap-2">
                   <input {...control} readOnly value={link} className={`${control.className} truncate text-soft`} onFocus={(e) => e.target.select()} />
-                  <Button look="quiet" size="medium" icon={copied ? Check : Copy} onClick={() => navigator.clipboard.writeText(link).then(() => setCopied(true), () => {})}>
+                  <Button look="soft" size="medium" icon={copied ? Check : Copy} onClick={() => navigator.clipboard.writeText(link).then(() => setCopied(true), () => {})}>
                     Copy
                   </Button>
                   {canShare && (
-                    <Button look="quiet" size="medium" icon={Share2} onClick={() => navigator.share({ title: event.input.title, url: link }).catch(() => {})}>
+                    <Button look="soft" size="medium" icon={Share2} onClick={() => navigator.share({ title: event.input.title, url: link }).catch(() => {})}>
                       Share
                     </Button>
                   )}
@@ -160,8 +160,8 @@ export function OrganizerPanel({
             Cancel this event? Everyone gets their {money} back, and nobody can save a spot anymore. This can’t be
             undone.
           </p>
-          <Button look="dark" size="medium" onClick={cancel} busy={action.busy}>Cancel the event</Button>
-          <Button look="quiet" size="medium" onClick={keep} disabled={action.busy}>Keep the event</Button>
+          <Button look="main" size="medium" onClick={cancel} busy={action.busy}>Cancel the event</Button>
+          <Button look="soft" size="medium" onClick={keep} disabled={action.busy}>Keep the event</Button>
         </div>
       ) : (
         <Button ref={opener} look="danger" size="medium" className="-ml-4 self-start" onClick={ask}>Cancel event</Button>

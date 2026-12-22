@@ -53,7 +53,7 @@ export function GuestList({
             )}
           </Field>
         </div>
-        <Button type="submit" look="dark" size="medium" className="min-h-12" disabled={!wanted || closed}>{pasted || decodeTicket(wanted) ? "Check in" : "Find"}</Button>
+        <Button type="submit" look="soft" disabled={!wanted || closed}>{pasted || decodeTicket(wanted) ? "Check in" : "Find"}</Button>
       </form>
       {guests.length === 0 && <p className="py-6 text-center text-soft">Nobody has saved a spot yet. Guests appear here as soon as they do.</p>}
       {guests.length > 0 && shown.length === 0 && <p className="py-6 text-center text-soft">No guest has spot {wanted}.</p>}
@@ -104,7 +104,7 @@ function Row({
         {name && <span className="text-sm text-soft">Spot {guest.spot}</span>}
       </span>
       {returned ? (
-        <span className="inline-flex items-center gap-1.5 font-semibold text-chair">
+        <span className="inline-flex items-center gap-1.5 font-semibold text-ink">
           <Check aria-hidden className="size-5" />
           {money} returned
         </span>
@@ -117,7 +117,7 @@ function Row({
         <>
           <span className="font-semibold">Checking in spot {guest.spot}</span>
           <Button
-            look="quiet"
+            look="soft"
             size="medium"
             onClick={(event) => {
               const row = event.currentTarget.closest("li");
@@ -131,7 +131,7 @@ function Row({
         </>
       ) : (
         <Button
-          look="quiet"
+          look="soft"
           size="medium"
           aria-label={item ? `Try spot ${guest.spot} again` : `Check in spot ${guest.spot}`}
           data-check-in

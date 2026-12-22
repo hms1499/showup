@@ -7,7 +7,6 @@ import type { Instance } from "@/lib/config";
 import { describe, linkTo, type Phase } from "@/lib/event-view";
 import { decodeTicket } from "@/lib/ticket";
 import { formatDollars } from "@/lib/money";
-import { planRoom } from "@/lib/room";
 import { dayOf, formatWhen } from "@/lib/time";
 import { useAccount } from "./Account";
 import { CloseEvent } from "./CloseEvent";
@@ -115,7 +114,7 @@ function Loaded({
       <Where mark={<MapPin className="size-5" />}>
         {linkTo(place) ? (
           <a
-            className="inline-flex min-h-11 items-center text-chair underline underline-offset-4 hover:no-underline"
+            className="inline-flex min-h-11 items-center text-ink underline underline-offset-4 hover:no-underline"
             href={linkTo(place)}
             target="_blank"
             rel="noreferrer nofollow"
@@ -133,14 +132,14 @@ function Loaded({
   ];
 
   return (
-    <main data-page-room={planRoom(title, capacity).color} className="page flex-1 pt-2 pb-16 lg:pt-5 lg:pb-22">
+    <main className="page flex-1 pt-2 pb-16 lg:pt-5 lg:pb-22">
       <div role="status" className="mb-6 empty:sr-only">
         {offline && <Notice tone="problem">Can’t reach the network. What you see may be out of date.</Notice>}
       </div>
       {instance === "fast" && view.isOrganizer && <DemoGuide {...{ id, data, view, now, refresh }} />}
       <div className={EVENT_GRID}>
         <div className="min-w-0 md:col-start-2 md:row-start-1">
-          <h1 className="text-3xl lg:text-4xl">{title}</h1>
+          <h1 className="text-page">{title}</h1>
           <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
             <Chip tone={tone}>{state}</Chip>
             {instance === "fast" && <p className="text-sm text-soft">Demo event, shortened to minutes</p>}
@@ -151,11 +150,11 @@ function Loaded({
           aria-label="The room"
           className={`min-w-0 self-start md:sticky md:top-6 md:col-start-1 md:row-span-2 md:row-start-1 ${big ? "max-md:order-last" : "max-md:flex max-md:flex-wrap max-md:items-center max-md:gap-5"}`}
         >
-          <div className={`@container rounded-card shadow-room ${big ? "" : "max-md:w-24 max-md:shrink-0"}`}>
+          <div className={`@container rounded-card ${big ? "" : "max-md:w-24 max-md:shrink-0"}`}>
             <Room {...{ title, capacity, stateOf }} label={`Seat map. ${summary}.`} />
           </div>
           <div className={big ? "mt-5" : "min-w-0 flex-1 basis-32 md:mt-5"}>
-            <h2 className="text-lg font-semibold tracking-tight">{summary}</h2>
+            <h2 className="text-card font-semibold tracking-tight">{summary}</h2>
             <div className="mt-2"><RoomKey items={key} /></div>
           </div>
         </section>
@@ -210,8 +209,8 @@ function Day({ unix, timezone }: { unix: number; timezone: string }) {
   const { month, day } = dayOf(unix, timezone);
   return (
     <span className="flex size-full flex-col text-center leading-none">
-      <span className="bg-line py-1 text-sm leading-none font-semibold text-chair">{month}</span>
-      <span className="m-auto text-lg font-semibold text-ink">{day}</span>
+      <span className="bg-line py-1 text-sm leading-none font-semibold text-ink">{month}</span>
+      <span className="m-auto font-semibold text-ink">{day}</span>
     </span>
   );
 }

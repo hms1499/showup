@@ -15,7 +15,7 @@ export function ShowUpAddress({ address }: { address: string }) {
         {(control) => (
           <div className="flex gap-2">
             <input {...control} readOnly value={address} className={`${control.className} truncate font-mono text-sm`} onFocus={(e) => e.target.select()} />
-            <Button look="quiet" size="medium" icon={copied ? Check : Copy} onClick={() => navigator.clipboard.writeText(address).then(() => setCopied(true), () => {})}>
+            <Button look="soft" size="medium" icon={copied ? Check : Copy} onClick={() => navigator.clipboard.writeText(address).then(() => setCopied(true), () => {})}>
               Copy address
             </Button>
           </div>
@@ -49,14 +49,14 @@ export function AddUsdc({ address, needed, balance, takeFocus = false, onFocused
   }, [takeFocus, onFocused]);
   return (
     <div className="flex flex-col gap-3 rounded-control bg-canvas p-4 ring-1 ring-line">
-      <h2 ref={heading} tabIndex={-1} className="text-lg">Add USDC to your ShowUp account</h2>
+      <h2 ref={heading} tabIndex={-1} className="text-card">Add USDC to your ShowUp account</h2>
       {/* Read out as USDC arrives. */}
       <p role="status">This needs {formatDollars(needed)}. Your account has {formatDollars(balance ?? 0n)}.</p>
       <ShowUpAddress address={address} />
       <ol className="flex list-decimal flex-col gap-2 pl-5">
         <li>
           Get testnet USDC from{" "}
-          <a className="font-semibold text-chair underline underline-offset-4" href="https://faucet.circle.com" target="_blank" rel="noreferrer">
+          <a className="font-semibold text-ink underline underline-offset-4" href="https://faucet.circle.com" target="_blank" rel="noreferrer">
             Circle’s faucet
           </a>{" "}
           into your Stellar wallet, such as Freighter. Choose Stellar Testnet. The faucet can’t send to a ShowUp address directly.

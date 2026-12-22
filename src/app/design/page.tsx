@@ -3,31 +3,28 @@ import type { Metadata } from "next";
 import { AddUsdc } from "@/components/AddUsdc";
 import { Logo } from "@/components/Logo";
 import { Chair, Room, RoomKey, type SeatState } from "@/components/Room";
-import { Button, CARD, Chip, Fact, Field, Notice } from "@/components/ui";
-import { ROOM_COLORS } from "@/lib/room";
+import { Button, CARD, Chip, CHOICE, CHOICE_BAR, Fact, Field, Fold, Notice, TEXT_ACTION } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Design system", robots: { index: false } };
 
 const COLORS: [string, string, string][] = [
-  ["Ink", "bg-ink", "Text, and the home page’s main button"],
-  ["Floor", "bg-floor", "The room, and a ticket"],
-  ["Stage", "bg-stage", "Stages and tables"],
-  ["Chair", "bg-chair", "A taken chair, links, the main button"],
-  ["Canvas", "bg-canvas", "Behind cards"],
+  ["Ink", "bg-ink", "Text, links, focus, the main button"],
   ["Soft", "bg-soft", "Secondary text"],
   ["Line", "bg-line", "Dividers and card edges"],
+  ["Canvas", "bg-canvas", "Behind cards"],
+  ["Floor", "bg-floor", "The room, and a ticket"],
+  ["Stage", "bg-stage", "Stages and tables"],
+  ["Chair", "bg-chair", "A taken chair, only inside a room"],
   ["Mine", "bg-mine", "Your chair and the logo, nothing else"],
   ["Alert", "bg-alert", "Went wrong, or can’t be undone"],
 ];
 const TYPE: [string, string][] = [
-  ["text-5xl font-bold tracking-tight", "5xl, the home page’s headline"],
-  ["text-4xl font-bold tracking-tight", "4xl, page titles"],
-  ["text-3xl font-bold tracking-tight", "3xl, page titles on a phone"],
-  ["text-2xl font-bold tracking-tight", "2xl, section titles"],
-  ["text-xl font-bold tracking-tight", "xl, what a card is about"],
-  ["text-lg", "lg, introductions and large buttons"],
-  ["text-base", "base, everything else"],
-  ["text-sm text-soft", "sm, hints and fine print"],
+  ["text-display font-bold tracking-tight", "Display, the home page’s headline"],
+  ["text-page font-bold tracking-tight", "Page, a page’s title"],
+  ["text-section font-bold tracking-tight", "Section, a part of a page"],
+  ["text-card font-bold tracking-tight", "Card, what a card is about"],
+  ["text-base", "Base, everything else"],
+  ["text-sm text-soft", "Small, hints and fine print"],
 ];
 const CHAIRS: [SeatState, string][] = [
   ["free", "Free: an outline"], ["taken", "Taken: filled in"], ["marked", "Yours: red"], ["here", "Arrived: someone sits down"],
@@ -41,8 +38,8 @@ export default function Page() {
   return (
     <main className="page flex flex-1 flex-col gap-12 pt-8 pb-16 lg:pt-14 lg:pb-24">
       <header>
-        <h1 className="text-3xl lg:text-4xl">Design system</h1>
-        <p className="mt-4 max-w-prose text-lg text-soft">
+        <h1 className="text-page">Design system</h1>
+        <p className="mt-4 max-w-prose text-soft">
           An event is a room seen from above. Chairs fill in, then people sit down. Everything else stays out of the way.
         </p>
       </header>
@@ -60,7 +57,7 @@ export default function Page() {
         <Logo />
       </Part>
 
-      <Part title="Rooms" rule="The number of spots and the name decide the layout. The name picks one of five color pairs.">
+      <Part title="Rooms" rule="The number of spots and the name decide the layout. Every room has the same color.">
         <ul className="grid gap-5 sm:grid-cols-2">
           {ROOMS.map(([title, capacity]) => (
             <li key={title}>
@@ -69,17 +66,9 @@ export default function Page() {
             </li>
           ))}
         </ul>
-        <ul className="grid grid-cols-3 gap-4 sm:grid-cols-5">
-          {ROOM_COLORS.map((color) => (
-            <li key={color}>
-              <Room title="Demo" capacity={12} color={color} stateOf={example} label={`The ${color} room`} />
-              <p className="mt-2 text-sm text-soft">{color}</p>
-            </li>
-          ))}
-        </ul>
       </Part>
 
-      <Part title="Color" rule="White and ink everywhere. An event brings its own floor, tint and button.">
+      <Part title="Color" rule="White, grey and ink everywhere. The room brings the one color.">
         <ul className="grid gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
           {COLORS.map(([name, fill, use]) => (
             <li key={name} className="flex items-center gap-4">
@@ -90,25 +79,29 @@ export default function Page() {
         </ul>
       </Part>
 
-      <Part title="Type" rule="One family, Reddit Sans. Sizes stay modest, because the room does the talking.">
+      <Part title="Type" rule="One family, Reddit Sans, in six sizes. The three headings are larger on a computer.">
         <ul className="flex flex-col gap-4">
           {TYPE.map(([style, text]) => <li key={style} className={`${style} [overflow-wrap:anywhere]`}>{text}</li>)}
         </ul>
       </Part>
 
-      <Part title="Actions" rule="One solid button on a screen. The others are outlined or plain.">
+      <Part title="Actions" rule="One solid button on a screen, 52 px tall. The others are soft, and 44 px.">
         <div className="flex flex-wrap items-center gap-3">
           <Button icon={Play}>Main</Button>
-          <Button look="dark">Dark</Button>
-          <Button look="quiet">Quiet</Button>
-          <Button look="ghost">Ghost</Button>
+          <Button look="soft">Soft</Button>
           <Button look="danger">Danger</Button>
+          <button type="button" className={TEXT_ACTION}>Text</button>
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <Button size="medium">Medium</Button>
           <Button size="medium" busy>Working</Button>
           <Button size="medium" disabled>Not available</Button>
         </div>
+        <div className={CHOICE_BAR}>
+          <button type="button" aria-pressed className={CHOICE}>Chosen</button>
+          <button type="button" aria-pressed={false} className={CHOICE}>Not chosen</button>
+        </div>
+        <Fold title="A row that opens in place">What it holds.</Fold>
       </Part>
 
       <Part title="Fields" rule="The label is always visible. An error says what to do, beside the field it’s about.">
@@ -149,7 +142,7 @@ function Part({ title, rule, children }: { title: string; rule: string; children
   return (
     <section className="grid gap-x-10 gap-y-4 lg:grid-cols-[16rem_minmax(0,1fr)]">
       <div>
-        <h2 className="text-xl">{title}</h2>
+        <h2 className="text-card">{title}</h2>
         <p className="mt-2 text-soft">{rule}</p>
       </div>
       <div className={`${CARD} flex flex-col gap-6`}>{children}</div>

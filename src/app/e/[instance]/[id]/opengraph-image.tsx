@@ -18,8 +18,8 @@ export default async function Image({ params }: { params: Promise<{ instance: st
   const event = path && (await eventCard(path.instance, path.id).catch(() => null));
   if (!event) return new Response(null, { status: 404 });
 
-  const { color, places, furniture } = planRoom(event.title, event.capacity);
-  const { floor, stage, chair } = ROOM_HEX[color];
+  const { places, furniture } = planRoom(event.title, event.capacity);
+  const { floor, stage, chair } = ROOM_HEX;
   return new ImageResponse(
     (
       <div style={{ display: "flex", justifyContent: "center", width: "100%", height: "100%", background: floor }}>

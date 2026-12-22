@@ -155,15 +155,16 @@ export function ReservePanel({
           (asking ? (
             <div key="question" className="flex flex-col gap-3 border-t border-line pt-4">
               <p ref={question} tabIndex={-1}>Give up spot {mine.spot}? Your {money} comes straight back, and someone else can take the spot.</p>
-              <Button look="dark" size="medium" onClick={giveUp} busy={action.busy}>Give up my spot</Button>
-              <Button look="quiet" size="medium" onClick={keep} disabled={action.busy}>Keep my spot</Button>
+              <Button look="main" size="medium" onClick={giveUp} busy={action.busy}>Give up my spot</Button>
+              <Button look="soft" size="medium" onClick={keep} disabled={action.busy}>Keep my spot</Button>
             </div>
           ) : (
             <div key="opener" className="border-t border-line pt-4">
               <p className="text-sm text-soft">Change of plans? You can give up your spot until {at(cutoff)}.</p>
-              <Button ref={opener} look="ghost" size="medium" icon={Undo2} className="mt-1 -ml-4" onClick={ask}>
+              <button ref={opener} type="button" className={TEXT_ACTION} onClick={ask}>
+                <Undo2 aria-hidden className="size-5" />
                 Give up my spot
-              </Button>
+              </button>
             </div>
           ))}
         {!view.canGiveUp && view.phase === "open" && <p className="text-sm text-soft">This spot can’t be given up anymore.</p>}
@@ -180,7 +181,7 @@ export function ReservePanel({
         <div className="flex flex-col gap-4">
           <div className="-mx-4 -mt-3.5 flex items-center gap-3 bg-floor p-4 sm:-mx-6 sm:-mt-6 sm:px-5">
             <Chair state={mine?.status.tag === "CheckedIn" ? "arrived" : mine?.status.tag === "GaveUp" ? "free" : "marked"} className="size-20 shrink-0 sm:size-26" />
-            <h2 className="text-xl sm:text-2xl">{money} returned to you</h2>
+            <h2 className="text-card">{money} returned to you</h2>
           </div>
           <p>
             {mine?.status.tag === "CheckedIn"
@@ -207,7 +208,7 @@ export function ReservePanel({
         <>
           <div className="flex items-center gap-4">
             <Chair state="marked" number={next} className="size-7 shrink-0 rounded-control bg-floor sm:size-10 lg:size-18" />
-            <h2 className="text-xl">Spot {next} is free</h2>
+            <h2 className="text-card">Spot {next} is free</h2>
           </div>
           <p>
             Put down {money} to save your spot. Show up and get it back. If you don’t come, it goes to {fund}.
@@ -245,7 +246,7 @@ export function ReservePanel({
       )}
       {!view.canReserve && view.spot === "none" && (
         <>
-          <p className="text-xl font-bold tracking-tight">{event.cancelled ? CANCELLED[view.phase] : (CLOSED[view.phase] ?? "Every spot is taken.")}</p>
+          <p className="text-card font-bold tracking-tight">{event.cancelled ? CANCELLED[view.phase] : (CLOSED[view.phase] ?? "Every spot is taken.")}</p>
           {view.phase === "settled" && <Outcome {...{ data, money, fund }} />}
           {view.phase !== "open" && <Proof instance={instance} />}
           {view.phase === "open" && <p>If someone gives up their spot before {at(cutoff)}, it shows here.</p>}
@@ -318,7 +319,7 @@ function SaveButton({
       <Notice tone="problem">
         This browser can’t save a spot. Copy the link and open it in Safari or Chrome.
         <Button
-          look="quiet"
+          look="soft"
           size="medium"
           icon={Copy}
           className="mt-3"
@@ -330,7 +331,7 @@ function SaveButton({
     );
   }
   return (
-    <Button look={main ? "main" : "quiet"} icon={Fingerprint} className="w-full" onClick={onSave} busy={busy} disabled={!ready}>
+    <Button look={main ? "main" : "soft"} icon={Fingerprint} className="w-full" onClick={onSave} busy={busy} disabled={!ready}>
       {busy ? "Saving your spot" : `Save my spot, ${money}`}
     </Button>
   );

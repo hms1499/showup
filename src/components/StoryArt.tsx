@@ -12,11 +12,11 @@ export function StoryArt({ step, fund }: { step: "link" | "ticket" | "door" | "e
       {step === "ticket" && (
         <div className="flex items-center gap-3 rounded-control bg-floor p-3">
           <Chair state="marked" number={19} className="size-14 shrink-0" />
-          <p className="text-lg font-semibold tracking-tight">Spot 19 is yours</p>
+          <p className="text-card font-semibold tracking-tight">Spot 19 is yours</p>
         </div>
       )}
       {step === "door" && (
-        <div className="flex items-center gap-3 rounded-control bg-chair p-3 text-white">
+        <div className="flex items-center gap-3 rounded-control bg-ink p-3 text-white">
           <div className="shrink-0 rounded-control bg-floor p-1">
             <Chair state="here" number={19} className="size-14" />
           </div>

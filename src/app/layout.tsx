@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   openGraph: { siteName: "ShowUp", description },
 };
 
-export const viewport: Viewport = { themeColor: "#f0f7fc" };
+export const viewport: Viewport = { themeColor: "#f6f7f7" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

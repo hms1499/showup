@@ -57,14 +57,14 @@ export default async function Home() {
       <RecentEvents />
 
       <section className="page py-16 lg:py-22">
-        <h2 className="text-2xl">One event, from the link to the day after</h2>
+        <h2 className="text-section">One event, from the link to the day after</h2>
         <ol className="mt-8">
           {STORY.map(({ when, step, title, text }) => (
             <li key={when} className="grid grid-cols-[minmax(0,1fr)] items-center gap-x-7 gap-y-3 border-t border-line py-5 md:grid-cols-[8rem_minmax(0,18rem)_minmax(0,1fr)]">
               <span className="text-soft">{when}</span>
               <StoryArt step={step} fund={fund} />
               <div>
-                <h3 className="text-lg font-semibold tracking-tight">{title}</h3>
+                <h3 className="text-card font-semibold tracking-tight">{title}</h3>
                 <p className="mt-1 max-w-prose text-soft">{text}</p>
               </div>
             </li>
@@ -75,9 +75,9 @@ export default async function Home() {
 
       <section className="bg-canvas py-16 lg:py-22">
         <div className="page">
-          <h2 className="text-2xl">Every event draws its own room</h2>
-          <p className="mt-3 max-w-xl text-lg text-soft">
-            There’s no cover to design. The name and the number of spots decide the room and its color, and chairs fill
+          <h2 className="text-section">Every event draws its own room</h2>
+          <p className="mt-3 max-w-xl text-soft">
+            There’s no cover to design. The name and the number of spots decide the room, and chairs fill
             in as people sign up.
           </p>
         </div>
@@ -102,17 +102,17 @@ export default async function Home() {
       </section>
 
       <section className="page py-16 lg:py-22">
-        <h2 className="text-2xl">
+        <h2 className="text-section">
           <span className="block">Five ways a deposit ends.</span> <span className="block">None of them pays you.</span>
         </h2>
-        <p className="mt-3 max-w-xl text-lg text-soft">Each link opens the transaction on stellar.expert, a public explorer of the Stellar test network.</p>
+        <p className="mt-3 max-w-xl text-soft">Each link opens the transaction on stellar.expert, a public explorer of the Stellar test network.</p>
         <div className="mt-7">
           <DepositRules />
         </div>
         <div className="mt-16 grid gap-x-10 gap-y-8 md:grid-cols-3">
           {QUESTIONS.map(([question, answer]) => (
             <div key={question}>
-              <h3 className="text-lg font-semibold tracking-tight">{question}</h3>
+              <h3 className="text-card font-semibold tracking-tight">{question}</h3>
               <p className="mt-2 text-soft">{answer}</p>
             </div>
           ))}
@@ -122,10 +122,10 @@ export default async function Home() {
       <section className="bg-floor">
         <div className="page flex flex-col items-start gap-x-16 gap-y-6 py-14 md:flex-row md:items-center md:justify-between">
           <div>
-            <h2 className="text-2xl">Run a whole event in five minutes</h2>
-            <p className="mt-2 text-lg">You play both sides: the guest and the person at the door.</p>
+            <h2 className="text-section">Run a whole event in five minutes</h2>
+            <p className="mt-2">You play both sides: the guest and the person at the door.</p>
           </div>
-          <ButtonLink href="/demo" look="dark" className="min-h-14">Try the demo</ButtonLink>
+          <ButtonLink href="/demo" look="main">Try the demo</ButtonLink>
         </div>
       </section>
     </main>

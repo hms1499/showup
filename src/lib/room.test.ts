@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { type Furniture, type Place, planAudience, planRoom, ROOM_COLORS, viewBoxFor } from "./room";
+import { type Furniture, type Place, planAudience, planRoom, viewBoxFor } from "./room";
 
 const TITLES = ["Soroban Night Berlin", "Pottery for beginners", "Đêm nhạc ở Quận 3", "🎉", "x", "Rust & coffee"];
 const CAPACITIES = Array.from({ length: 200 }, (_, i) => i + 1);
@@ -48,9 +48,8 @@ describe("planRoom", () => {
     expect(planRoom("  Rust night ", 30)).toEqual(planRoom("Rust night", 30));
   });
 
-  test("uses every color and layout", () => {
+  test("uses every layout", () => {
     const rooms = Array.from({ length: 200 }, (_, i) => [planRoom(`Event ${i}`, 24), planRoom(`Event ${i}`, 8)]).flat();
-    expect(new Set(rooms.map((room) => room.color))).toEqual(new Set(ROOM_COLORS));
     expect(new Set(rooms.map((room) => room.layout))).toEqual(new Set(["circle", "long", "tables", "arcs", "rows"]));
   });
 });

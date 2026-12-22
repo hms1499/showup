@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
-import { describe, expect, test } from "vitest";
-import { ROOM_COLORS, ROOM_HEX } from "./room";
+import { expect, test } from "vitest";
+import { ROOM_HEX } from "./room";
 
 const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
 
@@ -15,32 +15,23 @@ function contrast(a: string, b: string): number {
   const [dark, bright] = [light(a), light(b)].sort((x, y) => x - y);
   return (bright + 0.05) / (dark + 0.05);
 }
-const token = (block: string, name: string) => block.match(new RegExp(`--${name}: (#[0-9a-f]{6})`))![1];
+const color = (name: string) => css.match(new RegExp(`--color-${name}: (#[0-9a-f]{6})`))![1];
 
-describe.each(ROOM_COLORS)("the %s room", (color) => {
-  const block = css.slice(css.indexOf(`[data-room="${color}"]`)).split("}")[0];
-  const room = (name: string) => token(block, `room-${name}`);
+test("text is readable", () => {
+  for (const text of ["ink", "soft", "alert"]) {
+    for (const behind of ["white", "canvas"]) expect(contrast(color(text), color(behind)), `${text} on ${behind}`).toBeGreaterThanOrEqual(4.5);
+  }
+  expect(contrast(color("soft"), color("line")), "a button that can’t be pressed").toBeGreaterThanOrEqual(4.5);
+  expect(contrast(color("white"), color("ink")), "the main button").toBeGreaterThanOrEqual(4.5);
+  expect(contrast(color("ink"), color("floor")), "a ticket").toBeGreaterThanOrEqual(4.5);
+});
 
-  test("keeps text readable", () => {
-    for (const text of [room("soft"), room("chair"), token(css, "color-ink"), token(css, "color-alert")]) {
-      for (const behind of [room("tint"), "#ffffff"]) expect(contrast(text, behind)).toBeGreaterThanOrEqual(4.5);
-    }
-    expect(contrast("#ffffff", room("chair"))).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(room("soft"), room("line")), "a button that can’t be pressed").toBeGreaterThanOrEqual(4.5);
-    expect(contrast(token(css, "color-ink"), room("floor"))).toBeGreaterThanOrEqual(4.5);
-  });
+test("chairs are visible, and yours stands out", () => {
+  expect(contrast(color("chair"), color("floor"))).toBeGreaterThanOrEqual(3);
+  expect(contrast(color("white"), color("mine"))).toBeGreaterThanOrEqual(4.5);
+  expect(contrast(color("mine"), color("floor"))).toBeGreaterThanOrEqual(2.9);
+});
 
-  test("keeps chairs and form borders visible", () => {
-    expect(contrast(room("chair"), room("floor"))).toBeGreaterThanOrEqual(3);
-    expect(contrast(token(css, "color-edge"), room("tint"))).toBeGreaterThanOrEqual(3);
-  });
-
-  test("has the same colors in a link preview, which has no stylesheet", () => {
-    expect(ROOM_HEX[color]).toEqual({ floor: room("floor"), stage: room("stage"), chair: room("chair") });
-  });
-
-  test("makes your chair stand out", () => {
-    expect(contrast("#ffffff", token(css, "color-mine"))).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(token(css, "color-mine"), room("floor"))).toBeGreaterThanOrEqual(2.9);
-  });
+test("a link preview, which has no stylesheet, has the same room", () => {
+  expect(ROOM_HEX).toEqual({ floor: color("floor"), stage: color("stage"), chair: color("chair") });
 });

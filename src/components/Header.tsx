@@ -10,7 +10,7 @@ import { useFollow } from "./focus";
 import { Logo } from "./Logo";
 
 const ITEM =
-  "inline-flex min-h-11 items-center gap-2 rounded-full px-4 font-semibold whitespace-nowrap transition-colors hover:bg-chair/8";
+  "inline-flex min-h-11 items-center gap-2 rounded-control px-4 font-semibold whitespace-nowrap transition-colors hover:bg-ink/6";
 
 export function Header() {
   const { me, signIn, signOut } = useAccount();

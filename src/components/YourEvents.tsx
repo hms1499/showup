@@ -21,7 +21,7 @@ export function YourEvents() {
   const follow = useFollow("your-events-result", me);
   return (
     <div className="page pt-2 pb-12 lg:pt-5">
-      <h1 className="text-3xl lg:text-4xl">Your events</h1>
+      <h1 className="text-page">Your events</h1>
       <div id="your-events-result" tabIndex={-1} className="mt-6 outline-none">
         {me === undefined ? (
           <Skeleton />
@@ -43,7 +43,7 @@ export function YourEvents() {
 function Say({ text, children }: { text: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col items-start gap-4">
-      <p className="text-lg text-soft">{text}</p>
+      <p className="text-soft">{text}</p>
       {children}
     </div>
   );
@@ -110,7 +110,7 @@ function Rows({ organizer }: { organizer: string }) {
             <CloudOff aria-hidden className="size-5 shrink-0" />
             We can’t load your events. Your connection or the Stellar test network isn’t answering.
           </p>
-          <Button look="quiet" size="medium" icon={RotateCw} onClick={retry}>Try again</Button>
+          <Button look="soft" size="medium" icon={RotateCw} onClick={retry}>Try again</Button>
         </div>
       )}
     </>
@@ -130,7 +130,7 @@ function Row({ found: { instance, id, event }, config, now }: { found: Organized
           <Room title={title} capacity={capacity} stateOf={() => "free"} label="" />
         </div>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-lg font-semibold">{title}</span>
+          <span className="block truncate font-semibold">{title}</span>
           <span className="block text-soft">{formatWhen(Number(starts_at), timezone)}</span>
           <span className="mt-1 flex flex-wrap gap-2">
             <Chip tone={tone}>{label}</Chip>

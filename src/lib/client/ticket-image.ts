@@ -1,4 +1,5 @@
 import { encode } from "uqr";
+import { ROOM_HEX } from "@/lib/room";
 
 /** A picture of the ticket that works at the door without signing in or a connection. */
 export async function saveTicketImage(ticket: {
@@ -14,8 +15,8 @@ export async function saveTicketImage(ticket: {
   const font = getComputedStyle(document.body).fontFamily;
   pen.fillStyle = "#fff";
   pen.fillRect(0, 0, 1080, 1600);
-  // The same stub as on the page: the event's floor, with the guest's chair on it.
-  pen.fillStyle = getComputedStyle(document.body).getPropertyValue("--room-floor");
+  // The same stub as on the page: the room's floor, with the guest's chair on it.
+  pen.fillStyle = ROOM_HEX.floor;
   pen.fillRect(0, 0, 1080, 480);
   pen.save();
   pen.translate(220, 235);

@@ -15,8 +15,8 @@ export default async function Page() {
   return (
     <main className="page grid flex-1 content-start items-start gap-x-16 gap-y-12 pt-6 pb-16 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:pt-12 lg:pb-22">
       <section className="flex flex-col items-start gap-6">
-        <h1 className="text-3xl lg:text-4xl">See a whole event in five minutes</h1>
-        <p className="max-w-prose text-lg text-soft">
+        <h1 className="text-page">See a whole event in five minutes</h1>
+        <p className="max-w-prose text-soft">
           Save a spot, give it up, check someone in, and see where a no-show’s deposit goes.
         </p>
         <ul className="flex flex-col gap-4">
@@ -31,7 +31,7 @@ export default async function Page() {
         <DemoStart />
       </section>
       <section className={CARD}>
-        <h2 className="text-xl">Or look at one that’s finished</h2>
+        <h2 className="text-card">Or look at one that’s finished</h2>
         {finished && (
           <>
             <div className="mt-4">
@@ -45,7 +45,7 @@ export default async function Page() {
             <p className="mt-3 text-soft">{finishedSummary(finished.seats.map(([, status]) => status))}</p>
           </>
         )}
-        <ButtonLink className="mt-4 w-full sm:w-auto" href={`/e/fast/${deployments.finishedDemo}`} look="quiet" size="medium">
+        <ButtonLink className="mt-4 w-full sm:w-auto" href={`/e/fast/${deployments.finishedDemo}`} look="soft" size="medium">
           Open the finished event
         </ButtonLink>
       </section>

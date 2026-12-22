@@ -1,24 +1,22 @@
-import { CircleAlert, CircleCheck, Info, LoaderCircle, type LucideIcon, TriangleAlert } from "lucide-react";
+import { ChevronDown, CircleAlert, CircleCheck, Info, LoaderCircle, type LucideIcon, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { type ComponentProps, type ReactNode, useId } from "react";
 import { formatHere, formatWhen } from "@/lib/time";
 
 const LOOKS = {
-  main: "bg-chair text-white hover:bg-chair-strong",
-  dark: "bg-ink text-white hover:bg-ink-raised",
-  quiet: "bg-white text-ink ring-1 ring-inset ring-edge hover:bg-canvas hover:ring-ink",
-  ghost: "text-chair hover:bg-chair/8",
+  main: "bg-ink text-white hover:bg-ink-raised",
+  soft: "bg-ink/9 text-ink hover:bg-ink/14",
   danger: "text-alert hover:bg-alert-tint",
 };
 const SIZES = {
-  large: "min-h-13 px-6 py-3 text-lg",
+  large: "min-h-13 px-6 py-3",
   medium: "min-h-11 px-4 py-2",
 };
 const SHAPE =
   "inline-flex items-center justify-center gap-2 rounded-control text-center font-semibold " +
-  "transition-[background-color,box-shadow,transform] duration-150 active:translate-y-px " +
-  "disabled:cursor-not-allowed disabled:bg-line disabled:text-soft disabled:ring-0 disabled:active:translate-y-0 " +
-  "aria-disabled:cursor-not-allowed aria-disabled:bg-line aria-disabled:text-soft aria-disabled:ring-0 aria-disabled:active:translate-y-0";
+  "transition-[background-color,scale] duration-150 active:scale-98 " +
+  "disabled:cursor-not-allowed disabled:bg-line disabled:text-soft disabled:active:scale-100 " +
+  "aria-disabled:cursor-not-allowed aria-disabled:bg-line aria-disabled:text-soft aria-disabled:active:scale-100";
 
 interface Look {
   look?: keyof typeof LOOKS;
@@ -59,10 +57,30 @@ export function ButtonLink({ look, size, icon: Icon, className, children, ...pro
 
 /** A link or small action beside text, still 44 px tall to touch. */
 export const TEXT_ACTION =
-  "inline-flex min-h-11 items-center gap-1.5 font-semibold text-chair underline-offset-4 hover:underline";
+  "inline-flex min-h-11 items-center gap-1.5 font-semibold text-ink underline-offset-4 hover:underline";
+
+/** Two or more ways to go, side by side. The chosen `CHOICE` has `aria-pressed="true"`. */
+export const CHOICE_BAR = "flex gap-1 rounded-control bg-ink/9 p-1";
+export const CHOICE =
+  "inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg px-3 font-semibold ring-inset " +
+  "transition-[background-color,box-shadow,scale] duration-300 ease-out active:scale-98 " +
+  "hover:bg-ink/6 aria-pressed:bg-white aria-pressed:ring-2 aria-pressed:ring-ink";
+
+/** A row that opens in place. */
+export function Fold({ title, open, children }: { title: string; open?: boolean; children: ReactNode }) {
+  return (
+    <details className="group fold" open={open}>
+      <summary className="flex min-h-11 items-center justify-between gap-3 font-semibold">
+        {title}
+        <ChevronDown aria-hidden className="size-5 shrink-0 transition-transform duration-300 ease-out group-open:rotate-180" />
+      </summary>
+      <div className="pb-3">{children}</div>
+    </details>
+  );
+}
 
 /** White on the canvas. Never put one inside another. */
-export const CARD = "rounded-card bg-white p-5 shadow-card ring-1 ring-line sm:p-6";
+export const CARD = "rounded-card bg-white p-5 ring-1 ring-line sm:p-6";
 
 export function Field({
   label,
@@ -91,8 +109,8 @@ export function Field({
       {children({
         id,
         className:
-          "min-h-12 w-full min-w-0 rounded-control border border-edge bg-white px-3.5 transition-colors " +
-          "hover:border-ink aria-invalid:border-alert aria-invalid:bg-alert-tint",
+          "min-h-13 w-full min-w-0 rounded-control border border-transparent bg-ink/6 px-3.5 transition-colors " +
+          "hover:bg-ink/9 focus:bg-white aria-invalid:border-alert aria-invalid:bg-alert-tint",
         "aria-invalid": Boolean(error),
         "aria-describedby": described || undefined,
       })}
@@ -112,8 +130,8 @@ export function Field({
 }
 
 const TONES = {
-  info: { box: "bg-canvas ring-line", mark: "text-chair", Icon: Info },
-  good: { box: "bg-canvas ring-line", mark: "text-chair", Icon: CircleCheck },
+  info: { box: "bg-canvas ring-line", mark: "text-ink", Icon: Info },
+  good: { box: "bg-canvas ring-line", mark: "text-ink", Icon: CircleCheck },
   warning: { box: "bg-warn-tint ring-warn/20", mark: "text-warn", Icon: TriangleAlert },
   problem: { box: "bg-alert-tint ring-alert/20", mark: "text-alert", Icon: CircleAlert },
 };

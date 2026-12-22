@@ -39,7 +39,7 @@ export function AccountCard({ address }: { address: string }) {
 
   return (
     <section id="your-account" tabIndex={-1} aria-labelledby="your-account-title" className={`${CARD} mb-8 flex flex-col gap-4`}>
-      <h2 id="your-account-title" className="text-xl">Your ShowUp account</h2>
+      <h2 id="your-account-title" className="text-card">Your ShowUp account</h2>
       <ShowUpAddress address={address} />
       <p className="font-semibold">Balance: {balance === undefined ? "…" : formatDollars(balance)}</p>
       {balance === 0n ? (
@@ -52,7 +52,7 @@ export function AccountCard({ address }: { address: string }) {
           <Field label="Amount in USDC" error={errors.amount}>
             {(control) => <input {...control} value={shown} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" autoComplete="off" />}
           </Field>
-          <Button type="submit" look="quiet" icon={Send} className="self-start" busy={action.busy} disabled={balance === undefined}>
+          <Button type="submit" look="soft" icon={Send} className="self-start" busy={action.busy} disabled={balance === undefined}>
             {action.busy ? "Sending" : "Send to my wallet"}
           </Button>
         </form>

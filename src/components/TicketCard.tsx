@@ -68,7 +68,7 @@ export function TicketCard({
       <div className="relative -mx-4 -mt-3.5 flex flex-wrap items-center gap-3 bg-floor p-4 pb-5 sm:-mx-6 sm:-mt-6 sm:px-5">
         <Chair state="marked" number={spot} className="size-20 shrink-0 sm:size-26" />
         <div className="min-w-0 flex-1 basis-40">
-          <h2 className="text-xl sm:text-2xl">Spot {spot} is yours</h2>
+          <h2 className="text-card">Spot {spot} is yours</h2>
           <p className="mt-1 truncate text-sm">{title}</p>
           <p className="text-sm">{when}</p>
         </div>
@@ -77,7 +77,7 @@ export function TicketCard({
         <span aria-hidden className="absolute -right-2.5 -bottom-2.5 size-5 rounded-full bg-canvas" />
       </div>
       <details className="group" open={nameOpen}>
-        <summary className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 font-semibold text-chair underline-offset-4 hover:underline">
+        <summary className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 font-semibold text-ink underline-offset-4 hover:underline">
           Add your name to this ticket
           <ChevronDown aria-hidden className="size-4 transition-transform group-open:rotate-180" />
         </summary>
@@ -99,15 +99,14 @@ export function TicketCard({
       {phoneLink ? (
         <>
           <p className="text-center">Scan this with your phone’s camera to open the ticket there.</p>
-          <Button look="quiet" size="medium" icon={QrIcon} onClick={() => show("")}>Show my ticket again</Button>
+          <Button look="soft" size="medium" icon={QrIcon} onClick={() => show("")}>Show my ticket again</Button>
         </>
       ) : (
         <div className="grid gap-2 lg:grid-cols-2">
           <Button
-            look="quiet"
+            look="soft"
             size="medium"
             icon={Download}
-            className="px-1! lg:gap-1.5 lg:whitespace-nowrap lg:text-sm lg:[&>svg]:size-4"
             onClick={() =>
               saveTicketImage({ code, title, when, spot }).then(
                 () => setProblem(""),
@@ -117,7 +116,7 @@ export function TicketCard({
           >
             Save ticket image
           </Button>
-          <Button look="quiet" size="medium" icon={Smartphone} className="px-1! whitespace-nowrap max-lg:hidden lg:gap-1.5 lg:text-sm lg:[&>svg]:size-4" onClick={openOnPhone}>
+          <Button look="soft" size="medium" icon={Smartphone} className="max-lg:hidden" onClick={openOnPhone}>
             Open on my phone
           </Button>
         </div>

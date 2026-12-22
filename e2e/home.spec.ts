@@ -31,18 +31,14 @@ test("everyone is seated at once when motion is reduced", async ({ page }) => {
   expect(await page.evaluate(() => document.getAnimations().filter((a) => a instanceof CSSAnimation).length)).toBe(0);
 });
 
-test("the number of spots carries over, and the room follows the name once it is typed", async ({ page }) => {
+test("the number of spots carries over, and the room follows the number once it is typed", async ({ page }) => {
   await page.goto("/new?spots=70");
   await expect(page.getByRole("textbox", { name: "Spots" })).toHaveValue("70");
   await expect(page.getByRole("img", { name: "A room with 70 spots" }).locator("[data-seat]")).toHaveCount(70);
-  const color = () => page.locator("[data-page-room]").getAttribute("data-page-room");
-  expect(await color()).toBe("sky");
   await page.getByLabel("Event name").fill("  Rust meetup ");
-  expect(await color()).toBe("sky");
   await page.getByRole("textbox", { name: "Spots" }).fill("12");
   await page.getByRole("textbox", { name: "Spots" }).blur();
   await expect(page.getByRole("img", { name: "A room with 12 spots" })).toBeVisible();
-  expect(await color()).toBe("mint");
 });
 
 test("a long name in the list of opened events doesn't widen the page", async ({ page }) => {

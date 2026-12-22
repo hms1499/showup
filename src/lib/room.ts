@@ -1,23 +1,14 @@
 /** Which room an event gets, and where its chairs stand. `Room.tsx` draws it. */
 
-// The order decides who gets what: moving one repaints events people already know.
-export const ROOM_COLORS = ["stone", "mint", "butter", "blush", "sky"] as const;
-export type RoomColor = (typeof ROOM_COLORS)[number];
 /** The same as in globals.css, for pictures drawn without a stylesheet. */
-export const ROOM_HEX: Record<RoomColor, { floor: string; stage: string; chair: string }> = {
-  stone: { floor: "#d9dee2", stage: "#eaedef", chair: "#33424e" },
-  mint: { floor: "#bfe3cf", stage: "#d6efe0", chair: "#1f5a41" },
-  butter: { floor: "#f7dc8a", stage: "#fbe9b5", chair: "#6b3f12" },
-  blush: { floor: "#f5c3cc", stage: "#f9d9df", chair: "#7e2440" },
-  sky: { floor: "#a9d5f2", stage: "#c6e4f7", chair: "#1e4668" },
-};
+export const ROOM_HEX = { floor: "#a9d5f2", stage: "#c6e4f7", chair: "#1e4668" };
 export type RoomLayout = "circle" | "long" | "tables" | "arcs" | "rows";
 /** A chair at scale 1 fits in a circle of radius 17. At angle 0 it faces up. */
 export interface Place { x: number; y: number; angle: number; scale: number }
 export type Furniture =
   | { kind: "round"; x: number; y: number; r: number }
   | { kind: "block"; x: number; y: number; width: number; height: number };
-export interface RoomPlan { color: RoomColor; layout: RoomLayout; places: Place[]; furniture: Furniture[] }
+export interface RoomPlan { layout: RoomLayout; places: Place[]; furniture: Furniture[] }
 
 type Arranged = Pick<RoomPlan, "places" | "furniture">;
 const LAYOUTS: Record<RoomLayout, (count: number) => Arranged> = { circle, long, tables, arcs, rows };
@@ -28,7 +19,7 @@ export function planRoom(title: string, capacity: number): RoomPlan {
   const fitting: RoomLayout[] =
     capacity <= 12 ? ["circle", "long"] : capacity <= 30 ? ["tables", "arcs", "rows"] : ["rows"];
   const layout = fitting[(seed >>> 8) % fitting.length];
-  return { color: ROOM_COLORS[seed % ROOM_COLORS.length], layout, ...LAYOUTS[layout](capacity) };
+  return { layout, ...LAYOUTS[layout](capacity) };
 }
 
 /** FNV-1a. */

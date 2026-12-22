@@ -2,7 +2,7 @@ import { Minus, Plus } from "lucide-react";
 import { Field } from "./ui";
 
 const STEP =
-  "grid place-items-center rounded-control transition-colors hover:bg-canvas " +
+  "grid size-13 place-items-center rounded-control transition-[background-color,scale] duration-150 active:scale-98 hover:bg-ink/6 " +
   "aria-disabled:cursor-not-allowed aria-disabled:text-soft/50 aria-disabled:hover:bg-transparent";
 
 /** A number of spots between − and +. Editable, the number is a field anyone can type in. */
@@ -22,12 +22,11 @@ export function Stepper({
 }) {
   const now = Number(value) || 0;
   const to = (next: number) => onChange(String(Math.min(max, Math.max(min, next))));
-  const size = editable ? "size-12" : "size-14";
   return (
     <Field label={label} hint={hint} error={error}>
       {(control) => (
-        <div className="flex items-center justify-between rounded-control bg-white ring-1 ring-edge has-aria-invalid:bg-alert-tint has-aria-invalid:ring-alert">
-          <button type="button" aria-label="Fewer spots" className={`${STEP} ${size}`} aria-disabled={now <= min} onClick={() => to(now - step)}>
+        <div className="flex items-center justify-between rounded-control bg-ink/6 has-aria-invalid:bg-alert-tint has-aria-invalid:ring-1 has-aria-invalid:ring-alert">
+          <button type="button" aria-label="Fewer spots" className={STEP} aria-disabled={now <= min} onClick={() => to(now - step)}>
             <Minus aria-hidden className="size-5" />
           </button>
           {editable ? (
@@ -38,12 +37,12 @@ export function Stepper({
               value={value}
               onChange={(event) => onChange(event.target.value)}
               {...control}
-              className="h-12 min-w-0 flex-1 bg-transparent text-center text-lg font-semibold tabular-nums"
+              className="h-13 min-w-0 flex-1 bg-transparent text-center font-semibold tabular-nums"
             />
           ) : (
-            <output id={control.id} className="min-w-24 text-center text-lg font-semibold tabular-nums">{value} spots</output>
+            <output id={control.id} className="min-w-24 text-center font-semibold tabular-nums">{value} spots</output>
           )}
-          <button type="button" aria-label="More spots" className={`${STEP} ${size}`} aria-disabled={now >= max} onClick={() => to(now + step)}>
+          <button type="button" aria-label="More spots" className={STEP} aria-disabled={now >= max} onClick={() => to(now + step)}>
             <Plus aria-hidden className="size-5" />
           </button>
         </div>

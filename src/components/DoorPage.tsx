@@ -12,7 +12,6 @@ import { contractIdFor, type Instance } from "@/lib/config";
 import { createDoorKey, type DoorKey, returningLabel, signDoor } from "@/lib/door";
 import { describe, graceEnds } from "@/lib/event-view";
 import { formatDollars } from "@/lib/money";
-import { planRoom } from "@/lib/room";
 import { ageLabel, formatWhen } from "@/lib/time";
 import { useAccount } from "./Account";
 import { Dead, EventLoading, EventMissing, EventOffline } from "./EventStates";
@@ -55,7 +54,7 @@ export function DoorPage({ instance, id }: Path) {
   if (!data || !ready) return <EventLoading />;
   const doorKey = loadDoorKey(data.event.door_key);
   const organizer = me === data.event.organizer;
-  if (!doorKey) return <NoKey {...{ instance, id, data, refresh, organizer, follow }} signedOut={me === null} />;
+  if (!doorKey) return <NoKey {...{ instance, id, refresh, organizer, follow }} signedOut={me === null} />;
   // A replaced key starts a new desk, because the old one signs with the old key.
   return <Desk key={String(doorKey.publicKey)} {...{ instance, id, data, refresh, offline, doorKey, organizer, follow }} />;
 }
@@ -80,16 +79,14 @@ function useNewDoorKey({ instance, id, refresh, follow }: Path & { refresh: () =
 }
 
 function NoKey({
-  instance, id, data, refresh, organizer, signedOut, follow,
-}: Path & { data: EventData; refresh: () => void; organizer: boolean; signedOut: boolean; follow: Follow }) {
+  instance, id, refresh, organizer, signedOut, follow,
+}: Path & { refresh: () => void; organizer: boolean; signedOut: boolean; follow: Follow }) {
   const { action, setUp } = useNewDoorKey({ instance, id, refresh, follow });
   const { signIn } = useAccount();
   const [problem, setProblem] = useState("");
   const [signingIn, setSigningIn] = useState(false);
   // The Sign in button goes away once signed in, so the keyboard moves to the page that replaces it.
   const followSignIn = useFollow("no-key", signedOut);
-  const { title, capacity } = data.event.input;
-  const color = planRoom(title, capacity).color;
   const back = <Link className={TEXT_ACTION} href={`/e/${instance}/${id}`}>Back to the event</Link>;
 
   if (!organizer) {
@@ -98,7 +95,6 @@ function NoKey({
         icon={KeyRound}
         title="This device can’t check people in"
         id="no-key"
-        color={color}
         action={
           <>
             {signedOut && (
@@ -132,7 +128,6 @@ function NoKey({
       icon={KeyRound}
       title="Set up this device"
       id="no-key"
-      color={color}
       action={
         <>
           <Button onClick={setUp} busy={action.busy}>{action.busy ? "Setting up" : "Set up this device"}</Button>
@@ -260,7 +255,6 @@ function Desk({
 
   return (
     <main
-      data-page-room={planRoom(event.input.title, event.input.capacity).color}
       className="page grid flex-1 content-start items-start gap-x-8 gap-y-5 pb-16 lg:grid-cols-2 lg:pt-2"
     >
       <div className="lg:col-span-2">
@@ -268,7 +262,7 @@ function Desk({
           <ArrowLeft aria-hidden className="size-4" />
           Back to the event
         </Link>
-        <h1 className="text-xl lg:text-3xl">{event.input.title}</h1>
+        <h1 className="text-card lg:text-section">{event.input.title}</h1>
       </div>
       {!view.canCheckIn && (
         <div className="lg:col-span-2">
@@ -289,7 +283,7 @@ function Desk({
           </div>
         )}
         {view.canCheckIn && camera !== "on" && (
-          <Button look="quiet" className="max-lg:hidden" icon={Camera} onClick={() => setCamera("on")}>
+          <Button look="soft" className="max-lg:hidden" icon={Camera} onClick={() => setCamera("on")}>
             Scan with this computer’s camera
           </Button>
         )}
@@ -299,11 +293,11 @@ function Desk({
             <div
               key={problem || newest?.address}
               className={`flex items-center gap-4 rounded-control p-3 ${
-                age >= 3_000 ? "border border-line bg-white" : refusal ? "bg-alert text-white" : "bg-chair text-white"
+                age >= 3_000 ? "border border-line bg-white" : refusal ? "bg-alert text-white" : "bg-ink text-white"
               }`}
             >
               {problem ? (
-                <strong className="text-lg">{problem}</strong>
+                <strong className="text-card">{problem}</strong>
               ) : (
                 newest && (
                   <>
@@ -311,7 +305,7 @@ function Desk({
                       <Chair state={newest.state === "failed" ? "taken" : "here"} number={newest.spot} lively className="size-20" />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-xl font-bold tracking-tight [overflow-wrap:anywhere] sm:text-2xl">
+                      <p className="text-card font-bold tracking-tight [overflow-wrap:anywhere] sm:text-section">
                         {newest.name || `Spot ${newest.spot}`} is here
                       </p>
                       <p className="mt-1 font-semibold">
@@ -338,7 +332,7 @@ function Desk({
                 {failed.length === 1 ? "1 deposit isn’t back yet: spot " : `${failed.length} deposits aren’t back yet: spots `}
                 {failed.map((item) => item.spot).join(", ")}.
               </p>
-              <Button look="quiet" size="medium" icon={RefreshCw} className="mt-3" onClick={() => {
+              <Button look="soft" size="medium" icon={RefreshCw} className="mt-3" onClick={() => {
                 document.getElementById("at-the-door")?.focus({ preventScroll: true });
                 failed.forEach(queue.add);
               }}>
@@ -350,7 +344,7 @@ function Desk({
         {/* The room fills up as people come in: beside the count on a phone, under it on a computer. */}
         <div className="flex items-center gap-5 lg:flex-col lg:items-stretch">
           <div className="lg:flex lg:flex-wrap lg:items-baseline lg:justify-between lg:gap-x-6">
-            <p className="text-2xl font-bold tracking-tight tabular-nums">{arrived.size} of {guests.length} arrived</p>
+            <p className="text-section font-bold tracking-tight tabular-nums">{arrived.size} of {guests.length} arrived</p>
             <p role="status" className="text-sm text-soft tabular-nums empty:sr-only max-lg:mt-1">{returningLabel(returning)}</p>
           </div>
           <div className="@container w-36 shrink-0 max-lg:order-first lg:w-full">
@@ -367,7 +361,7 @@ function Desk({
           {offline && <Notice tone="problem">Can’t reach the network. Keep this page open.</Notice>}
         </div>
         <Button
-          look="dark"
+          look="main"
           className="lg:hidden"
           icon={screen === "camera" ? List : ScanLine}
           onClick={() => {
@@ -384,9 +378,8 @@ function Desk({
         <GuestList {...{ guests, items, names, money }} closed={!view.canCheckIn} pending={pending} onTicket={take} />
         <div className="border-t border-line pt-3">
           <Button
-            look="ghost"
+            look="soft"
             size="medium"
-            className="-ml-4"
             icon={copied ? Check : UserPlus}
             onClick={() =>
               navigator.clipboard.writeText(doorLink(location.origin, instance, id, doorKey))
@@ -411,7 +404,7 @@ function ReplaceLink({ waiting, ...door }: Path & { refresh: () => void; follow:
   const { asking, question, opener, ask, keep } = useQuestion();
   if (!asking) {
     return (
-      <Button ref={opener} look="ghost" size="medium" className="-ml-4" icon={RefreshCw} onClick={ask}>
+      <Button ref={opener} look="soft" size="medium" className="mt-3" icon={RefreshCw} onClick={ask}>
         Replace the door link
       </Button>
     );
@@ -419,8 +412,8 @@ function ReplaceLink({ waiting, ...door }: Path & { refresh: () => void; follow:
   return (
     <div className="mt-3 flex flex-col gap-3">
       <p ref={question} tabIndex={-1}>Replace the door link? Links you sent before stop working, and your helpers need the new one.</p>
-      <Button look="dark" size="medium" onClick={setUp} busy={action.busy} disabled={waiting}>Replace the door link</Button>
-      <Button look="quiet" size="medium" onClick={keep} disabled={action.busy}>Keep the current link</Button>
+      <Button look="main" size="medium" onClick={setUp} busy={action.busy} disabled={waiting}>Replace the door link</Button>
+      <Button look="soft" size="medium" onClick={keep} disabled={action.busy}>Keep the current link</Button>
       <p role="status" className={action.state === "failed" ? "font-semibold text-alert" : "text-sm text-soft"}>
         {action.state === "failed"
           ? action.message

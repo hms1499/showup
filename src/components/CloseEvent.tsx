@@ -47,7 +47,7 @@ export function CloseEvent({
 
   return (
     <div id="close-event" className={`${CARD} flex flex-col items-start gap-4`}>
-      <h2 className="text-xl">{settling ? "Close this event" : "Return the deposits"}</h2>
+      <h2 className="text-card">{settling ? "Close this event" : "Return the deposits"}</h2>
       <p className="max-w-prose text-soft">
         {settling
           ? `${several ? `${event.held} guests weren’t` : "1 guest wasn’t"} checked in. Closing the event sends their ${total} to ${fund}. Anyone can do this.`
