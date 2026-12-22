@@ -22,7 +22,7 @@ test("pages anyone can open", async ({ page }) => {
   const pages: [string, string | RegExp][] = [
     ["/", "Spots at your event"],
     ["/new", "What guests will see"],
-    ["/demo", "Start the demo"],
+    ["/demo", "Make my account"],
     ["/design", "Design system"],
     ["/events", "Sign in to see the events you’ve created."],
     [`/e/fast/${deployments.finishedDemo}`, "This event is over."],

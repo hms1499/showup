@@ -1,4 +1,4 @@
-import { Clock, Eye, Users } from "lucide-react";
+import { Clock, Eye, Users, Wallet } from "lucide-react";
 import type { Metadata } from "next";
 import { DemoStart } from "@/components/DemoStart";
 import { Room, type SeatState } from "@/components/Room";
@@ -26,6 +26,7 @@ export default async function Page() {
             and a half after that.
           </Fact>
           <Fact icon={Eye}>Everything else is what real events use, on the Stellar test network.</Fact>
+          <Fact icon={Wallet}>You need $5 in testnet USDC first. Getting it takes a few minutes, before the clock starts.</Fact>
         </ul>
         <DemoStart />
       </section>

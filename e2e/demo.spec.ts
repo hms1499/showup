@@ -1,10 +1,13 @@
 import deployments from "../deployments.json" with { type: "json" };
-import { expect, openList, test } from "./fixtures";
+import { expect, openList, test, topUp } from "./fixtures";
 
 test("one person runs the whole demo", async ({ person }) => {
   test.setTimeout(600_000);
   const { page } = await person();
   await page.goto("/demo");
+  await expect(page.getByRole("button", { name: "Start the demo" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Make my account" }).click();
+  await topUp(page, 50_000_000n, "Start the demo");
   await page.getByRole("button", { name: "Start the demo" }).click();
   await expect(page).toHaveURL(/\/e\/fast\/\d+$/, { timeout: 90_000 });
   const guide = page.getByRole("region", { name: "Demo guide" });
