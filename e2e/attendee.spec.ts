@@ -217,6 +217,17 @@ test("the event's name is there before the ledger answers", async ({ page, makeE
   await expect(page.getByRole("heading", { level: 1, name: "Rust meetup" })).toBeVisible({ timeout: 10_000 });
 });
 
+test("an open event says where a deposit goes, whatever its name", async ({ page, makeEvent }) => {
+  const title = "x".repeat(80);
+  const event = await makeEvent({ title });
+  await page.setViewportSize({ width: 390, height: 664 });
+  await page.goto(event.path);
+  await expect(page.getByText("You show up, you give up the spot in time, the event is cancelled, or nobody at all is checked in.")).toBeVisible();
+  await expect(page.getByText("To Demo Community Fund (simulated)", { exact: true })).toBeVisible();
+  await expect(page.getByText("You don’t come.")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});
+
 test("a place that is a link can be opened", async ({ page, makeEvent }) => {
   const event = await makeEvent({ place: "https://meet.example.com/rooftop" });
   await page.goto(event.path);

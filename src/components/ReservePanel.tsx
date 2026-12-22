@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, Copy, Fingerprint, Undo2 } from "lucide-react";
+import { Copy, Fingerprint, Undo2 } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { showup } from "@/lib/client/showup";
@@ -17,7 +17,7 @@ import { Proof } from "./Proof";
 import { Chair } from "./Room";
 import { TicketCard } from "./TicketCard";
 import { useBalance } from "./useBalance";
-import { Button, CARD, Notice, TEXT_ACTION } from "./ui";
+import { Button, CARD, Fold, Notice, TEXT_ACTION } from "./ui";
 import { useAction } from "./useAction";
 import type { EventData } from "./useEvent";
 
@@ -147,7 +147,7 @@ export function ReservePanel({
             {view.forfeitsAt ? ` After that, your ${money} goes to ${fund}.` : ""}
           </Notice>
         ) : (
-          <p className="text-soft">Show this at the door and get your {money} back.</p>
+          <p className="text-center">Show this at the door and get your {money} back.</p>
         )}
         </TicketCard>
         {status}
@@ -179,7 +179,7 @@ export function ReservePanel({
     <Panel>
       {view.spot === "returned" && (
         <div className="flex flex-col gap-4">
-          <div className="-mx-4 -mt-3.5 flex items-center gap-3 bg-floor p-4 sm:-mx-6 sm:-mt-6 sm:px-5">
+          <div className="-mx-5 -mt-5 flex items-center gap-3 bg-floor p-4 sm:-mx-6 sm:-mt-6 sm:px-5">
             <Chair state={mine?.status.tag === "CheckedIn" ? "arrived" : mine?.status.tag === "GaveUp" ? "free" : "marked"} className="size-20 shrink-0 sm:size-26" />
             <h2 className="text-card">{money} returned to you</h2>
           </div>
@@ -207,7 +207,7 @@ export function ReservePanel({
       {view.canReserve && next && (
         <>
           <div className="flex items-center gap-4">
-            <Chair state="marked" number={next} className="size-7 shrink-0 rounded-control bg-floor sm:size-10 lg:size-18" />
+            <Chair state="marked" number={next} className="size-14 shrink-0 rounded-control bg-floor lg:size-18" />
             <h2 className="text-card">Spot {next} is free</h2>
           </div>
           <p>
@@ -216,32 +216,30 @@ export function ReservePanel({
           {lastCall && <Notice tone="warning">This spot can’t be given up. It’s too close to the start.</Notice>}
           {status}
           {showFunding && <AddUsdc address={me} needed={deposit} balance={balance} takeFocus={fundingFocus} onFocused={() => setFundingFocus(false)} />}
-          <div className="flex flex-col gap-1.5">
-            {me !== undefined && (
-              <p className="text-sm leading-snug text-soft">
-                {me
-                  ? `Your phone asks once, to put down ${money}.`
-                  : returning
-                    ? `Your phone asks twice: once to sign in, then to put down ${money}.`
-                    : `Your phone asks twice: once to make your account, then to put down ${money}.`}
-              </p>
+          <SaveButton main={!view.isOrganizer} busy={action.busy} ready={known && (!me || funded || (view.isOrganizer && !askedToFund))} money={money} onSave={() => save(enter)} />
+          <p className="text-sm text-soft">
+            {me !== undefined && (me
+              ? `Your phone asks once, to put down ${money}. `
+              : returning
+                ? `Your phone asks twice: once to sign in, then to put down ${money}. `
+                : `Your phone asks twice: once to make your account, then to put down ${money}. `)}
+            The deposit is paid in testnet USDC from your ShowUp account.
+          </p>
+          <div className="mt-1 divide-y divide-line border-t border-line *:py-1 [&>:last-child]:pb-0">
+            {known && !me && !action.busy && (
+              <div><AccountChoice returning={returning} busy={action.busy} onOther={() => save(otherWay)} /></div>
             )}
-            <SaveButton main={!view.isOrganizer} busy={action.busy} ready={known && (!me || funded || (view.isOrganizer && !askedToFund))} money={money} onSave={() => save(enter)} />
+            <div>
+              <Fold title="What’s a passkey account?">
+                <p className="text-sm text-soft">
+                  There’s no password. Your phone’s screen lock, like Face ID, a fingerprint or a PIN, is your account. If your
+                  passkeys sync, as with iCloud Keychain or Google Password Manager, you can sign in on your other devices too.
+                  If they don’t, a lost phone means a lost account.
+                </p>
+              </Fold>
+            </div>
+            {!lastCall && <p className="pt-3! text-sm text-soft">Change of plans? You can give up your spot until {at(cutoff)}.</p>}
           </div>
-          <p className="text-sm text-soft">The deposit is paid in testnet USDC from your ShowUp account.</p>
-          {known && !me && !action.busy && <AccountChoice returning={returning} busy={action.busy} onOther={() => save(otherWay)} />}
-          <details className="group text-sm text-soft">
-            <summary className={`${TEXT_ACTION} text-sm`}>
-              What’s a passkey account?
-              <ChevronDown aria-hidden className="size-4 transition-transform group-open:rotate-180" />
-            </summary>
-            <p className="pb-2">
-              There’s no password. Your phone’s screen lock, like Face ID, a fingerprint or a PIN, is your account. If your
-              passkeys sync, as with iCloud Keychain or Google Password Manager, you can sign in on your other devices too.
-              If they don’t, a lost phone means a lost account.
-            </p>
-          </details>
-          {!lastCall && <p className="text-sm text-soft">Change of plans? You can give up your spot until {at(cutoff)}.</p>}
         </>
       )}
       {!view.canReserve && view.spot === "none" && (
@@ -289,7 +287,7 @@ function Panel({ children, issuing = false, onIssued }: { children: React.ReactN
       id="your-spot"
       tabIndex={-1}
       aria-label="Your spot"
-      className={`${CARD} flex flex-col gap-3 overflow-hidden max-sm:gap-1.5 max-sm:p-4 max-sm:pt-3.5 lg:gap-4 ${issuing ? "animate-issue" : ""}`}
+      className={`${CARD} flex flex-col gap-3 overflow-hidden lg:gap-4 ${issuing ? "animate-issue" : ""}`}
       onAnimationEnd={(e) => e.target === e.currentTarget && onIssued?.()}
       // React has no onAnimationCancel. A page Next hides mid-way would otherwise play it again when shown.
       ref={(el) => {

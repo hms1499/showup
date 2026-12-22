@@ -1,13 +1,13 @@
 "use client";
 
-import { ChevronDown, Download, QrCode as QrIcon, Smartphone } from "lucide-react";
+import { Download, QrCode as QrIcon, Smartphone } from "lucide-react";
 import { type ReactNode, useRef, useState } from "react";
 import { saveTicketImage } from "@/lib/client/ticket-image";
 import type { Instance } from "@/lib/config";
 import { encodeTicket, MAX_NICKNAME } from "@/lib/ticket";
 import { QrCode } from "./QrCode";
 import { Chair } from "./Room";
-import { Button, Field } from "./ui";
+import { Button, Field, Fold } from "./ui";
 
 const NICKNAME = "showup:nickname";
 
@@ -65,7 +65,7 @@ export function TicketCard({
   return (
     <div className="flex flex-col gap-4">
       {/* The stub runs to the card's edges and tears off along the dashes. */}
-      <div className="relative -mx-4 -mt-3.5 flex flex-wrap items-center gap-3 bg-floor p-4 pb-5 sm:-mx-6 sm:-mt-6 sm:px-5">
+      <div className="relative -mx-5 -mt-5 flex flex-wrap items-center gap-3 bg-floor p-4 pb-5 sm:-mx-6 sm:-mt-6 sm:px-5">
         <Chair state="marked" number={spot} className="size-20 shrink-0 sm:size-26" />
         <div className="min-w-0 flex-1 basis-40">
           <h2 className="text-card">Spot {spot} is yours</h2>
@@ -76,19 +76,6 @@ export function TicketCard({
         <span aria-hidden className="absolute -bottom-2.5 -left-2.5 size-5 rounded-full bg-canvas" />
         <span aria-hidden className="absolute -right-2.5 -bottom-2.5 size-5 rounded-full bg-canvas" />
       </div>
-      <details className="group" open={nameOpen}>
-        <summary className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 font-semibold text-ink underline-offset-4 hover:underline">
-          Add your name to this ticket
-          <ChevronDown aria-hidden className="size-4 transition-transform group-open:rotate-180" />
-        </summary>
-        <div className="pb-2">
-          <Field label="Name on your ticket (optional)" hint="Only the person scanning it sees this. It isn’t stored online.">
-            {(control) => (
-              <input {...control} value={nickname} maxLength={MAX_NICKNAME} autoComplete="nickname" onChange={(e) => rename(e.target.value)} />
-            )}
-          </Field>
-        </div>
-      </details>
       <div ref={shown} tabIndex={-1} className="mx-auto w-full max-w-72 [@media(max-height:700px)]:max-w-64" data-testid="phone-link" data-link={phoneLink}>
         {phoneLink ? (
           <QrCode text={phoneLink} label="Code that opens this ticket on your phone" />
@@ -96,11 +83,10 @@ export function TicketCard({
           <QrCode text={code} label={`Ticket code for spot ${spot}`} />
         )}
       </div>
+      {phoneLink && <p className="text-center">Scan this with your phone’s camera to open the ticket there.</p>}
+      {children}
       {phoneLink ? (
-        <>
-          <p className="text-center">Scan this with your phone’s camera to open the ticket there.</p>
-          <Button look="soft" size="medium" icon={QrIcon} onClick={() => show("")}>Show my ticket again</Button>
-        </>
+        <Button look="soft" size="medium" icon={QrIcon} onClick={() => show("")}>Show my ticket again</Button>
       ) : (
         <div className="grid gap-2 lg:grid-cols-2">
           <Button
@@ -122,7 +108,15 @@ export function TicketCard({
         </div>
       )}
       <p role="status" className="text-sm font-semibold text-alert empty:sr-only">{problem}</p>
-      {children}
+      <div className="border-t border-line pt-2">
+        <Fold title="Add your name to this ticket" open={nameOpen}>
+          <Field label="Name on your ticket (optional)" hint="Only the person scanning it sees this. It isn’t stored online.">
+            {(control) => (
+              <input {...control} value={nickname} maxLength={MAX_NICKNAME} autoComplete="nickname" onChange={(e) => rename(e.target.value)} />
+            )}
+          </Field>
+        </Fold>
+      </div>
     </div>
   );
 }

@@ -173,20 +173,17 @@ function Loaded({
 /** Every way a guest's deposit can go, in plain sight. */
 function Outcomes({ money, fund }: { money: string; fund: string }) {
   const rows = [
-    ["You show up", "Back to you at the door, within seconds"],
-    ["You give up the spot in time", "Back to you"],
-    ["The event is cancelled", "Back to you"],
-    ["Nobody at all is checked in", "Back to you"],
-    ["You don’t come", `To ${fund}`],
+    ["Back to you", "You show up, you give up the spot in time, the event is cancelled, or nobody at all is checked in."],
+    [`To ${fund}`, "You don’t come."],
   ];
   return (
     <section>
-      <h2 className="border-b border-line pb-2.5 text-base font-semibold tracking-normal text-soft">Where a {money} deposit goes</h2>
-      <dl>
-        {rows.map(([when, where]) => (
-          <div key={when} className="grid gap-x-5 border-b border-line py-2.5 sm:grid-cols-2">
-            <dt className="font-semibold">{when}</dt>
-            <dd className="text-soft">{where}</dd>
+      <h2 className="text-card">Where a {money} deposit goes</h2>
+      <dl className="mt-3 border-t border-line">
+        {rows.map(([where, when]) => (
+          <div key={where} className="grid gap-x-5 gap-y-0.5 border-b border-line py-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+            <dt className="font-semibold">{where}</dt>
+            <dd className="text-soft">{when}</dd>
           </div>
         ))}
       </dl>
