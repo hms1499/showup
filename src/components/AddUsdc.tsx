@@ -30,19 +30,23 @@ export function ShowUpAddress({ address }: { address: string }) {
 }
 
 /** Shown while an account holds less than it needs. Real people fund it themselves, from their own wallet. */
-export function AddUsdc({ address, needed, balance, takeFocus = false }: {
+export function AddUsdc({ address, needed, balance, takeFocus = false, onFocused }: {
   address: string;
   needed: bigint;
   balance: bigint | undefined;
-  /** Set when a press made this appear: the button it replaces went quiet, so the keyboard comes here. */
+  /** Set by the press that made this appear: the button it replaces went quiet, so the keyboard comes here. */
   takeFocus?: boolean;
+  /** Clears `takeFocus`, so a later appearance, after a slow balance read say, leaves the keyboard alone. */
+  onFocused?: () => void;
 }) {
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
+    if (!takeFocus) return;
     const active = document.activeElement;
     // Someone who has moved on in the meantime isn't pulled back.
-    if (takeFocus && (active === document.body || (active as HTMLButtonElement | null)?.disabled)) heading.current?.focus();
-  }, [takeFocus]);
+    if (active === document.body || (active as HTMLButtonElement | null)?.disabled) heading.current?.focus();
+    onFocused?.();
+  }, [takeFocus, onFocused]);
   return (
     <div className="flex flex-col gap-3 rounded-control bg-canvas p-4 ring-1 ring-line">
       <h2 ref={heading} tabIndex={-1} className="text-lg">Add USDC to your ShowUp account</h2>

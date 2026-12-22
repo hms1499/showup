@@ -60,6 +60,8 @@ export function ReservePanel({
   const funded = balance !== undefined && balance >= deposit;
   // Organizers need no USDC, so they see where to send it only once they press Save for themselves.
   const [askedToFund, setAskedToFund] = useState(false);
+  // Only the press that asked for USDC takes the keyboard to the panel, and only once.
+  const [fundingFocus, setFundingFocus] = useState(false);
   const showFunding = !!me && balance !== undefined && !funded && (!view.isOrganizer || askedToFund);
 
   const statusOf = async () => (who.current ? (await api.reservation(id, who.current))?.status.tag : undefined);
@@ -78,6 +80,7 @@ export function ReservePanel({
         const ask = { fresh, organizer: view.isOrganizer, asked: askedToFund, deposit };
         if (asksForUsdc({ ...ask, balance: await api.balance(who.current) })) {
           setAskedToFund(true);
+          setFundingFocus(true);
           return;
         }
         setStep(`Confirm the ${money} deposit with your device’s screen lock. It then takes about 10 seconds.`);
@@ -211,7 +214,7 @@ export function ReservePanel({
           </p>
           {lastCall && <Notice tone="warning">This spot can’t be given up. It’s too close to the start.</Notice>}
           {status}
-          {showFunding && <AddUsdc address={me} needed={deposit} balance={balance} takeFocus={askedToFund} />}
+          {showFunding && <AddUsdc address={me} needed={deposit} balance={balance} takeFocus={fundingFocus} onFocused={() => setFundingFocus(false)} />}
           <div className="flex flex-col gap-1.5">
             {me !== undefined && (
               <p className="text-sm leading-snug text-soft">
