@@ -142,12 +142,3 @@ export function viewBoxFor(plan: RoomPlan, capacity: number): string {
   const top = Math.min(Math.max((y0 + y1) / 2 - side / 2, 0), 400 - side);
   return `${round(left)} ${round(top)} ${round(side)} ${round(side)}`;
 }
-
-/** The home page's room: the headline stands on the stage and everyone faces it. */
-export function planAudience(count: number, size: "wide" | "narrow") {
-  const hall: Hall =
-    size === "wide"
-      ? { stage: { x: 640, y: -150, r: 650 }, width: 1280, height: 800, top: 190, largest: 1.9 }
-      : { stage: { x: 195, y: -420, r: 452 }, width: 390, height: 360, top: 0, largest: 1.1 };
-  return { width: hall.width, height: hall.height, stage: hall.stage, places: curved(count, hall) };
-}

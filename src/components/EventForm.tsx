@@ -251,7 +251,6 @@ export function EventForm() {
                 min={1}
                 max={200}
                 step={1}
-                editable
                 onChange={(value) => set("capacity")({ target: { value } })}
               />
               <Field row label="Deposit in dollars" hint="$1 to $20 in test money" error={errors.deposit}>

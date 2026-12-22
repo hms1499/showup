@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { type Furniture, type Place, planAudience, planRoom, viewBoxFor } from "./room";
+import { type Furniture, type Place, planRoom, viewBoxFor } from "./room";
 
 const TITLES = ["Soroban Night Berlin", "Pottery for beginners", "Đêm nhạc ở Quận 3", "🎉", "x", "Rust & coffee"];
 const CAPACITIES = Array.from({ length: 200 }, (_, i) => i + 1);
@@ -51,20 +51,6 @@ describe("planRoom", () => {
   test("uses every layout", () => {
     const rooms = Array.from({ length: 200 }, (_, i) => [planRoom(`Event ${i}`, 24), planRoom(`Event ${i}`, 8)]).flat();
     expect(new Set(rooms.map((room) => room.layout))).toEqual(new Set(["circle", "long", "tables", "arcs", "rows"]));
-  });
-});
-
-describe.each(["wide", "narrow"] as const)("planAudience, %s", (size) => {
-  test.each([10, 50, 70, 200])("seats %i people around the stage", (count) => {
-    const { width, height, stage, places } = planAudience(count, size);
-    expect(places).toHaveLength(count);
-    expect(closest(places)).toBeGreaterThanOrEqual(27);
-    for (const { x, y, scale } of places) {
-      expect(x - 17 * scale).toBeGreaterThanOrEqual(0);
-      expect(x + 17 * scale).toBeLessThanOrEqual(width);
-      expect(y + 17 * scale).toBeLessThanOrEqual(height);
-      expect(Math.hypot(x - stage.x, y - stage.y) - stage.r).toBeGreaterThanOrEqual(17 * scale);
-    }
   });
 });
 

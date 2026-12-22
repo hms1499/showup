@@ -1,34 +1,44 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 
-const chairs = "[data-audience]:visible [data-seat]";
+const amounts = (page: Page) => page.getByRole("group", { name: "Where the deposits are" });
+const step = (page: Page, title: string) => page.getByRole("heading", { name: title });
+const toMiddle = (heading: Locator) => heading.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
 
-test("the room has as many chairs as the event has spots", async ({ page }) => {
+for (const motion of ["no-preference", "reduce"] as const) {
+  test(`the room and the amounts follow the story, motion ${motion}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: motion });
+    await page.goto("/");
+    await expect(page.getByRole("main").getByRole("link", { name: "Create event" }).first()).toHaveAttribute("href", "/new");
+    await expect(amounts(page)).toHaveText("Held$10Back to guests$95To the fund$0To you$0");
+    await expect(page.locator('[data-story] [data-seat="here"]')).toHaveCount(18);
+
+    await toMiddle(step(page, "You share one link."));
+    await expect(amounts(page)).toHaveText("Held$0Back to guests$0To the fund$0To you$0");
+    await expect(page.locator('[data-story] [data-seat="free"]')).toHaveCount(25);
+    await toMiddle(step(page, "Two chairs stayed empty."));
+    await expect(amounts(page)).toHaveText("Held$0Back to guests$95To the fund$10To you$0");
+    await expect(amounts(page)).toBeInViewport();
+  });
+}
+
+test("the room matches the step on screen after a look at another page", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator(chairs)).toHaveCount(50);
-  const more = page.getByRole("button", { name: "More spots" });
-  // The first press can come before the page listens.
-  await expect(async () => {
-    await more.click();
-    await expect(page.getByText("60 spots", { exact: true })).toBeVisible({ timeout: 500 });
-  }).toPass();
-  await more.click();
-  await expect(page.getByText("70 spots", { exact: true })).toBeVisible();
-  await expect(page.locator(chairs)).toHaveCount(70);
-  await expect(page.getByRole("main").getByRole("link", { name: "Create event" }).first()).toHaveAttribute("href", "/new?spots=70");
-
-  const fewer = page.getByRole("button", { name: "Fewer spots" });
-  for (let i = 0; i < 6; i++) await fewer.click();
-  await expect(page.getByText("10 spots", { exact: true })).toBeVisible();
-  await expect(fewer).toBeDisabled();
-  await page.waitForTimeout(100); // A browser takes the focus away a frame later.
-  await expect(fewer).toBeFocused();
+  await toMiddle(step(page, "A guest puts down $5 and gets spot 19."));
+  await expect(amounts(page)).toHaveText("Held$105Back to guests$0To the fund$0To you$0");
+  await page.getByRole("contentinfo").getByRole("link", { name: "Demo" }).click();
+  await expect(page.getByRole("heading", { name: "See a whole event in five minutes" })).toBeVisible();
+  await page.goBack();
+  await toMiddle(step(page, "You scan the ticket, and the $5 goes back."));
+  await expect(amounts(page)).toHaveText("Held$10Back to guests$95To the fund$0To you$0");
 });
 
-test("everyone is seated at once when motion is reduced", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
+test("the headline keeps its three lines", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator(chairs)).toHaveCount(50);
-  expect(await page.evaluate(() => document.getAnimations().filter((a) => a instanceof CSSAnimation).length)).toBe(0);
+  for (const width of [390, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    const lines = await page.getByRole("heading", { level: 1 }).evaluate((el) => Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight)));
+    expect(lines, `at ${width}`).toBe(3);
+  }
 });
 
 test("the number of spots carries over, and the room follows the number once it is typed", async ({ page }) => {

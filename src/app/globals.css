@@ -159,6 +159,7 @@
   ::before,
   ::after {
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
     animation: none !important;
   }
   /* On its own: a browser that doesn't know it would drop the whole rule above. */

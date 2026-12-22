@@ -20,11 +20,3 @@ export async function finishedRoom(): Promise<{ title: string; capacity: number;
   const seats = pages.flatMap((page) => page.result.unwrap()).map(([spot, , status]): [number, string] => [spot, status.tag]);
   return { title, capacity, seats };
 }
-
-/** The fund the example event's missing deposits go to. */
-export async function firstFundName(): Promise<string> {
-  "use cache";
-  cacheLife("days");
-  const { result } = await client().get_config();
-  return result.funds[0].name;
-}

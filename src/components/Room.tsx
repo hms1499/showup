@@ -1,4 +1,4 @@
-import { type Furniture, type Place, planAudience, planRoom, viewBoxFor } from "@/lib/room";
+import { type Furniture, type Place, planRoom, viewBoxFor } from "@/lib/room";
 
 export type SeatState = "free" | "taken" | "marked" | "here" | "arrived";
 
@@ -127,19 +127,37 @@ export function Room({
   );
 }
 
-/** A full house for the home page. Two drawings, because a phone has no room beside the headline. */
-export function Audience({ count, size, className }: { count: number; size: "wide" | "narrow"; className: string }) {
-  const { width, height, stage, places } = planAudience(count, size);
+/**
+ * A room whose chairs change as someone scrolls. Every state is drawn at once and
+ * fades in or out, chair by chair. It only illustrates the words beside it.
+ */
+export function MovingRoom({
+  title, capacity, stateOf, className,
+}: {
+  title: string;
+  capacity: number;
+  stateOf: (spot: number) => SeatState;
+  className: string;
+}) {
+  const { places, furniture } = planRoom(title, capacity);
   return (
-    <svg aria-hidden viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="xMidYMin meet" className={className}>
-      <circle cx={stage.x} cy={stage.y} r={stage.r} className="fill-stage" />
+    <svg aria-hidden viewBox="0 0 400 400" className={`block ${className}`}>
+      {furniture.map((item, i) => <Piece key={i} item={item} />)}
       {places.map((place, i) => {
-        // Most people came, a few chairs wait, and one is yours.
-        const mixed = (i * 37 + 13) % 100;
-        const state: SeatState = i === 7 ? "marked" : mixed < 76 ? "here" : mixed < 85 ? "taken" : "free";
+        const spot = i + 1;
+        const state = stateOf(spot);
+        const seated = state === "here" || state === "arrived";
+        const yours = state === "marked" || state === "arrived";
+        const layer = (on: boolean) => ({
+          className: `transition-[opacity,translate] duration-300 ease-out ${on ? "" : "opacity-0"}`,
+          style: { transitionDelay: `${((i * 11) % capacity) * 12}ms` },
+        });
         return (
-          <g key={i} data-seat={state} className="chair-place" style={at(place)}>
-            <ChairShape state={state} spot={i + 1} delay={150 + ((i * 11) % 50) * 18} />
+          <g key={spot} data-seat={state} style={at(place)}>
+            <g {...layer(state === "free")}><ChairShape state="free" spot={spot} /></g>
+            <g {...layer(state !== "free" && !yours)}><ChairShape state="taken" spot={spot} /></g>
+            <g {...layer(yours)}><ChairShape state="marked" spot={spot} /></g>
+            <g {...layer(seated)}><Person spot={spot} /></g>
           </g>
         );
       })}

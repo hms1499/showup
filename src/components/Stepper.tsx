@@ -5,9 +5,9 @@ const STEP =
   "grid size-13 place-items-center rounded-control transition-[background-color,scale] duration-150 active:scale-98 hover:bg-ink/6 " +
   "aria-disabled:cursor-not-allowed aria-disabled:text-soft/50 aria-disabled:hover:bg-transparent";
 
-/** A number of spots between − and +. Editable, the number is a field anyone can type in. */
+/** A number of spots between − and +, in a field anyone can type in. */
 export function Stepper({
-  label, hint, error, row, name, value, min, max, step, editable = false, onChange,
+  label, hint, error, row, name, value, min, max, step, onChange,
 }: {
   label: string;
   hint?: string;
@@ -18,7 +18,6 @@ export function Stepper({
   min: number;
   max: number;
   step: number;
-  editable?: boolean;
   onChange: (value: string) => void;
 }) {
   const now = Number(value) || 0;
@@ -30,19 +29,15 @@ export function Stepper({
           <button type="button" aria-label="Fewer spots" className={STEP} aria-disabled={now <= min} onClick={() => to(now - step)}>
             <Minus aria-hidden className="size-5" />
           </button>
-          {editable ? (
-            <input
-              name={name}
-              inputMode="numeric"
-              autoComplete="off"
-              value={value}
-              onChange={(event) => onChange(event.target.value)}
-              {...control}
-              className="h-13 min-w-0 flex-1 bg-transparent text-center font-semibold tabular-nums"
-            />
-          ) : (
-            <output id={control.id} className="min-w-24 text-center font-semibold tabular-nums">{value} spots</output>
-          )}
+          <input
+            name={name}
+            inputMode="numeric"
+            autoComplete="off"
+            value={value}
+            onChange={(event) => onChange(event.target.value)}
+            {...control}
+            className="h-13 min-w-0 flex-1 bg-transparent text-center font-semibold tabular-nums"
+          />
           <button type="button" aria-label="More spots" className={STEP} aria-disabled={now >= max} onClick={() => to(now + step)}>
             <Plus aria-hidden className="size-5" />
           </button>

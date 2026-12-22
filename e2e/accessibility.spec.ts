@@ -20,7 +20,7 @@ async function inspect(page: Page, name: string) {
 
 test("pages anyone can open", async ({ page }) => {
   const pages: [string, string | RegExp][] = [
-    ["/", "Spots at your event"],
+    ["/", "Two chairs stayed empty."],
     ["/new", "What guests will see"],
     ["/demo", "Make my account"],
     ["/design", "Design system"],
@@ -70,7 +70,7 @@ test("twice the text size still fits a phone", async ({ person, makeEvent }) => 
     await page.addStyleTag({ content: "html { font-size: 200% }" });
     expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(390);
     const cut = await page.evaluate(() => [...document.querySelectorAll("a, button, h1:not(.sr-only), h2")]
-      .filter((el) => el.checkVisibility() && (el.scrollWidth > el.clientWidth + 1 || el.getBoundingClientRect().right > 390))
+      .filter((el) => el.checkVisibility() && !el.closest("[inert]") && (el.scrollWidth > el.clientWidth + 1 || el.getBoundingClientRect().right > 390))
       .map((el) => el.textContent));
     expect(cut, path).toEqual([]);
   }
