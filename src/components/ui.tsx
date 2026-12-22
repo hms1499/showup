@@ -86,9 +86,15 @@ export function Field({
   label,
   hint,
   error,
+  row = false,
+  hideLabel = false,
   children,
 }: {
   label: string;
+  /** The label beside the control, once the card around it (an `@container`) is wide enough. */
+  row?: boolean;
+  /** Only for a control whose own text says what it is. */
+  hideLabel?: boolean;
   hint?: ReactNode;
   error?: string;
   /** Renders the control with the props that tie it to its label and messages. */
@@ -102,29 +108,31 @@ export function Field({
   const id = useId();
   const described = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(" ");
   return (
-    <div className="flex min-w-0 flex-col gap-1.5">
-      <label htmlFor={id} className="font-semibold">
+    <div className={`flex min-w-0 flex-col gap-1.5 ${row ? "@md:grid @md:grid-cols-[10rem_minmax(0,1fr)] @md:gap-x-5" : ""}`}>
+      <label htmlFor={id} className={hideLabel ? "sr-only" : `font-semibold ${row ? "@md:pt-3.5" : ""}`}>
         {label}
       </label>
-      {children({
-        id,
-        className:
-          "min-h-13 w-full min-w-0 rounded-control border border-transparent bg-ink/6 px-3.5 transition-colors " +
-          "hover:bg-ink/9 focus:bg-white aria-invalid:border-alert aria-invalid:bg-alert-tint",
-        "aria-invalid": Boolean(error),
-        "aria-describedby": described || undefined,
-      })}
-      {hint && (
-        <p id={`${id}-hint`} className="text-sm text-soft empty:hidden">
-          {hint}
-        </p>
-      )}
-      {error && (
-        <p id={`${id}-error`} className="flex items-start gap-1.5 text-sm font-semibold text-alert">
-          <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
-          {error}
-        </p>
-      )}
+      <div className="flex min-w-0 flex-col gap-1.5">
+        {children({
+          id,
+          className:
+            "min-h-13 w-full min-w-0 rounded-control border border-transparent bg-ink/6 px-3.5 transition-colors " +
+            "hover:bg-ink/9 focus:bg-white aria-invalid:border-alert aria-invalid:bg-alert-tint",
+          "aria-invalid": Boolean(error),
+          "aria-describedby": described || undefined,
+        })}
+        {hint && (
+          <p id={`${id}-hint`} className="text-sm text-soft empty:hidden">
+            {hint}
+          </p>
+        )}
+        {error && (
+          <p id={`${id}-error`} className="flex items-start gap-1.5 text-sm font-semibold text-alert">
+            <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
+            {error}
+          </p>
+        )}
+      </div>
     </div>
   );
 }

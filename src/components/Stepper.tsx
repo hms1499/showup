@@ -7,11 +7,12 @@ const STEP =
 
 /** A number of spots between − and +. Editable, the number is a field anyone can type in. */
 export function Stepper({
-  label, hint, error, name, value, min, max, step, editable = false, onChange,
+  label, hint, error, row, name, value, min, max, step, editable = false, onChange,
 }: {
   label: string;
   hint?: string;
   error?: string;
+  row?: boolean;
   name?: string;
   value: number | string;
   min: number;
@@ -23,7 +24,7 @@ export function Stepper({
   const now = Number(value) || 0;
   const to = (next: number) => onChange(String(Math.min(max, Math.max(min, next))));
   return (
-    <Field label={label} hint={hint} error={error}>
+    <Field {...{ label, hint, error, row }}>
       {(control) => (
         <div className="flex items-center justify-between rounded-control bg-ink/6 has-aria-invalid:bg-alert-tint has-aria-invalid:ring-1 has-aria-invalid:ring-alert">
           <button type="button" aria-label="Fewer spots" className={STEP} aria-disabled={now <= min} onClick={() => to(now - step)}>

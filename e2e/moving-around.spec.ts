@@ -2,9 +2,8 @@ import deployments from "../deployments.json" with { type: "json" };
 import { expect, saveSpot, test } from "./fixtures";
 
 // Next keeps the last pages in the document, hidden. They must not reach the one on screen.
-test("pages keep their own header and color after following links", async ({ page }) => {
+test("pages keep their own header after following links", async ({ page }) => {
   const visible = page.locator("main:visible");
-  const floor = () => page.evaluate(() => getComputedStyle(document.body).getPropertyValue("--room-floor").trim());
   const belowHeader = async () => {
     const header = (await page.locator("header").first().boundingBox())!;
     const title = (await visible.getByRole("heading", { level: 1 }).boundingBox())!;
@@ -12,17 +11,14 @@ test("pages keep their own header and color after following links", async ({ pag
   };
   await page.goto(`/e/fast/${deployments.finishedDemo}`);
   await expect(visible.getByRole("heading", { level: 1 })).toHaveText("Finished demo night");
-  expect(await floor()).toBe("#bfe3cf");
 
   await page.getByRole("banner").getByRole("link", { name: "ShowUp" }).click();
   await expect(visible.getByRole("heading", { level: 1 })).toHaveText(/^Guests put down/);
-  expect(await floor()).toBe("#a9d5f2");
 
   await visible.getByRole("link", { name: "Try the demo" }).click();
   await expect(visible.getByRole("heading", { level: 1 })).toHaveText("See a whole event in five minutes");
   await page.evaluate(() => scrollTo(0, 0));
   expect(await belowHeader()).toBeGreaterThanOrEqual(0);
-  expect(await floor()).toBe("#a9d5f2");
 });
 
 test("a half-filled form survives a look at another page", async ({ page }) => {

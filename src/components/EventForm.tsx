@@ -15,7 +15,7 @@ import { AccountChoice } from "./AccountChoice";
 import { useFollow } from "./focus";
 import { Room } from "./Room";
 import { Stepper } from "./Stepper";
-import { Button, Fact, Field, LocalTime, Notice } from "./ui";
+import { Button, CARD, CHOICE, CHOICE_BAR, Fact, Field, LocalTime, Notice } from "./ui";
 import { useAction } from "./useAction";
 
 const EMPTY: FormValues = {
@@ -164,14 +164,11 @@ export function EventForm() {
         </div>
       </aside>
       <div className="flex min-w-0 flex-col gap-6">
-        <div>
-          <h1 id="new-event" tabIndex={-1} className="text-page">Create an event</h1>
-          <p className="mt-1.5 text-soft">The name and place are public. Nothing can be changed once the event exists, so check the times too.</p>
-        </div>
+        <h1 id="new-event" tabIndex={-1} className="sr-only">Create an event</h1>
         {review ? (
           <section id="review" tabIndex={-1} aria-labelledby="review-title" className="flex flex-col gap-6">
-            <h2 id="review-title" className="text-section [overflow-wrap:anywhere]">{review.title}</h2>
-            <ul className="flex flex-col gap-3">
+            <h2 id="review-title" className="text-page [overflow-wrap:anywhere]">{review.title}</h2>
+            <ul className={`${CARD} flex flex-col gap-3`}>
               <Fact icon={CalendarDays}>
                 <p className="font-semibold">
                   {formatWhen(Number(review.starts_at), review.timezone, undefined, Number(review.ends_at))}
@@ -218,30 +215,34 @@ export function EventForm() {
             onBlur={() => setShown({ title: values.title.trim(), capacity: Number(spotsFrom(values.capacity)) })}
             className="flex flex-col gap-6"
           >
-            <Field label="Event name" error={errors.title}>
-              {({ className, ...control }) =>
-                input("title", { autoComplete: "off", placeholder: "Rust meetup" })({
-                  ...control,
-                  className: `${className} min-h-18 text-section font-bold tracking-tight placeholder:font-normal placeholder:text-soft`,
-                })
-              }
-            </Field>
-            <div className="grid gap-6 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
-              <Field label="Starts" error={errors.starts}>{input("starts", { type: "datetime-local" })}</Field>
-              <Field label="Ends" error={errors.ends}>{input("ends", { type: "datetime-local" })}</Field>
+            <div className="flex flex-col gap-2">
+              <Field label="Event name" hideLabel error={errors.title}>
+                {({ className, ...control }) =>
+                  input("title", { autoComplete: "off", placeholder: "Event name" })({
+                    ...control,
+                    className: `${className} min-h-18 text-page font-bold tracking-tight placeholder:text-soft`,
+                  })
+                }
+              </Field>
+              <p className="text-sm text-soft">The name and place are public. Nothing can be changed once the event exists, so check the times too.</p>
             </div>
-            <Field label="Time zone of the event" error={errors.timezone}>
-              {(control) => (
-                <select name="timezone" value={values.timezone} onChange={set("timezone")} {...control}>
-                  {zones.map(([zone, label]) => <option key={zone} value={zone}>{label}</option>)}
-                </select>
-              )}
-            </Field>
-            <Field label="Place" hint="An address, or the full https:// link if it’s online" error={errors.place}>
-              {input("place", { autoComplete: "off" })}
-            </Field>
-            <div className="grid gap-6 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
+            <div className={`${CARD} @container flex flex-col gap-4`}>
+              <Field row label="Starts" error={errors.starts}>{input("starts", { type: "datetime-local" })}</Field>
+              <Field row label="Ends" error={errors.ends}>{input("ends", { type: "datetime-local" })}</Field>
+              <Field row label="Time zone of the event" error={errors.timezone}>
+                {(control) => (
+                  <select name="timezone" value={values.timezone} onChange={set("timezone")} {...control}>
+                    {zones.map(([zone, label]) => <option key={zone} value={zone}>{label}</option>)}
+                  </select>
+                )}
+              </Field>
+              <Field row label="Place" hint="An address, or the full https:// link if it’s online" error={errors.place}>
+                {input("place", { autoComplete: "off" })}
+              </Field>
+            </div>
+            <div className={`${CARD} @container flex flex-col gap-4`}>
               <Stepper
+                row
                 label="Spots"
                 hint="Up to 200"
                 error={errors.capacity}
@@ -253,44 +254,47 @@ export function EventForm() {
                 editable
                 onChange={(value) => set("capacity")({ target: { value } })}
               />
-              <Field label="Deposit in dollars" hint="$1 to $20 in test money" error={errors.deposit}>
+              <Field row label="Deposit in dollars" hint="$1 to $20 in test money" error={errors.deposit}>
                 {({ className, ...control }) => (
-                  <div className="flex flex-col gap-2">
+                  <>
                     <div className="relative">
                       <span aria-hidden className="pointer-events-none absolute inset-y-0 left-3.5 grid place-items-center text-soft">$</span>
                       {input("deposit", { inputMode: "decimal" })({ ...control, className: `${className} pl-7` })}
                     </div>
-                    <div className="flex flex-wrap gap-2">
+                    <div role="group" aria-label="Common deposits" className={CHOICE_BAR}>
                       {PRESETS.map((dollars) => (
-                        <Button key={dollars} look="soft" size="medium" className="grow" onClick={() => set("deposit")({ target: { value: dollars } })}>
+                        <button
+                          key={dollars}
+                          type="button"
+                          className={CHOICE}
+                          aria-pressed={Number(values.deposit) === Number(dollars)}
+                          onClick={() => set("deposit")({ target: { value: dollars } })}
+                        >
                           ${dollars}
-                        </Button>
+                        </button>
                       ))}
                     </div>
-                  </div>
+                  </>
                 )}
               </Field>
+              {funds.length > 1 && (
+                <Field row label="If someone doesn’t come, their deposit goes to" error={errors.fund}>
+                  {(control) => (
+                    <select name="fund" value={values.fund} onChange={set("fund")} {...control}>
+                      {funds.map((fund, i) => <option key={fund.address} value={i}>{fund.name}</option>)}
+                    </select>
+                  )}
+                </Field>
+              )}
             </div>
-            {funds.length > 1 ? (
-              <Field
-                label="If someone doesn’t come, their deposit goes to"
-                hint="You can’t receive deposits yourself, so nobody has to wonder."
-                error={errors.fund}
-              >
-                {(control) => (
-                  <select name="fund" value={values.fund} onChange={set("fund")} {...control}>
-                    {funds.map((fund, i) => <option key={fund.address} value={i}>{fund.name}</option>)}
-                  </select>
-                )}
-              </Field>
-            ) : funds.length === 1 && (
+            {funds.length > 0 && (
               <div>
-                <p>If someone doesn’t come, their deposit goes to {funds[0].name}.</p>
+                {funds.length === 1 && <p>If someone doesn’t come, their deposit goes to {funds[0].name}.</p>}
                 <p className="mt-1.5 text-sm text-soft">You can’t receive deposits yourself, so nobody has to wonder.</p>
               </div>
             )}
             {status}
-            <Button type="submit" className="self-start">Review event</Button>
+            <Button type="submit" className="w-full">Review event</Button>
           </form>
         )}
       </div>

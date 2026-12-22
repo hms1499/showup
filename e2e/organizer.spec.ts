@@ -7,6 +7,17 @@ const inputTime = (offsetHours: number) => {
   return at.toLocaleString("sv-SE", { timeZone: "Europe/Berlin" }).slice(0, 16).replace(" ", "T");
 };
 
+test("a preset fills in the deposit, and shows only while it matches", async ({ page }) => {
+  await page.goto("/new");
+  const deposit = page.getByLabel("Deposit in dollars");
+  await expect(page.getByRole("button", { name: "$5", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "$10", exact: true }).click();
+  await expect(deposit).toHaveValue("10");
+  await expect(page.getByRole("button", { name: "$10", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await deposit.fill("7");
+  await expect(page.getByRole("group", { name: "Common deposits" }).locator('[aria-pressed="true"]')).toHaveCount(0);
+});
+
 test("create an event, share it, cancel it, and everyone is refunded", async ({ person }) => {
   const { page, context } = await person();
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
