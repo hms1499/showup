@@ -13,12 +13,15 @@ export default async function Page() {
   const finished = await finishedRoom().catch(() => null);
   const seats = new Map(finished?.seats);
   return (
-    <main className="page grid flex-1 content-start items-start gap-x-16 gap-y-12 pt-6 pb-16 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:pt-12 lg:pb-22">
-      <section className="flex flex-col items-start gap-6">
+    <main className="page grid flex-1 content-start gap-5 pt-6 pb-16 lg:grid-cols-2 lg:gap-8 lg:pt-12 lg:pb-22">
+      <div className="lg:col-span-2">
         <h1 className="text-page">See a whole event in five minutes</h1>
-        <p className="max-w-prose text-soft">
+        <p className="mt-3 max-w-prose text-soft">
           Save a spot, give it up, check someone in, and see where a no-show’s deposit goes.
         </p>
+      </div>
+      <section className={`${CARD} flex min-w-0 flex-col items-start gap-6`}>
+        <h2 className="text-card">Run one yourself</h2>
         <ul className="flex flex-col gap-4">
           <Fact icon={Users}>You’ll be the organizer and a guest at the same time.</Fact>
           <Fact icon={Clock}>
@@ -30,11 +33,11 @@ export default async function Page() {
         </ul>
         <DemoStart />
       </section>
-      <section className={CARD}>
+      <section className={`${CARD} flex min-w-0 flex-col items-start`}>
         <h2 className="text-card">Or look at one that’s finished</h2>
         {finished && (
           <>
-            <div className="mt-4">
+            <div className="mx-auto mt-4 w-full max-w-xs">
               <Room
                 title={finished.title}
                 capacity={finished.capacity}

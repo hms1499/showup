@@ -43,6 +43,7 @@ test("one person runs the whole demo", async ({ person }) => {
 
 test("the demo page shows the finished event's room and who came", async ({ page }) => {
   await page.goto("/demo");
+  await expect(page.getByRole("heading", { name: "Run one yourself" })).toBeVisible();
   const card = page.locator("section", { has: page.getByRole("heading", { name: "Or look at one that’s finished" }) });
   await expect(card.getByRole("img", { name: /, as it ended$/ })).toBeVisible();
   await expect(card.getByText(/^\d+ guests?: \d+ came, \d+ didn’t$/)).toBeVisible();
