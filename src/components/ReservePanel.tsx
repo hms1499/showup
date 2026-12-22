@@ -8,11 +8,13 @@ import { cutoffAt, type describe, graceEnds } from "@/lib/event-view";
 import { formatDollars } from "@/lib/money";
 import { formatWhen } from "@/lib/time";
 import { AccountChoice } from "./AccountChoice";
+import { AddUsdc } from "./AddUsdc";
 import { useAccount } from "./Account";
 import { useFollow, useQuestion } from "./focus";
 import { Proof } from "./Proof";
 import { Chair } from "./Room";
 import { TicketCard } from "./TicketCard";
+import { useBalance } from "./useBalance";
 import { Button, CARD, Notice, TEXT_ACTION } from "./ui";
 import { useAction } from "./useAction";
 import type { EventData } from "./useEvent";
@@ -52,6 +54,8 @@ export function ReservePanel({
   const cutoff = cutoffAt(event, config);
   const closes = graceEnds(event, config);
   const at = (unix: number) => formatWhen(unix, timezone);
+  const balance = useBalance(view.canReserve ? me : null);
+  const funded = balance !== undefined && balance >= deposit;
 
   const statusOf = async () => (who.current ? (await api.reservation(id, who.current))?.status.tag : undefined);
 
@@ -65,6 +69,8 @@ export function ReservePanel({
         who.current = me ?? (await enter());
         // Someone signing in may have saved a spot on another device.
         if ((await statusOf()) === "Reserved") return;
+        // A new account holds nothing yet. The panel then shows where to send USDC.
+        if ((await api.balance(who.current)) < deposit) return;
         setStep(`Confirm the ${money} deposit with your device’s screen lock. It then takes about 10 seconds.`);
         setHash((await api.reserve(id, who.current, deposit)).hash);
       },
@@ -192,6 +198,7 @@ export function ReservePanel({
           </p>
           {lastCall && <Notice tone="warning">This spot can’t be given up. It’s too close to the start.</Notice>}
           {status}
+          {me && balance !== undefined && !funded && <AddUsdc address={me} needed={deposit} balance={balance} />}
           <div className="flex flex-col gap-1.5">
             {me !== undefined && (
               <p className="text-sm leading-snug text-soft">
@@ -202,9 +209,9 @@ export function ReservePanel({
                     : `Your phone asks twice: once to make your account, then to put down ${money}.`}
               </p>
             )}
-            <SaveButton main={!view.isOrganizer} busy={action.busy} ready={known} money={money} onSave={() => save(enter)} />
+            <SaveButton main={!view.isOrganizer} busy={action.busy} ready={known && (!me || funded)} money={money} onSave={() => save(enter)} />
           </div>
-          <p className="text-sm text-soft">No card needed: your account gets free test dollars for this.</p>
+          <p className="text-sm text-soft">The deposit is paid in testnet USDC from your ShowUp account.</p>
           {known && !me && !action.busy && <AccountChoice returning={returning} busy={action.busy} onOther={() => save(otherWay)} />}
           <details className="group text-sm text-soft">
             <summary className={`${TEXT_ACTION} text-sm`}>

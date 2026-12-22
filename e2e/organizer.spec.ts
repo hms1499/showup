@@ -1,4 +1,4 @@
-import { call, showup, testDollar, u32, who } from "../scripts/testnet.mjs";
+import { ask, call, showup, u32, usdc, who } from "../scripts/testnet.mjs";
 import { expect, scriptedGuest, test } from "./fixtures";
 
 const inputTime = (offsetHours: number) => {
@@ -74,8 +74,7 @@ test("create an event, share it, cancel it, and everyone is refunded", async ({ 
   await expect(page.getByRole("region", { name: "Your event" })).toBeFocused();
 
   for (const guest of guests) {
-    const { value } = await call(guest, testDollar, "balance", who(guest));
-    expect(value).toBe(1_000_000_000n);
+    expect(await ask(usdc.contract, "balance", guest.publicKey())).toBe(50_000_000n);
     const reservation = await call(guest, showup.live, "get_reservation", u32(id), who(guest));
     expect(reservation.value.status).toEqual(["Refunded"]);
   }

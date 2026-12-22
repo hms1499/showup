@@ -1,3 +1,4 @@
+import deployments from "../deployments.json" with { type: "json" };
 import { expect, saveSpot, test } from "./fixtures";
 
 // Next keeps the last pages in the document, hidden. They must not reach the one on screen.
@@ -9,7 +10,7 @@ test("pages keep their own header and color after following links", async ({ pag
     const title = (await visible.getByRole("heading", { level: 1 }).boundingBox())!;
     return title.y - (header.y + header.height);
   };
-  await page.goto("/e/fast/71");
+  await page.goto(`/e/fast/${deployments.finishedDemo}`);
   await expect(visible.getByRole("heading", { level: 1 })).toHaveText("Finished demo night");
   expect(await floor()).toBe("#bfe3cf");
 

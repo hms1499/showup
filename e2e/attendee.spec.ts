@@ -1,4 +1,6 @@
-import { cancelEvent, expect, saveSpot, scriptedGuest, test } from "./fixtures";
+import deployments from "../deployments.json" with { type: "json" };
+import { fundAccount } from "../scripts/testnet.mjs";
+import { accountOf, cancelEvent, expect, saveSpot, scriptedGuest, test, topUp } from "./fixtures";
 
 test("save a spot, keep the ticket after a reload, give it up", async ({ person, makeEvent }) => {
   const [{ page }, event] = await Promise.all([person(), makeEvent({ title: "Zoë’s <b>night</b> 🎉" })]);
@@ -7,9 +9,11 @@ test("save a spot, keep the ticket after a reload, give it up", async ({ person,
   await expect(page.getByText(
     "Put down $5 to save your spot. Show up and get it back. If you don’t come, it goes to Demo Community Fund (simulated).",
   )).toBeVisible();
-  await expect(page.getByText("No card needed: your account gets free test dollars for this.")).toBeVisible();
+  await expect(page.getByText("The deposit is paid in testnet USDC from your ShowUp account.")).toBeVisible();
   await expect(page.getByText("Your phone asks twice: once to make your account, then to put down $5.")).toBeVisible();
 
+  await page.getByRole("button", { name: "Save my spot, $5" }).click();
+  await topUp(page);
   await page.getByRole("button", { name: "Save my spot, $5" }).click();
   await expect(page.getByText("$5 deposit held")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Spot 1" })).toBeVisible();
@@ -72,6 +76,8 @@ test("a lost answer doesn't charge twice", async ({ person, makeEvent }) => {
   });
   await page.goto(event.path);
   await page.getByRole("button", { name: /^Save my spot/ }).click();
+  await topUp(page);
+  await page.getByRole("button", { name: /^Save my spot/ }).click();
   await expect(page.getByText("You won’t be charged twice")).toBeVisible();
   await expect(page.getByText("$5 deposit held")).toBeVisible();
   expect(sent).toBe(1);
@@ -82,7 +88,6 @@ test("a lost answer while signing up doesn't lock anyone out", async ({ person, 
   const [{ page }, event] = await Promise.all([person(), makeEvent()]);
   await page.route("**/api/relay", async (route) => {
     const body = route.request().postData()!;
-    if (Buffer.from(JSON.parse(body).func, "base64").includes("faucet")) return route.continue();
     // The account gets made, but this browser never hears back.
     await fetch(route.request().url(), { method: "POST", body });
     await route.abort();
@@ -92,6 +97,8 @@ test("a lost answer while signing up doesn't lock anyone out", async ({ person, 
   await save.click();
   await expect(page.getByText(/didn't go through/)).toBeVisible();
   await page.unroute("**/api/relay");
+  await save.click();
+  await topUp(page);
   await save.click();
   await expect(page.getByText("$5 deposit held")).toBeVisible();
 });
@@ -104,6 +111,8 @@ test("the last spot goes while I confirm", async ({ person, makeEvent }) => {
     await route.continue();
   });
   await page.goto(event.path);
+  await page.getByRole("button", { name: /^Save my spot/ }).click();
+  await topUp(page);
   await page.getByRole("button", { name: /^Save my spot/ }).click();
   await expect(page.getByText("The last spot was just taken. Nothing was charged.")).toBeVisible();
   await expect(page.getByText("0 of 1 spots left")).toBeVisible();
@@ -184,9 +193,9 @@ test("a place that is a link can be opened", async ({ page, makeEvent }) => {
 });
 
 test("a shared link shows the event's room", async ({ request }) => {
-  const html = await (await request.get("/e/fast/71", { headers: { "user-agent": "Twitterbot/1.0" } })).text();
+  const html = await (await request.get(`/e/fast/${deployments.finishedDemo}`, { headers: { "user-agent": "Twitterbot/1.0" } })).text();
   expect(html).toContain('<meta name="twitter:card" content="summary_large_image"');
-  const image = /<meta property="og:image" content="[^"]*?(\/e\/fast\/71\/[^"]+)"/.exec(html)![1];
+  const image = new RegExp(`<meta property="og:image" content="[^"]*?(/e/fast/${deployments.finishedDemo}/[^"]+)"`).exec(html)![1];
   const response = await request.get(image.replaceAll("&amp;", "&"));
   expect(response.headers()["content-type"]).toBe("image/png");
   expect((await response.body()).length).toBeGreaterThan(5_000);
@@ -197,4 +206,23 @@ test("links that lead nowhere say so", async ({ page }) => {
     await page.goto(path);
     await expect(page.getByRole("heading", { name: "We can’t find this event" })).toBeVisible();
   }
+});
+
+test("a new account waits for USDC before saving a spot", async ({ person, makeEvent }) => {
+  const [{ page }, event] = await Promise.all([person(), makeEvent()]);
+  await page.goto(event.path);
+  const save = page.getByRole("button", { name: /^Save my spot/ });
+  await save.click();
+  await expect(page.getByRole("heading", { name: "Add USDC to your ShowUp account" })).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByText("This needs $5. Your account has $0.")).toBeVisible();
+  await expect(save).toBeDisabled();
+  const me = await accountOf(page);
+  await expect(page.getByRole("textbox", { name: "Your ShowUp address" })).toHaveValue(me);
+  await fundAccount(me, 30_000_000n);
+  await expect(page.getByText("This needs $5. Your account has $3.")).toBeVisible({ timeout: 30_000 });
+  await expect(save).toBeDisabled();
+  await fundAccount(me, 20_000_000n);
+  await expect(save).toBeEnabled({ timeout: 30_000 });
+  await save.click();
+  await expect(page.getByText("$5 deposit held")).toBeVisible();
 });

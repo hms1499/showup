@@ -1,6 +1,6 @@
 import { doorLink } from "../src/lib/client/door-store";
-import { ask, showup, testDollar, u32, who } from "../scripts/testnet.mjs";
-import { expect, openList, saveSpot, scriptedGuest, test } from "./fixtures";
+import { ask, showup, u32, usdc, who } from "../scripts/testnet.mjs";
+import { accountOf, expect, openList, saveSpot, scriptedGuest, test } from "./fixtures";
 
 const DOLLAR = 10_000_000n;
 
@@ -8,7 +8,7 @@ test("one gives up, one shows up, one stays away, and a stranger closes the even
   test.setTimeout(600_000);
   const [quitter, guest, door, stranger] = await Promise.all([person(), person(), person(), person()]);
   const { funds } = await ask(showup.fast, "get_config");
-  const fundBefore: bigint = await ask(testDollar, "balance", funds[0].address);
+  const fundBefore: bigint = await ask(usdc.contract, "balance", funds[0].address);
   // Accounts first, so the event's clock is spent on the event.
   const event = await makeEvent({ startsIn: 150, length: 30 });
   const [, , absent] = await Promise.all([
@@ -39,18 +39,11 @@ test("one gives up, one shows up, one stays away, and a stranger closes the even
 
   const after = await ask(showup.fast, "get_event", u32(event.id));
   expect(after).toMatchObject({ settled: true, held: 0, checked_in: 1 });
-  expect(await ask(testDollar, "balance", who(absent))).toBe(95n * DOLLAR);
+  expect(await ask(usdc.contract, "balance", who(absent))).toBe(0n);
   // Another run may pay the same fund at the same time, so at least.
-  expect((await ask(testDollar, "balance", funds[0].address)) - fundBefore).toBeGreaterThanOrEqual(5n * DOLLAR);
+  expect((await ask(usdc.contract, "balance", funds[0].address)) - fundBefore).toBeGreaterThanOrEqual(5n * DOLLAR);
   for (const { page } of [quitter, guest]) {
     await expect(page.getByRole("heading", { name: "$5 returned to you" })).toBeVisible();
-    const me = await page.evaluate(() => new Promise<string>((resolve) => {
-      const open = indexedDB.open("showup");
-      open.onsuccess = () => {
-        const read = open.result.transaction("session").objectStore("session").getAll();
-        read.onsuccess = () => resolve(read.result[0].contractId);
-      };
-    }));
-    expect(await ask(testDollar, "balance", me)).toBe(100n * DOLLAR);
+    expect(await ask(usdc.contract, "balance", await accountOf(page))).toBe(5n * DOLLAR);
   }
 });

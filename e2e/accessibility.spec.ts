@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import deployments from "../deployments.json" with { type: "json" };
 import { doorLink } from "../src/lib/client/door-store";
-import { expect, saveSpot, scriptedGuest, test } from "./fixtures";
+import { expect, saveSpot, scriptedGuest, test, topUp } from "./fixtures";
 
 /** No axe violations, and nothing wider than the screen at any of our widths. */
 async function inspect(page: Page, name: string) {
@@ -97,6 +97,8 @@ test("save a spot with the keyboard alone", async ({ person, makeEvent }) => {
   await page.keyboard.press("Enter");
   await expect(spot.getByRole("status")).toContainText("Follow your device’s prompt");
   await expect(spot.getByRole("button", { name: "Saving your spot" })).toBeFocused();
+  await topUp(page);
+  await save.press("Enter");
   await expect(page.getByText("$5 deposit held")).toBeVisible();
   await expect(spot).toBeFocused();
 

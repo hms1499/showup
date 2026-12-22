@@ -1,5 +1,6 @@
 import { CalendarDays, MapPin, Play } from "lucide-react";
 import type { Metadata } from "next";
+import { AddUsdc } from "@/components/AddUsdc";
 import { Logo } from "@/components/Logo";
 import { Chair, Room, RoomKey, type SeatState } from "@/components/Room";
 import { Button, CARD, Chip, Fact, Field, Notice } from "@/components/ui";
@@ -135,6 +136,10 @@ export default function Page() {
           <Fact icon={CalendarDays}>Wed 20 Jan, 18:00–21:00 CET</Fact>
           <Fact icon={MapPin}>Kreuzberg, Berlin</Fact>
         </ul>
+      </Part>
+
+      <Part title="Money in" rule="People bring their own USDC. Say how much is needed, show where it goes, and wait for it.">
+        <AddUsdc address="CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA" needed={50_000_000n} balance={30_000_000n} />
       </Part>
     </main>
   );

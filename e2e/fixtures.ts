@@ -1,6 +1,6 @@
 import { type BrowserContext, type CDPSession, expect, type Page, test as base } from "@playwright/test";
 import { createDoorKey, type DoorKey } from "../src/lib/door";
-import { call, createEvent, newKey, showup, testDollar, u32, who } from "../scripts/testnet.mjs";
+import { call, createEvent, fundAccount, newKey, showup, u32, who, withUsdc } from "../scripts/testnet.mjs";
 
 export interface Person {
   page: Page;
@@ -64,8 +64,7 @@ export const test = base.extend<{
 
 /** A guest without a browser. */
 export async function scriptedGuest(event: MadeEvent, instance: "live" | "fast" = "fast"): Promise<Key> {
-  const guest = await newKey();
-  await call(guest, testDollar, "faucet", who(guest));
+  const guest = await withUsdc(50_000_000n);
   await call(guest, showup[instance], "reserve", u32(event.id), who(guest));
   return guest;
 }
@@ -74,9 +73,30 @@ export async function cancelEvent(event: MadeEvent, instance: "live" | "fast" = 
   await call(event.organizer, showup[instance], "cancel_event", u32(event.id));
 }
 
+/** The passkey account this browser signed in to. */
+export function accountOf(page: Page): Promise<string> {
+  return page.evaluate(() => new Promise<string>((resolve) => {
+    const open = indexedDB.open("showup");
+    open.onsuccess = () => {
+      const read = open.result.transaction("session").objectStore("session").getAll();
+      read.onsuccess = () => resolve(read.result[0].contractId);
+    };
+  }));
+}
+
+/** Sends USDC to the account the page asks to be funded, as its owner would from a wallet. */
+export async function topUp(page: Page, units = 50_000_000n, ready: string | RegExp = /^Save my spot/) {
+  await expect(page.getByRole("heading", { name: "Add USDC to your ShowUp account" })).toBeVisible({ timeout: 60_000 });
+  await fundAccount(await accountOf(page), units);
+  await expect(page.getByRole("button", { name: ready })).toBeEnabled({ timeout: 60_000 });
+}
+
 export async function saveSpot(page: Page, path: string) {
   await page.goto(path);
-  await page.getByRole("button", { name: /^Save my spot/ }).click();
+  const save = page.getByRole("button", { name: /^Save my spot/ });
+  await save.click();
+  await topUp(page);
+  await save.click();
   await expect(page.getByText("$5 deposit held")).toBeVisible();
 }
 

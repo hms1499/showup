@@ -1,3 +1,4 @@
+import deployments from "../deployments.json" with { type: "json" };
 import { expect, openList, test } from "./fixtures";
 
 test("one person runs the whole demo", async ({ person }) => {
@@ -41,6 +42,6 @@ test("the demo page shows the finished event's room and who came", async ({ page
   const card = page.locator("section", { has: page.getByRole("heading", { name: "Or look at one that’s finished" }) });
   await expect(card.getByRole("img", { name: /, as it ended$/ })).toBeVisible();
   await expect(card.getByText(/^\d+ guests?: \d+ came, \d+ didn’t$/)).toBeVisible();
-  await expect(card.getByRole("link", { name: "Open the finished event" })).toHaveAttribute("href", "/e/fast/71");
+  await expect(card.getByRole("link", { name: "Open the finished event" })).toHaveAttribute("href", `/e/fast/${deployments.finishedDemo}`);
   await expect(page.getByText("A guest showed up")).toHaveCount(0);
 });
