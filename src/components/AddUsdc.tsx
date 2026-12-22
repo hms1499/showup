@@ -13,7 +13,7 @@ export function CopyAddress({ address }: { address: string }) {
       <Button look="soft" size="medium" icon={copied ? Check : Copy} onClick={() => navigator.clipboard.writeText(address).then(() => setCopied(true), () => {})}>
         Copy address
       </Button>
-      <span role="status" className="sr-only">{copied ? "Copied." : ""}</span>
+      <span role="status" className="self-center text-sm text-soft empty:sr-only">{copied ? "Copied." : ""}</span>
     </>
   );
 }

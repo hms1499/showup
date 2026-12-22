@@ -278,14 +278,17 @@ test("a new account waits for USDC before saving a spot", async ({ person, makeE
 });
 
 test("an empty account can be funded, and has nothing to send", async ({ person }) => {
-  const { page } = await person();
+  const { page, context } = await person();
   await page.goto("/demo");
   await page.getByRole("button", { name: "Make my account" }).click();
   await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
   await page.goto("/events");
   const card = page.getByRole("region", { name: "Your ShowUp account" });
   await expect(card.getByText("Nothing to send yet.")).toBeVisible();
-  await expect(card.getByRole("button", { name: "Copy address" })).toBeVisible();
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await card.getByRole("button", { name: "Copy address" }).click();
+  // Seen as well as heard: text for screen readers alone is 1 px wide.
+  expect((await card.getByText("Copied.").boundingBox())!.width).toBeGreaterThan(20);
   await expect(card.getByRole("button", { name: "Send", exact: true })).toHaveCount(0);
 });
 
@@ -309,6 +312,8 @@ test("send USDC from a ShowUp account to a wallet", async ({ person, makeEvent }
   const to = card.getByRole("textbox", { name: "Send to" });
   const amount = card.getByRole("textbox", { name: "Amount in USDC" });
   const send = card.getByRole("button", { name: "Send to my wallet" });
+  // "Create event" is the page's one solid button.
+  await expect(send).not.toHaveCSS("background-color", "rgb(22, 28, 24)");
 
   await to.fill(await accountOf(page));
   await send.click();

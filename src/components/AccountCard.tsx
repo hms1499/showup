@@ -67,7 +67,7 @@ export function AccountCard({ address }: { address: string }) {
           <Field label="Amount in USDC" error={errors.amount}>
             {(control) => <input {...control} value={shown} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" autoComplete="off" />}
           </Field>
-          <Button type="submit" size="medium" className="justify-self-start" busy={action.busy}>
+          <Button type="submit" look="soft" size="medium" className="justify-self-start" busy={action.busy}>
             {action.busy ? "Sending" : "Send to my wallet"}
           </Button>
         </form>

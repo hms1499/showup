@@ -79,6 +79,8 @@ test("create an event, share it, cancel it, and everyone is refunded", async ({ 
   await expect(list.getByRole("list", { name: "Events you organize" }).getByRole("link", { name: /Rust & <i>coffee<\/i> 🦀/ })).toHaveAttribute("href", new URL(page.url()).pathname, { timeout: 60_000 });
   await expect(list.getByText("0 of 3 spots taken")).toBeVisible();
   expect(await list.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  const name = list.getByRole("list", { name: "Events you organize" }).getByText(title, { exact: true });
+  expect(await name.evaluate((el) => el.scrollWidth - el.clientWidth), "the whole name shows").toBeLessThanOrEqual(0);
   await list.close();
   const guests = await Promise.all([scriptedGuest(event, "live"), scriptedGuest(event, "live")]);
   await expect(page.getByText("2 of 3", { exact: true })).toBeVisible();

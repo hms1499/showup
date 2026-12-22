@@ -146,7 +146,7 @@ function Row({ found: { instance, id, event }, config, now }: { found: Organized
         className="flex items-center gap-4 rounded-card bg-white p-4 ring-1 ring-line transition-shadow duration-150 hover:ring-ink"
       >
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-card font-semibold tracking-tight">{title}</span>
+          <span className="block text-card [overflow-wrap:anywhere] font-semibold tracking-tight">{title}</span>
           <span className="mt-1 block text-soft">{event.held + event.checked_in} of {capacity} spots taken</span>
           <span className="mt-2 flex flex-wrap gap-2">
             <Chip tone={tone}>{label}</Chip>
