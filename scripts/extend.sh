@@ -12,5 +12,5 @@ extend() {
 read_ids() {
   node -p 'const d = require("./deployments.json"); '"$1"'.join("\n")'
 }
-for id in $(read_ids '[d.testDollar, ...Object.values(d.showup)]'); do extend --id "$id"; done
+for id in $(read_ids 'Object.values(d.showup)'); do extend --id "$id"; done
 for hash in $(read_ids 'Object.values(d.wasm)'); do extend --wasm-hash "$hash"; done

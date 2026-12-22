@@ -5,8 +5,8 @@
     "contract": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA"
   },
   "showup": {
-    "live": "CDAA5UEDS24HSHA3IAXQ24SKBJ4YKG7KD4Q3H5NABY6HZZZTMWNJZMJ6",
-    "fast": "CAIEFS33EZTPVSPBA5IRRUSV5JYCIJR5O4RMUMW4KM5R22MYNKTJTP7D"
+    "live": "CC2DALQS3EE7DBJGBFPYZ3JFIW3SWY3SYQ5BZHSSCPWM67R2B3WNH6WE",
+    "fast": "CBYREC6JFAYOHOLXEGECGZMWD5QY7G66MQ6I4THNMGFIZPMAWQ6OJC2Y"
   },
   "wasm": {
     "showup": "086334fc25f2063a6a69f1119972152bb3712d215bb6b6df6316539d685c50c4"
@@ -16,24 +16,24 @@
   "proofs": [
     {
       "rule": "A guest gave up the spot in time, and got the deposit back",
-      "hash": "0f6fecc9e4bfa15d3270a755a5a82cf1da8575387d6889ccc306d10b554a1c2d"
+      "hash": "35945bc09e6bd8fef3d4564102a030b10d40cb4806cc63c824e3bcd94f3565fd"
     },
     {
       "rule": "A guest showed up, and got the deposit back at the door",
-      "hash": "5126e3d24f579bb508baef8c394f560912cde81221f97c6c85fdc4fa2b902944"
+      "hash": "7da68b0bcd3dfbefb65e680df951f29ea08d08f83f381e13e9f0bf6f0dac4ada"
     },
     {
       "rule": "The organizer cancelled, and the guest got the deposit back",
-      "hash": "bc778f661d27bb917f5d20409fa7aa58ed0f68c08e7772aba059d7f21b157b5f"
+      "hash": "b9f5f987eaea08e3395aa99988c56629114fb0459fbace2c0fb5c8b2eeede1c0"
     },
     {
       "rule": "Nobody was checked in, so the guest got the deposit back",
-      "hash": "ca31d49b10aa368505b143803a06935adee692b6d19e57d2d5142921cf7e1c7c"
+      "hash": "6c32d2539a3b54a85f2fb7a59b028caac64d56565d608e0481d07f4c5d118bd4"
     },
     {
       "rule": "A guest stayed away, and the deposit went to the fund",
-      "hash": "4b2e821f333c15761abbf7a41e148c716a13185860c790299f6139f2ca89e33f"
+      "hash": "1b16786c157baa05f0497a6141b9ceadd05af9fc1780ca1df81706624f633a2f"
     }
   ],
-  "finishedDemo": 71
+  "finishedDemo": 2
 }

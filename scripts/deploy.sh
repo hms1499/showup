@@ -12,17 +12,21 @@ for name in showup-deployer showup-fund; do
 done
 fund=$(stellar keys address showup-fund)
 
+# Deposits are Circle's testnet USDC. The fund is a G account, so it needs a
+# trustline before any event can send it a deposit.
+issuer=GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5
+usdc=CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA
+stellar tx new change-trust --quiet --source showup-fund --line "USDC:$issuer" --network testnet >/dev/null
+
 stellar contract build --quiet
 wasm=target/wasm32v1-none/release
 deploy() { stellar contract deploy --quiet --source showup-deployer --network testnet "$@"; }
-
-dollar=$(deploy --wasm "$wasm/test_dollar.wasm")
 
 # $1: seconds before the start when spots can no longer be given up
 # $2: seconds after the end when guests can still be checked in
 showup() {
   deploy --wasm "$wasm/showup.wasm" -- --config "{
-    \"token\": \"$dollar\",
+    \"token\": \"$usdc\",
     \"funds\": [{\"name\": \"Demo Community Fund (simulated)\", \"address\": \"$fund\"}],
     \"min_deposit\": \"10000000\",
     \"max_deposit\": \"200000000\",
@@ -33,32 +37,20 @@ showup() {
 live=$(showup 86400 86400)
 fast=$(showup 30 60)
 
-# Open each contract's balance now, with two tiny transfers. The token prolongs a
-# balance from its second use on, so without this the first people to reserve in
-# the same ledger would see a lower cost estimate than the real one and fail.
-token() {
-  stellar contract invoke --quiet --id "$dollar" --source showup-deployer --network testnet \
-    --send yes -- "$@" >/dev/null
-}
-me=$(stellar keys address showup-deployer)
-token faucet --to "$me"
-for app in "$live" "$fast"; do
-  token transfer --from "$me" --to "$app" --amount 1
-  token transfer --from "$me" --to "$app" --amount 1
-done
-
 hash() { shasum -a 256 "$wasm/$1.wasm" | cut -d' ' -f1; }
 cat > deployments.json <<JSON
 {
   "network": "testnet",
-  "testDollar": "$dollar",
+  "usdc": {
+    "issuer": "$issuer",
+    "contract": "$usdc"
+  },
   "showup": {
     "live": "$live",
     "fast": "$fast"
   },
   "wasm": {
-    "showup": "$(hash showup)",
-    "testDollar": "$(hash test_dollar)"
+    "showup": "$(hash showup)"
   },
   "accountWasmHash": "c514d35ea67eaea9bfc1fb3327854c0c06111bc1ddebd4fe217c504c1004b9e1",
   "webauthnVerifier": "CC7EKIHQP3TN4CARQDND6CEOY2UXLWWC2X5GHTD5NLAT7BG5GPZIOM3F",

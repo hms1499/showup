@@ -4,7 +4,7 @@ import { rpc, xdr, Contract } from "@stellar/stellar-sdk";
 import { ask, u32 } from "./testnet.mjs";
 
 const EXPLORER = "https://stellar.expert/explorer/testnet";
-const { showup, testDollar, wasm, proofs, finishedDemo } = JSON.parse(readFileSync("deployments.json", "utf8"));
+const { showup, usdc, wasm, proofs, finishedDemo } = JSON.parse(readFileSync("deployments.json", "utf8"));
 const server = new rpc.Server("https://soroban-testnet.stellar.org");
 const dollars = (units) => `$${Number(units) / 1e7}`;
 const TIMINGS = { live: [86_400n, 86_400n], fast: [30n, 60n] };
@@ -38,11 +38,6 @@ async function heldIn(id) {
   return { count, held };
 }
 
-await check("The test dollar runs the code recorded in deployments.json", async () => {
-  expect(await wasmHash(testDollar), wasm.testDollar, "Its code");
-  return `${EXPLORER}/contract/${testDollar}`;
-});
-
 for (const [name, id] of Object.entries(showup)) {
   await check(`ShowUp (${name}) runs the code recorded in deployments.json`, async () => {
     expect(await wasmHash(id), wasm.showup, "Its code");
@@ -52,16 +47,23 @@ for (const [name, id] of Object.entries(showup)) {
     const config = await ask(id, "get_config");
     expect(config.cutoff_secs, TIMINGS[name][0], "The time to give up a spot");
     expect(config.grace_secs, TIMINGS[name][1], "The grace period");
-    expect(config.token, testDollar, "The deposit money");
+    expect(config.token, usdc.contract, "The deposit money");
     return `Give up until ${config.cutoff_secs} s before, close ${config.grace_secs} s after. Fund: ${config.funds[0].name}`;
   });
   await check(`ShowUp (${name}) holds every deposit it owes`, async () => {
     const { count, held } = await heldIn(id);
-    const balance = await ask(testDollar, "balance", id);
+    const balance = await ask(usdc.contract, "balance", id);
     if (balance < held) throw new Error(`It owes ${dollars(held)} and holds ${dollars(balance)}`);
     return `${count} events, owes ${dollars(held)}, holds ${dollars(balance)}`;
   });
 }
+
+await check("The fund can receive USDC", async () => {
+  const { funds } = await ask(showup.fast, "get_config");
+  // The asset contract refuses to read a G account's balance when it has no trustline.
+  await ask(usdc.contract, "balance", funds[0].address);
+  return `${EXPLORER}/account/${funds[0].address}`;
+});
 
 await check("There is a proof for each way a deposit can go", async () => {
   expect(proofs.length, 5, "The number of proofs");

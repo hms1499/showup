@@ -8,7 +8,7 @@ import {
 
 import { buyUsdc } from "../src/lib/usdc.ts";
 
-export const { testDollar, showup, usdc } = JSON.parse(readFileSync("deployments.json", "utf8"));
+export const { showup, usdc } = JSON.parse(readFileSync("deployments.json", "utf8"));
 const server = new rpc.Server("https://soroban-testnet.stellar.org");
 const NOBODY = "GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF";
 export const u32 = (n) => nativeToScVal(n, { type: "u32" });

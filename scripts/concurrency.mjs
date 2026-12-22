@@ -1,7 +1,7 @@
 // Proves on testnet that many people can reserve in the same moment, and that
 // one refund call can pay 50 guests. Run: node scripts/concurrency.mjs
 import { xdr } from "@stellar/stellar-sdk";
-import { call, createEvent, newKey, prepare, send, showup, testDollar, u32, who } from "./testnet.mjs";
+import { createEvent, newKey, prepare, send, showup, u32, who, withUsdc } from "./testnet.mjs";
 
 async function inGroups(items, size, work) {
   const out = [];
@@ -12,9 +12,8 @@ async function inGroups(items, size, work) {
 }
 
 async function scenario(count, together) {
-  const people = await inGroups(Array.from({ length: count + 1 }), 10, newKey);
-  const [organizer, ...guests] = people;
-  await inGroups(guests, 10, (key) => call(key, testDollar, "faucet", who(key)));
+  const organizer = await newKey();
+  const guests = await inGroups(Array.from({ length: count }), 10, () => withUsdc(50_000_000n));
 
   const now = Math.floor(Date.now() / 1000);
   const event = await createEvent(organizer, showup.live, Buffer.alloc(32, 7), {

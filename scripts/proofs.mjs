@@ -2,7 +2,7 @@
 // to deployments.json. Takes about four minutes. Run: node scripts/proofs.mjs
 import { readFileSync, writeFileSync } from "node:fs";
 import { Keypair, nativeToScVal } from "@stellar/stellar-sdk";
-import { ask, call, createEvent, newKey, showup, testDollar, u32, who } from "./testnet.mjs";
+import { ask, call, createEvent, newKey, showup, u32, who, withUsdc } from "./testnet.mjs";
 
 const app = showup.fast;
 const list = (...keys) => nativeToScVal(keys.map((key) => key.publicKey()), { type: "address" });
@@ -10,8 +10,8 @@ const now = () => Math.floor(Date.now() / 1000);
 const until = (time) => new Promise((resolve) => setTimeout(resolve, Math.max(0, time - now()) * 1000));
 
 async function eventWith(title, guestCount) {
-  const [organizer, ...guests] = await Promise.all(Array.from({ length: guestCount + 1 }, newKey));
-  await Promise.all(guests.map((guest) => call(guest, testDollar, "faucet", who(guest))));
+  const organizer = await newKey();
+  const guests = await Promise.all(Array.from({ length: guestCount }, () => withUsdc(50_000_000n)));
   const door = Keypair.random();
   const startsAt = now() + 120;
   const id = await createEvent(organizer, app, Buffer.from(door.rawPublicKey()), {
