@@ -28,6 +28,8 @@ const BY_CODE: Record<string, string> = {
   NO_TRUSTLINE: "That address needs a USDC trustline first.",
   SIGN_IN_UNAVAILABLE:
     "Signing in on a new device isn't working right now. Your saved ticket still works at the door.",
+  NO_ACCOUNT:
+    "We couldn't find an account for this passkey. Try again, or save a spot to finish making your account.",
   NOT_SIGNED_IN: "You've been signed out. Sign in and try again.",
 };
 
@@ -73,6 +75,8 @@ export function messageFor(error: unknown): {
     return { kind: "known", text: "This door link was replaced. Ask the organizer for the new one." };
   }
   if (error instanceof ActionError) return { kind: "known", text: BY_CODE[error.code] ?? FAILED };
+  // The person sees no details, so this is the only trace of what happened.
+  console.error("showup:", error);
   return { kind: "unknown", text: "Something went wrong. Check your connection and try again." };
 }
 

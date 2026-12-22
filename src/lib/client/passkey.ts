@@ -60,6 +60,10 @@ export async function signIn(): Promise<string> {
     if (error instanceof Error && /^(Wallet|Indexer)/.test(error.name)) {
       throw new ActionError("SIGN_IN_UNAVAILABLE", error.message);
     }
+    // The SDK says this too when the network fails, and has no code for it.
+    if (error instanceof Error && error.message.startsWith("Smart account contract not found")) {
+      throw new ActionError("NO_ACCOUNT", error.message);
+    }
     throw error;
   }
   throw new ActionError("SIGN_IN_UNAVAILABLE", "No account for this passkey");
@@ -85,13 +89,21 @@ export async function signUp(): Promise<string> {
     // Nobody ever used that account, so starting afresh loses nothing.
     await storage.delete(credentialId);
   }
-  return createAccount(
-    await kit.createWallet("ShowUp", "ShowUp", {
+  const asked = Date.now();
+  const made = await kit
+    .createWallet("ShowUp", "ShowUp", {
       autoSubmit: false,
       // Without a discoverable passkey nobody could sign in on another device.
       authenticatorSelection: { residentKey: "required" },
-    }),
-  );
+    })
+    .catch(async (error) => {
+      // If the passkey was made and only the network failed, go on with it once. Nothing was sent yet.
+      const fresh = (await kit.credentials.getPending()).find(({ createdAt }) => createdAt >= asked);
+      if (!fresh) throw error;
+      await new Promise((resolve) => setTimeout(resolve, 1_000));
+      return { credentialId: fresh.credentialId, ...(await kit.credentials.deploy(fresh.credentialId)) };
+    });
+  return createAccount(made);
 }
 
 async function createAccount({ credentialId, contractId, relayerPayload }: {

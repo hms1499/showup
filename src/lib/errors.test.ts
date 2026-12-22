@@ -1,5 +1,5 @@
 import { SmartAccountError, SmartAccountErrorCode } from "smart-account-kit";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { ActionError, messageFor } from "./errors";
 
 const contractError = (code: number) =>
@@ -21,7 +21,7 @@ describe("messageFor", () => {
       new Error("HostError: Error(Crypto, InvalidInput)"),
       ...[
         "FEE_SERVICE_UNAVAILABLE", "RATE_LIMITED", "ONCHAIN_FAILED",
-        "SIGN_IN_UNAVAILABLE", "NOT_SIGNED_IN", "NOT_ENOUGH_USDC", "NO_TRUSTLINE",
+        "SIGN_IN_UNAVAILABLE", "NO_ACCOUNT", "NOT_SIGNED_IN", "NOT_ENOUGH_USDC", "NO_TRUSTLINE",
       ].map((code) => new ActionError(code, "internal detail")),
     ].map(messageFor);
     expect(known.map((m) => m.kind)).toEqual(known.map(() => "known"));
@@ -47,6 +47,15 @@ describe("messageFor", () => {
   it("reads the contract's reason through the fee service's answer", () => {
     const error = new ActionError("SIMULATION_FAILED", "HostError: Error(Contract, #8)");
     expect(messageFor(error)).toEqual(messageFor(contractError(8)));
+  });
+
+  it("logs only an error it has no words for", () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    const surprise = new Error("internal detail");
+    messageFor(new ActionError("NO_ACCOUNT", "x"));
+    messageFor(surprise);
+    expect(log.mock.calls).toEqual([["showup:", surprise]]);
+    log.mockRestore();
   });
 
   it.each([new ActionError("WAIT_TIMEOUT", "x"), new ActionError("UNSURE", "x"), new TypeError("Failed to fetch"), "?", undefined])(

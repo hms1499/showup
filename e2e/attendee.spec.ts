@@ -32,6 +32,39 @@ test("save a spot, keep the ticket after a reload, give it up", async ({ person,
   await expect(page.getByRole("main").getByRole("link", { name: /^Public record on stellar\.expert/ })).toHaveAttribute("href", /\/tx\/[0-9a-f]{64}$/);
 });
 
+test("a dropped connection while making the account doesn't ask for a second passkey", async ({ person, makeEvent }) => {
+  const [{ page, cdp, authenticatorId }, event] = await Promise.all([person(), makeEvent()]);
+  let dropped = 0;
+  // Building the new account is the first thing to read ledger entries.
+  await page.route("https://soroban-testnet.stellar.org/**", (route) =>
+    route.request().postData()?.includes("getLedgerEntries") && dropped++ === 0 ? route.abort() : route.fallback());
+  await page.goto(event.path);
+  await page.getByRole("button", { name: /^Save my spot/ }).click();
+  await expect(page.getByRole("heading", { name: "Add USDC to your ShowUp account" })).toBeVisible();
+  expect(dropped).toBeGreaterThan(1);
+  expect((await cdp.send("WebAuthn.getCredentials", { authenticatorId })).credentials).toHaveLength(1);
+});
+
+test("signing in with a passkey whose account was never made says so", async ({ person, makeEvent }) => {
+  const [{ page, cdp, authenticatorId }, event] = await Promise.all([person(), makeEvent()]);
+  await page.goto(event.path);
+  const save = page.getByRole("button", { name: /^Save my spot/ });
+  await expect(save).toBeEnabled();
+  await page.route("https://soroban-testnet.stellar.org/**", (route) => route.abort());
+  await save.click();
+  await expect(page.getByText("Something went wrong. Check your connection and try again.")).toBeVisible();
+  await page.unroute("https://soroban-testnet.stellar.org/**");
+
+  await page.getByRole("button", { name: "Sign in", exact: true }).first().click();
+  await expect(page.getByText(
+    "We couldn't find an account for this passkey. Try again, or save a spot to finish making your account.",
+  )).toBeVisible();
+
+  await save.click();
+  await expect(page.getByRole("heading", { name: "Add USDC to your ShowUp account" })).toBeVisible();
+  expect((await cdp.send("WebAuthn.getCredentials", { authenticatorId })).credentials).toHaveLength(1);
+});
+
 test("the last spot goes to someone else while I look", async ({ person, makeEvent }) => {
   const [{ page }, event] = await Promise.all([person(), makeEvent({ capacity: 1 })]);
   await page.goto(event.path);
