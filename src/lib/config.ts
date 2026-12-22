@@ -6,7 +6,7 @@ export type Instance = "live" | "fast";
 export const CONFIG = {
   rpcUrl: "https://soroban-testnet.stellar.org",
   networkPassphrase: "Test SDF Network ; September 2015",
-  testDollar: deployments.testDollar,
+  usdc: deployments.usdc,
   showup: deployments.showup,
   accountWasmHash: deployments.accountWasmHash,
   webauthnVerifier: deployments.webauthnVerifier,

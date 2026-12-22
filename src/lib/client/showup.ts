@@ -3,9 +3,9 @@ import { Client } from "@/bindings/showup/client";
 import type { Config, Event, EventInput, Reservation, Status } from "@/bindings/showup/types";
 import { CONFIG, contractIdFor, type Instance } from "../config";
 import { ActionError } from "../errors";
-import { balance, claimTestMoney } from "./dollar";
+import { balance } from "./usdc";
 import { signAndSend } from "./passkey";
-import { nothingCharged, send, type Sent } from "./submit";
+import { send, type Sent } from "./submit";
 
 export interface Guest {
   spot: number;
@@ -37,10 +37,9 @@ function open(instance: Instance) {
       return { hash: sent.hash, eventId: returned(sent) };
     },
     async reserve(eventId: number, attendee: string, deposit: bigint) {
+      // Before the passkey prompt: the asset contract's error would read as one of ShowUp's.
       if ((await balance(attendee)) < deposit) {
-        await claimTestMoney(attendee).catch((error) => {
-          throw nothingCharged(error);
-        });
+        throw new ActionError("NOT_ENOUGH_USDC", "Balance below the deposit");
       }
       const sent = await signAndSend(await client.reserve({ event_id: eventId, attendee }));
       return { hash: sent.hash, spot: returned(sent) };

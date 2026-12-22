@@ -24,7 +24,8 @@ const BY_CODE: Record<string, string> = {
   POOL_CAPACITY: FEES_DOWN,
   UNAUTHORIZED: FEES_DOWN,
   RATE_LIMITED: "A lot of people are using this connection. Wait a minute, then try again.",
-  NO_TEST_MONEY: "You've used today's test money. You can get more tomorrow.",
+  NOT_ENOUGH_USDC: "Your ShowUp account doesn't have enough USDC for this.",
+  NO_TRUSTLINE: "That address needs a USDC trustline first.",
   SIGN_IN_UNAVAILABLE:
     "Signing in on a new device isn't working right now. Your saved ticket still works at the door.",
   NOT_SIGNED_IN: "You've been signed out. Sign in and try again.",
@@ -35,7 +36,7 @@ export function nobodyPays(error: unknown): boolean {
   return error instanceof ActionError && (error.code === "RATE_LIMITED" || BY_CODE[error.code] === FEES_DOWN);
 }
 
-/** Numbers come from the contract's `Error`; 100 is the deposit money itself. */
+/** Numbers come from the ShowUp contract's `Error`. */
 const BY_CONTRACT: Record<string, string> = {
   1: "We can't find this event.",
   2: "Those times don't work. Start within 60 days, and end after the start.",
@@ -54,7 +55,6 @@ const BY_CONTRACT: Record<string, string> = {
   15: "Deposits for this event can't be returned this way right now.",
   16: "This event can't be closed yet.",
   17: "This event is already closed.",
-  100: "You don't have enough test money for this deposit.",
 };
 
 /** What to tell the person. Never shows internal details. */

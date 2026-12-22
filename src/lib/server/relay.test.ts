@@ -14,6 +14,9 @@ import { CONFIG } from "@/lib/config";
 import { ACCOUNT_DEPLOYER, checkSubmission, createLimiter, RelayRejected, submit } from "./relay";
 
 const ELSEWHERE = Asset.native().contractId(CONFIG.networkPassphrase);
+const ACCOUNT = new Address(ELSEWHERE).toScVal();
+const PERSON = new Address(Keypair.random().publicKey()).toScVal();
+const ONE = nativeToScVal(1n, { type: "i128" });
 
 function call(contract: string, name: string, ...args: xdr.ScVal[]) {
   return funcOf(new Contract(contract).call(name, ...args));
@@ -59,8 +62,9 @@ describe("checkSubmission", () => {
     }
   });
 
-  it("accepts the faucet", () => {
-    expect(checkSubmission({ func: call(CONFIG.testDollar, "faucet"), auth: [] })).toBeTruthy();
+  it("accepts a USDC transfer out of a ShowUp account", () => {
+    const func = call(CONFIG.usdc.contract, "transfer", ACCOUNT, PERSON, ONE);
+    expect(checkSubmission({ func, auth: [] }).group).toBe("general");
   });
 
   it("puts door work in its own group", () => {
@@ -73,7 +77,9 @@ describe("checkSubmission", () => {
 
   it.each([
     ["our function on another contract", call(ELSEWHERE, "reserve")],
-    ["a test dollar transfer", call(CONFIG.testDollar, "transfer")],
+    ["a USDC transfer from a G account", call(CONFIG.usdc.contract, "transfer", PERSON, ACCOUNT, ONE)],
+    ["another USDC function", call(CONFIG.usdc.contract, "approve", ACCOUNT, PERSON, ONE, nativeToScVal(1, { type: "u32" }))],
+    ["a USDC transfer with no arguments", call(CONFIG.usdc.contract, "transfer")],
     ["an unknown function", call(CONFIG.showup.live, "withdraw")],
     ["the faucet on ShowUp", call(CONFIG.showup.live, "faucet")],
     ["account creation with other code", createAccount("ab".repeat(32))],

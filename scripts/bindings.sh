@@ -5,10 +5,14 @@ cd "$(dirname "$0")/.."
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
-for name in showup test_dollar; do
-  pnpm exec stellar-js generate --wasm "target/wasm32v1-none/release/$name.wasm" \
-    --contract-name "$name" --output-dir "$tmp/$name" >/dev/null
-  out="src/bindings/${name//_/-}"
+pnpm exec stellar-js generate --wasm target/wasm32v1-none/release/showup.wasm \
+  --contract-name showup --output-dir "$tmp/showup" >/dev/null
+# The deposit money is Circle's USDC, read from its asset contract on testnet.
+pnpm exec stellar-js generate --contract-id "$(node -p 'require("./deployments.json").usdc.contract')" \
+  --network testnet --contract-name usdc --output-dir "$tmp/usdc" >/dev/null
+
+for name in showup usdc; do
+  out="src/bindings/$name"
   rm -rf "$out" && mkdir -p "$out"
   for file in types client; do
     # The app's bundler resolves imports without the .js extension.

@@ -3,7 +3,6 @@ import { IndexedDBStorage, SmartAccountKit } from "smart-account-kit";
 import { CONFIG } from "../config";
 import { ActionError } from "../errors";
 import { decodeRecord, encodeRecord } from "./account-record";
-import { claimTestMoney } from "./dollar";
 import { nothingCharged, send, type Sent, submit } from "./submit";
 
 const SIXTY_DAYS_MS = 60 * 86_400_000;
@@ -68,7 +67,7 @@ export async function signIn(): Promise<string> {
 
 const ALREADY_EXISTS = /ExistingValue|already exists/i;
 
-/** Make a passkey and its account. The first test money arrives at the same time. */
+/** Make a passkey and its account. */
 export async function signUp(): Promise<string> {
   const { kit, storage } = open();
   // A passkey whose account we never heard back about, because the connection dropped.
@@ -102,15 +101,13 @@ async function createAccount({ credentialId, contractId, relayerPayload }: {
 }): Promise<string> {
   const { kit, storage } = open();
   if (!relayerPayload) throw new Error("The passkey SDK returned no account to create");
-  const [created] = await Promise.allSettled([
-    submit(relayerPayload.func, relayerPayload.auth),
-    claimTestMoney(contractId),
-  ]);
-  if (created.status === "rejected") throw nothingCharged(created.reason);
+  const created = await submit(relayerPayload.func, relayerPayload.auth).catch((error) => {
+    throw nothingCharged(error);
+  });
   await storage.update(credentialId, {
     deploymentStatus: "deployed",
-    creationTransactionHash: created.value.hash,
-    creationLedger: created.value.ledger,
+    creationTransactionHash: created.hash,
+    creationLedger: created.ledger,
   });
   await kit.connectWallet({ credentialId });
   return contractId;

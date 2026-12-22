@@ -15,7 +15,7 @@ export function unitsToAmount(units: bigint): string {
  */
 export function buyUsdc(source: Account, issuer: string, units: bigint, networkPassphrase: string): Transaction {
   const usdc = new Asset("USDC", issuer);
-  return new TransactionBuilder(source, { fee: String(BASE_FEE * 10), networkPassphrase })
+  return new TransactionBuilder(source, { fee: String(Number(BASE_FEE) * 10), networkPassphrase })
     .addOperation(Operation.changeTrust({ asset: usdc }))
     .addOperation(Operation.pathPaymentStrictReceive({
       sendAsset: Asset.native(),

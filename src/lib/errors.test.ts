@@ -18,11 +18,10 @@ describe("messageFor", () => {
     const known = [
       ...[1, 2, 3, 4, 5, 6].map(contractError),
       ...CODES.map(contractError),
-      contractError(100),
       new Error("HostError: Error(Crypto, InvalidInput)"),
       ...[
-        "FEE_SERVICE_UNAVAILABLE", "RATE_LIMITED", "NO_TEST_MONEY", "ONCHAIN_FAILED",
-        "SIGN_IN_UNAVAILABLE", "NOT_SIGNED_IN",
+        "FEE_SERVICE_UNAVAILABLE", "RATE_LIMITED", "ONCHAIN_FAILED",
+        "SIGN_IN_UNAVAILABLE", "NOT_SIGNED_IN", "NOT_ENOUGH_USDC", "NO_TRUSTLINE",
       ].map((code) => new ActionError(code, "internal detail")),
     ].map(messageFor);
     expect(known.map((m) => m.kind)).toEqual(known.map(() => "known"));
@@ -31,6 +30,12 @@ describe("messageFor", () => {
     for (const text of texts) {
       expect(text).not.toMatch(/wallet|\bgas\b|token|sign transaction|contract|internal detail/i);
     }
+  });
+
+  it("says what is wrong with the USDC", () => {
+    const text = (code: string) => messageFor(new ActionError(code, "x")).text;
+    expect(text("NOT_ENOUGH_USDC")).toBe("Your ShowUp account doesn't have enough USDC for this.");
+    expect(text("NO_TRUSTLINE")).toBe("That address needs a USDC trustline first.");
   });
 
   it("treats every spending limit at the fee service as one thing", () => {

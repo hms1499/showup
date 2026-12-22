@@ -58,7 +58,12 @@ function groupOf(func: xdr.HostFunction): Group | undefined {
     const { contractAddress, functionName } = func.invokeContract;
     const contract = Address.fromScAddress(contractAddress).toString();
     const name = functionName.toString();
-    if (contract === CONFIG.testDollar) return name === "faucet" ? "general" : undefined;
+    if (contract === CONFIG.usdc.contract) {
+      // Only out of a passkey account: those are contracts, people's own wallets are not.
+      const [from] = func.invokeContract.args;
+      const fromContract = from?.type === "scvAddress" && from.address.type === "scAddressTypeContract";
+      return name === "transfer" && fromContract ? "general" : undefined;
+    }
     const isOurs = Object.values(CONFIG.showup).includes(contract);
     return isOurs && Object.hasOwn(SHOWUP_FUNCTIONS, name) ? SHOWUP_FUNCTIONS[name] : undefined;
   }

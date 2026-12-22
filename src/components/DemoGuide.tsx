@@ -73,7 +73,7 @@ export function DemoGuide({
                 <strong className="font-semibold">{TITLES[step.id]}</strong>
                 <span className="text-sm text-soft tabular-nums">{clock(step, now)}</span>
               </div>
-              {step.state === "now" && <Now {...{ step, id, refresh }} nobodyCame={event.checked_in === 0} />}
+              {step.state === "now" && <Now {...{ step, id, refresh }} nobodyCame={event.checked_in === 0} deposit={event.input.deposit} />}
             </div>
           </li>
         ))}
@@ -97,11 +97,11 @@ function clock({ state, until, from }: DemoStep, now: number): string {
   return until === undefined ? "" : `${formatLeft(until - now)} left`;
 }
 
-function Now({ step, id, refresh, nobodyCame }: { step: DemoStep; id: number; refresh: () => void; nobodyCame: boolean }) {
+function Now({ step, id, refresh, nobodyCame, deposit }: { step: DemoStep; id: number; refresh: () => void; nobodyCame: boolean; deposit: bigint }) {
   const [state, setState] = useState<"idle" | "busy" | "failed">("idle");
   async function add() {
     setState("busy");
-    const next = await addPretendGuests(id).then(() => "idle" as const, () => "failed" as const);
+    const next = await addPretendGuests(id, deposit).then(() => "idle" as const, () => "failed" as const);
     setState(next);
     refresh();
   }
