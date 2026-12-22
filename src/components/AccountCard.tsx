@@ -1,13 +1,14 @@
 "use client";
 
 import { Send } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { sendUsdc } from "@/lib/client/usdc";
 import { checkAmount, formatDollars } from "@/lib/money";
 import { checkDestination } from "@/lib/usdc";
-import { ShowUpAddress } from "./AddUsdc";
+import { CopyAddress } from "./AddUsdc";
 import { Proof } from "./Proof";
-import { Button, CARD, Field, Notice } from "./ui";
+import { QrCode } from "./QrCode";
+import { Button, CARD, Field, Fold, Notice } from "./ui";
 import { useAction } from "./useAction";
 import { useBalance } from "./useBalance";
 
@@ -15,6 +16,9 @@ import { useBalance } from "./useBalance";
 export function AccountCard({ address }: { address: string }) {
   const balance = useBalance(address);
   const action = useAction();
+  const [sending, setSending] = useState(false);
+  // "Send it to your wallet" on an event leads here to do just that.
+  useEffect(() => void Promise.resolve().then(() => location.hash === "#your-account" && setSending(true)), []);
   const [to, setTo] = useState("");
   const [amount, setAmount] = useState<string>();
   const [errors, setErrors] = useState<{ to?: string; amount?: string }>({});
@@ -39,20 +43,31 @@ export function AccountCard({ address }: { address: string }) {
 
   return (
     <section id="your-account" tabIndex={-1} aria-labelledby="your-account-title" className={`${CARD} mb-8 flex flex-col gap-4`}>
-      <h2 id="your-account-title" className="text-card">Your ShowUp account</h2>
-      <ShowUpAddress address={address} />
-      <p className="font-semibold">Balance: {balance === undefined ? "…" : formatDollars(balance)}</p>
-      {balance === 0n ? (
-        <p className="text-soft">Nothing to send yet.</p>
-      ) : (
-        <form className="grid gap-4 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]" onSubmit={(e) => { e.preventDefault(); void send(); }}>
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+        <div>
+          <h2 id="your-account-title" className="text-sm font-normal tracking-normal text-soft">Your ShowUp account</h2>
+          <p className="text-section font-bold tracking-tight tabular-nums">
+            <span className="sr-only">Balance: </span>{balance === undefined ? "…" : formatDollars(balance)}
+          </p>
+          <p className="font-mono text-sm text-soft">{address.slice(0, 6)}…{address.slice(-6)}</p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <CopyAddress address={address} />
+          {!!balance && (
+            <Button look="soft" size="medium" icon={Send} aria-expanded={sending} onClick={() => setSending(!sending)}>Send</Button>
+          )}
+        </div>
+      </div>
+      {balance === 0n && <p className="text-soft">Nothing to send yet.</p>}
+      {!!balance && sending && (
+        <form className="grid gap-4 border-t border-line pt-4 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]" onSubmit={(e) => { e.preventDefault(); void send(); }}>
           <Field label="Send to" error={errors.to}>
             {(control) => <input {...control} value={to} onChange={(e) => setTo(e.target.value)} placeholder="G… or C…" autoComplete="off" spellCheck={false} />}
           </Field>
           <Field label="Amount in USDC" error={errors.amount}>
             {(control) => <input {...control} value={shown} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" autoComplete="off" />}
           </Field>
-          <Button type="submit" look="soft" icon={Send} className="self-start" busy={action.busy} disabled={balance === undefined}>
+          <Button type="submit" size="medium" className="justify-self-start" busy={action.busy}>
             {action.busy ? "Sending" : "Send to my wallet"}
           </Button>
         </form>
@@ -65,6 +80,14 @@ export function AccountCard({ address }: { address: string }) {
           </Notice>
         )}
         {action.state === "failed" && <Notice tone="problem">{action.message}</Notice>}
+      </div>
+      <div className="border-t border-line pt-2">
+        <Fold title="Full address and its code">
+          <p className="font-mono text-sm [overflow-wrap:anywhere]">{address}</p>
+          <div className="mt-3 w-36">
+            <QrCode text={address} label="Code with your ShowUp address" />
+          </div>
+        </Fold>
       </div>
     </section>
   );

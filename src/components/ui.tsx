@@ -60,7 +60,7 @@ export const TEXT_ACTION =
   "inline-flex min-h-11 items-center gap-1.5 font-semibold text-ink underline-offset-4 hover:underline";
 
 /** Two or more ways to go, side by side. The chosen `CHOICE` has `aria-pressed="true"`. */
-export const CHOICE_BAR = "flex gap-1 rounded-control bg-ink/9 p-1";
+export const CHOICE_BAR = "flex flex-wrap gap-1 rounded-control bg-ink/9 p-1";
 export const CHOICE =
   "inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg px-3 font-semibold ring-inset " +
   "transition-[background-color,box-shadow,scale] duration-300 ease-out active:scale-98 " +

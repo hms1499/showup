@@ -60,9 +60,10 @@ test("a link to the site has a picture", async ({ request }) => {
   }
 });
 
-test("the demo is one press away at every width", async ({ page }) => {
+test("the demo is offered on the page, not in the header", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("banner").getByRole("link", { name: "Demo" })).toBeVisible();
+  await expect(page.getByRole("main").getByRole("link", { name: "Try the demo" })).toBeVisible();
+  await expect(page.getByRole("banner").getByRole("link", { name: "Demo" })).toHaveCount(0);
   await page.setViewportSize({ width: 320, height: 640 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 });

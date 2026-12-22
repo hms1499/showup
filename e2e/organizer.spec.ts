@@ -19,6 +19,7 @@ test("a preset fills in the deposit, and shows only while it matches", async ({ 
 });
 
 test("create an event, share it, cancel it, and everyone is refunded", async ({ person }) => {
+  const title = "Rust & <i>coffee</i> 🦀 with everybody from last year";
   const { page, context } = await person();
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/new");
@@ -26,14 +27,14 @@ test("create an event, share it, cancel it, and everyone is refunded", async ({ 
   await expect(page.getByText("Give the event a name.")).toBeVisible();
   await expect(page.getByLabel("Event name")).toBeFocused();
 
-  await page.getByLabel("Event name").fill("Rust & <i>coffee</i> 🦀");
+  await page.getByLabel("Event name").fill(title);
   await page.getByLabel("Starts").fill(inputTime(48));
   await page.getByLabel("Place").fill("Kreuzberg, Berlin");
   await page.getByRole("textbox", { name: "Spots" }).fill("3");
   await expect(page.getByLabel("Time zone of the event")).toHaveValue("Europe/Berlin");
   await page.getByRole("button", { name: "Review event" }).click();
   // The review comes first, and the keyboard goes along. "Edit" brings back every value.
-  await expect(page.getByRole("region", { name: "Rust & <i>coffee</i> 🦀" })).toBeFocused();
+  await expect(page.getByRole("region", { name: title })).toBeFocused();
   await expect(page.getByText("3 spots", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Edit" }).press("Enter");
   await expect(page.getByRole("heading", { name: "Create an event" })).toBeFocused();
@@ -42,7 +43,7 @@ test("create an event, share it, cancel it, and everyone is refunded", async ({ 
   await page.getByRole("button", { name: "Create event" }).click();
 
   await expect(page).toHaveURL(/\/e\/live\/\d+$/, { timeout: 90_000 });
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Rust & <i>coffee</i> 🦀");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
   await expect(page.getByRole("heading", { name: "You’re the organizer" })).toBeVisible();
   // Organizers need no USDC, so where to send it shows only once they press Save for themselves.
   const funding = page.getByRole("heading", { name: "Add USDC to your ShowUp account" });
@@ -71,10 +72,13 @@ test("create an event, share it, cancel it, and everyone is refunded", async ({ 
   const event = { id } as Parameters<typeof scriptedGuest>[0];
   // The account lists what it organizes, read from the ledger.
   const list = await context.newPage();
+  await list.setViewportSize({ width: 390, height: 664 });
   await list.goto("/events");
   await expect(list.getByRole("heading", { name: "Your events" })).toBeVisible();
   // "Opened on this device" links to it too, so look in the account's own list.
   await expect(list.getByRole("list", { name: "Events you organize" }).getByRole("link", { name: /Rust & <i>coffee<\/i> 🦀/ })).toHaveAttribute("href", new URL(page.url()).pathname, { timeout: 60_000 });
+  await expect(list.getByText("0 of 3 spots taken")).toBeVisible();
+  expect(await list.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await list.close();
   const guests = await Promise.all([scriptedGuest(event, "live"), scriptedGuest(event, "live")]);
   await expect(page.getByText("2 of 3", { exact: true })).toBeVisible();

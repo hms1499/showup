@@ -6,18 +6,27 @@ import { formatDollars } from "@/lib/money";
 import { QrCode } from "./QrCode";
 import { Button, Field } from "./ui";
 
-/** Where people send USDC to: the passkey account's own address. */
-export function ShowUpAddress({ address }: { address: string }) {
+export function CopyAddress({ address }: { address: string }) {
   const [copied, setCopied] = useState(false);
   return (
+    <>
+      <Button look="soft" size="medium" icon={copied ? Check : Copy} onClick={() => navigator.clipboard.writeText(address).then(() => setCopied(true), () => {})}>
+        Copy address
+      </Button>
+      <span role="status" className="sr-only">{copied ? "Copied." : ""}</span>
+    </>
+  );
+}
+
+/** Where people send USDC to: the passkey account's own address. */
+function ShowUpAddress({ address }: { address: string }) {
+  return (
     <div className="flex flex-col gap-3">
-      <Field label="Your ShowUp address" hint={<span role="status">{copied ? "Copied." : ""}</span>}>
+      <Field label="Your ShowUp address">
         {(control) => (
-          <div className="flex gap-2">
-            <input {...control} readOnly value={address} className={`${control.className} truncate font-mono text-sm`} onFocus={(e) => e.target.select()} />
-            <Button look="soft" size="medium" icon={copied ? Check : Copy} onClick={() => navigator.clipboard.writeText(address).then(() => setCopied(true), () => {})}>
-              Copy address
-            </Button>
+          <div className="flex flex-wrap items-center gap-2 *:grow">
+            <input {...control} readOnly value={address} className={`${control.className} basis-40 truncate font-mono text-sm`} onFocus={(e) => e.target.select()} />
+            <CopyAddress address={address} />
           </div>
         )}
       </Field>

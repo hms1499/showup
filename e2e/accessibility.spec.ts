@@ -69,7 +69,7 @@ test("twice the text size still fits a phone", async ({ person, makeEvent }) => 
     if (path === event.path) await expect(page.getByRole("heading", { name: "Spot 1 is yours" })).toBeVisible();
     await page.addStyleTag({ content: "html { font-size: 200% }" });
     expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(390);
-    const cut = await page.evaluate(() => [...document.querySelectorAll("a, button, h1, h2")]
+    const cut = await page.evaluate(() => [...document.querySelectorAll("a, button, h1:not(.sr-only), h2")]
       .filter((el) => el.checkVisibility() && (el.scrollWidth > el.clientWidth + 1 || el.getBoundingClientRect().right > 390))
       .map((el) => el.textContent));
     expect(cut, path).toEqual([]);

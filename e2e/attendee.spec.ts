@@ -56,10 +56,15 @@ test("signing in with a passkey whose account was never made says so", async ({ 
   await page.unroute("https://soroban-testnet.stellar.org/**");
 
   await page.getByRole("button", { name: "Sign in", exact: true }).first().click();
-  await expect(page.getByText(
-    "We couldn't find an account for this passkey. Try again, or save a spot to finish making your account.",
-  )).toBeVisible();
+  const nobody = "We couldn't find an account for this passkey. Try again, or save a spot to finish making your account.";
+  await expect(page.getByRole("banner").getByText(nobody)).toBeVisible();
 
+  // "Your events" has its own button, and answers beside it.
+  await page.goto("/events");
+  await page.getByRole("main").getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page.getByRole("main").getByText(nobody)).toBeVisible();
+
+  await page.goto(event.path);
   await save.click();
   await expect(page.getByRole("heading", { name: "Add USDC to your ShowUp account" })).toBeVisible();
   expect((await cdp.send("WebAuthn.getCredentials", { authenticatorId })).credentials).toHaveLength(1);
@@ -272,6 +277,18 @@ test("a new account waits for USDC before saving a spot", async ({ person, makeE
   await expect(page.getByText("$5 deposit held")).toBeVisible();
 });
 
+test("an empty account can be funded, and has nothing to send", async ({ person }) => {
+  const { page } = await person();
+  await page.goto("/demo");
+  await page.getByRole("button", { name: "Make my account" }).click();
+  await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
+  await page.goto("/events");
+  const card = page.getByRole("region", { name: "Your ShowUp account" });
+  await expect(card.getByText("Nothing to send yet.")).toBeVisible();
+  await expect(card.getByRole("button", { name: "Copy address" })).toBeVisible();
+  await expect(card.getByRole("button", { name: "Send", exact: true })).toHaveCount(0);
+});
+
 test("send USDC from a ShowUp account to a wallet", async ({ person, makeEvent }) => {
   test.setTimeout(300_000);
   const [{ page }, event] = await Promise.all([person(), makeEvent()]);
@@ -283,6 +300,12 @@ test("send USDC from a ShowUp account to a wallet", async ({ person, makeEvent }
 
   const card = page.getByRole("region", { name: "Your ShowUp account" });
   await expect(card.getByText("Balance: $5")).toBeVisible({ timeout: 30_000 });
+  // The link was about sending, so the form is open. "Send" closes and opens it.
+  const toggle = card.getByRole("button", { name: "Send", exact: true });
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await toggle.click();
+  await expect(card.getByRole("textbox", { name: "Send to" })).toHaveCount(0);
+  await toggle.click();
   const to = card.getByRole("textbox", { name: "Send to" });
   const amount = card.getByRole("textbox", { name: "Amount in USDC" });
   const send = card.getByRole("button", { name: "Send to my wallet" });
