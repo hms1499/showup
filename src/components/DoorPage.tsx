@@ -3,6 +3,7 @@
 import { ArrowLeft, Camera, Check, KeyRound, List, RefreshCw, ScanLine, UserPlus } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { flushSync } from "react-dom";
 import { createPendingCheckIns } from "@/lib/client/door-pending";
 import { createDoorQueue, type DoorGuest, judge } from "@/lib/client/door-queue";
 import { doorLink, loadDoorKey, loadOwed, saveDoorKey, saveOwed, takeDoorKeyFromLink } from "@/lib/client/door-store";
@@ -19,7 +20,7 @@ import { useFollow, useQuestion } from "./focus";
 import { GuestList } from "./GuestList";
 import { Chair, Room } from "./Room";
 import { Scanner } from "./Scanner";
-import { Button, CARD, Notice, TEXT_ACTION } from "./ui";
+import { Button, CARD, CHOICE, CHOICE_BAR, Notice, TEXT_ACTION } from "./ui";
 import { useAction } from "./useAction";
 import { type EventData, useEvent, useNow } from "./useEvent";
 
@@ -196,6 +197,7 @@ function Desk({
   const [screen, setScreen] = useState<"camera" | "list">("camera");
   const [camera, setCamera] = useState<"unset" | "on" | "blocked">("unset");
   const [copied, setCopied] = useState(false);
+  const list = useRef<HTMLElement>(null);
 
   // A phone at the door wants the camera straight away. A computer asks first.
   useEffect(() => {
@@ -246,6 +248,13 @@ function Desk({
     admit(verdict.guest);
   }
 
+  /** The bar works from anywhere on the page, so what it shows comes into view. */
+  function show(next: "camera" | "list") {
+    flushSync(() => setScreen(next));
+    if (next === "list") list.current?.scrollIntoView();
+    else window.scrollTo({ top: 0 });
+  }
+
   const arrived = new Set(guests.filter((g) => g.status === "CheckedIn").map((g) => g.spot));
   for (const item of items) if (item.state !== "failed") arrived.add(item.spot);
   const spots = new Set(guests.map((guest) => guest.spot));
@@ -255,7 +264,8 @@ function Desk({
 
   return (
     <main
-      className="page grid flex-1 content-start items-start gap-x-8 gap-y-5 pb-16 lg:grid-cols-2 lg:pt-2"
+      // Whatever the keyboard or a script scrolls to stops above the bar.
+      className="page flex flex-1 flex-col gap-x-8 gap-y-5 max-lg:[&_:is(a,button,input,li)]:scroll-mb-28 lg:grid lg:grid-cols-2 lg:content-start lg:items-start lg:pt-2 lg:pb-16"
     >
       <div className="lg:col-span-2">
         <Link className={`${TEXT_ACTION} text-sm`} href={`/e/${instance}/${id}`}>
@@ -360,21 +370,27 @@ function Desk({
         <div role="status" className="empty:sr-only">
           {offline && <Notice tone="problem">Can’t reach the network. Keep this page open.</Notice>}
         </div>
-        <Button
-          look="main"
-          className="lg:hidden"
-          icon={screen === "camera" ? List : ScanLine}
-          onClick={() => {
-            setScreen(screen === "camera" ? "list" : "camera");
-            // It may have been refused before, and allowed since.
-            if (screen === "list" && view.canCheckIn) setCamera("on");
-          }}
-        >
-          {screen === "camera" ? "Guest list" : "Scan tickets"}
-        </Button>
       </section>
 
-      <section aria-label="Guest list" className={`${CARD} min-w-0 flex-col gap-5 ${screen === "list" ? "flex" : "hidden lg:flex"}`}>
+      {/* On a phone, within reach of a thumb. It ends with the page's content, so it never covers the last guest. */}
+      <div className="sticky bottom-0 z-1 order-last -mx-5 mt-auto border-t border-line bg-canvas px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden">
+        <div role="group" aria-label="At the door, show" className={CHOICE_BAR}>
+          <button type="button" className={CHOICE} aria-pressed={screen === "camera"} onClick={() => {
+            show("camera");
+            // It may have been refused before, and allowed since.
+            if (view.canCheckIn) setCamera("on");
+          }}>
+            <ScanLine aria-hidden className="size-5" />
+            Scan
+          </button>
+          <button type="button" className={CHOICE} aria-pressed={screen === "list"} onClick={() => show("list")}>
+            <List aria-hidden className="size-5" />
+            Guest list
+          </button>
+        </div>
+      </div>
+
+      <section ref={list} aria-label="Guest list" className={`scroll-mt-3 ${CARD} min-w-0 flex-col gap-5 ${screen === "list" ? "flex" : "hidden lg:flex"}`}>
         <GuestList {...{ guests, items, names, money }} closed={!view.canCheckIn} pending={pending} onTicket={take} />
         <div className="border-t border-line pt-3">
           <Button

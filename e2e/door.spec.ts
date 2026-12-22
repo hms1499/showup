@@ -89,7 +89,7 @@ test("a camera that was refused gets another try", async ({ page, makeEvent }, i
       return document.createElement("canvas").captureStream();
     };
   });
-  const scan = page.getByRole("button", { name: info.project.name === "phone" ? "Scan tickets" : "Scan with this computer’s camera" });
+  const scan = page.getByRole("button", { name: info.project.name === "phone" ? "Scan" : "Scan with this computer’s camera", exact: true });
   const camera = page.getByLabel("Camera", { exact: true });
   await page.goto(linkFor(event));
   if (info.project.name === "desktop") await scan.click();
@@ -242,4 +242,24 @@ test("the keyboard stays with the row when the wait ends under Undo", async ({ p
   await expect(page.getByRole("button", { name: "Undo" })).toBeFocused();
   await expect(page.getByRole("button", { name: "Undo" })).toHaveCount(0, { timeout: 8_000 });
   await expect(page.getByRole("listitem").filter({ hasText: "Spot 1" })).toBeFocused();
+});
+
+test("the bar on a phone never covers a guest's button", async ({ page, makeEvent }) => {
+  const event = await makeEvent();
+  for (let i = 0; i < 4; i++) await scriptedGuest(event);
+  await page.setViewportSize({ width: 390, height: 664 });
+  await page.goto(linkFor(event));
+  const bar = page.getByRole("group", { name: "At the door, show" });
+  await bar.getByRole("button", { name: "Guest list" }).click();
+  await expect(page.getByLabel("Find a spot number, or paste a ticket")).toBeInViewport({ ratio: 1 });
+
+  const last = page.getByRole("button", { name: "Check in spot 4" });
+  await last.evaluate((el) => el.scrollIntoView({ block: "end", behavior: "instant" }));
+  await expect(last).toBeInViewport({ ratio: 1 });
+  await expect(bar).toBeInViewport({ ratio: 1 });
+  const [button, below] = [(await last.boundingBox())!, (await bar.boundingBox())!];
+  expect(button.y + button.height).toBeLessThanOrEqual(below.y);
+
+  await bar.getByRole("button", { name: "Scan", exact: true }).click();
+  await expect(page.getByRole("region", { name: "At the door" }).getByText("0 of 4 arrived")).toBeInViewport();
 });
