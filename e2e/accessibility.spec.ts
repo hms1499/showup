@@ -31,7 +31,7 @@ test("pages anyone can open", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 860 });
   for (const [path, text] of pages) {
     await page.goto(path);
-    await expect(page.getByText(text).first()).toBeVisible();
+    await expect(page.getByText(text).filter({ visible: true }).first()).toBeVisible();
     await inspect(page, path);
   }
   await page.goto("/new");
