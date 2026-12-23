@@ -128,20 +128,21 @@ export function Room({
 }
 
 /**
- * A room whose chairs change as someone scrolls. Every state is drawn at once and
+ * The home page's room, whose chairs change from step to step. Every state is drawn at once and
  * fades in or out, chair by chair. It only illustrates the words beside it.
  */
 export function MovingRoom({
-  title, capacity, stateOf, className,
+  places, furniture, width, height, stateOf, className,
 }: {
-  title: string;
-  capacity: number;
+  places: Place[];
+  furniture: Furniture[];
+  width: number;
+  height: number;
   stateOf: (spot: number) => SeatState;
   className: string;
 }) {
-  const { places, furniture } = planRoom(title, capacity);
   return (
-    <svg aria-hidden viewBox="0 0 400 400" className={`block ${className}`}>
+    <svg aria-hidden viewBox={`0 0 ${width} ${height}`} className={`block ${className}`}>
       {furniture.map((item, i) => <Piece key={i} item={item} />)}
       {places.map((place, i) => {
         const spot = i + 1;
@@ -150,7 +151,7 @@ export function MovingRoom({
         const yours = state === "marked" || state === "arrived";
         const layer = (on: boolean) => ({
           className: `transition-[opacity,translate] duration-300 ease-out ${on ? "" : "opacity-0"}`,
-          style: { transitionDelay: `${((i * 11) % capacity) * 12}ms` },
+          style: { transitionDelay: `${((i * 11) % places.length) * 12}ms` },
         });
         return (
           <g key={spot} data-seat={state} style={at(place)}>

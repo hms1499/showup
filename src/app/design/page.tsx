@@ -19,7 +19,7 @@ const COLORS: [string, string, string][] = [
   ["Alert", "bg-alert", "Went wrong, or can’t be undone"],
 ];
 const TYPE: [string, string][] = [
-  ["text-display font-bold tracking-tight", "Display, the home page’s headline"],
+  ["text-display font-bold tracking-tight", "Display, the home page’s headline and counts"],
   ["text-page font-bold tracking-tight", "Page, a page’s title"],
   ["text-section font-bold tracking-tight", "Section, a part of a page"],
   ["text-card font-bold tracking-tight", "Card, what a card is about"],

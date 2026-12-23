@@ -27,8 +27,9 @@ export function Header() {
     void followOut(() => signOut().then(() => true, (error) => (setProblem(messageFor(error).text), false)));
   };
   return (
-    <header className="page relative z-10">
-      <div className="flex min-h-16 flex-wrap items-center justify-between gap-x-4">
+    // It stays in view on the home page, unless the window is so low that it would cover the text.
+    <header className="relative z-10 home:bg-white home:[@media(min-height:480px)]:sticky home:[@media(min-height:480px)]:top-0">
+      <div className="page flex min-h-16 flex-wrap items-center justify-between gap-x-4">
         <Link href="/" className="inline-flex min-h-11 items-center">
           <Logo />
         </Link>
@@ -52,8 +53,10 @@ export function Header() {
         </nav>
       </div>
       {/* Right under the button that was pressed. */}
-      <div role="status" className="ml-auto w-fit max-w-md pb-3 empty:sr-only">
-        {problem && <Failure>{problem}</Failure>}
+      <div className="page">
+        <div role="status" className="ml-auto w-fit max-w-md pb-3 empty:sr-only">
+          {problem && <Failure>{problem}</Failure>}
+        </div>
       </div>
       {me === null && (
         <AccountDialog

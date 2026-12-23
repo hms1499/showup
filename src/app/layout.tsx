@@ -1,8 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { Reddit_Sans } from "next/font/google";
+import { Suspense } from "react";
 import { AccountProvider } from "@/components/Account";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
+import { HomeMark } from "@/components/HomeMark";
 import "./globals.css";
 
 const reddit = Reddit_Sans({ variable: "--font-reddit", subsets: ["latin", "latin-ext", "vietnamese"] });
@@ -22,6 +24,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={reddit.variable}>
       <body className="flex min-h-dvh flex-col">
         <AccountProvider>
+          <Suspense fallback={null}><HomeMark /></Suspense>
           <Header />
           {children}
           <Footer />

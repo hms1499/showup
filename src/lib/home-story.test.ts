@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { moneyIn, SCENES, seatIn, SPOTS } from "./home-story";
+import { moneyIn, SCENES, seatIn, SPOTS, WIDE_ROOM } from "./home-story";
 
 const count = (scene: (typeof SCENES)[number], ...states: string[]) =>
   Array.from({ length: SPOTS }, (_, i) => seatIn(scene, i + 1)).filter((state) => states.includes(state)).length;
@@ -22,4 +22,14 @@ test("the chairs say the same as the amounts", () => {
 test("your chair is spot 19, the one the story names", () => {
   expect(seatIn("ticket", 19)).toBe("marked");
   expect(seatIn("door", 19)).toBe("arrived");
+});
+
+test("the wide room seats everyone, inside its walls and apart", () => {
+  const { width, height, places } = WIDE_ROOM;
+  expect(places).toHaveLength(SPOTS);
+  places.forEach(({ x, y, scale }, i) => {
+    const reach = 17 * scale;
+    expect(x - reach > 0 && x + reach < width && y - reach > 0 && y + reach < height, `chair ${i + 1}`).toBe(true);
+    for (const other of places.slice(i + 1)) expect(Math.hypot(x - other.x, y - other.y)).toBeGreaterThan(2 * reach);
+  });
 });

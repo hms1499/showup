@@ -19,10 +19,10 @@ colors:
 typography:
   display:
     fontFamily: "Reddit Sans, system-ui, sans-serif"
-    fontSize: "3.375rem"
+    fontSize: "min(4.625rem, 6.05vw)"
     fontWeight: 650
     lineHeight: 1.03
-    letterSpacing: "-0.028em"
+    letterSpacing: "-0.04em"
   display-phone:
     fontFamily: "Reddit Sans, system-ui, sans-serif"
     fontSize: "2.375rem"
@@ -138,30 +138,32 @@ Six sizes, and no others. Each class sets its own size for a phone and a compute
 
 | Class | Phone | From 1024 px | For |
 |---|---|---|---|
-| `text-display` | 38 px | 54 px | The home page's headline |
-| `text-page` | 34 px | 44 px | A page's title |
+| `text-display` | 38 px | 62 to 74 px, with the window | The home page's headline and its three counts |
+| `text-page` | 34 px | 44 px | A page's title, and the home page's sections |
 | `text-section` | 28 px | 30 px | A part of a page |
 | `text-card` | 22 px | 22 px | What a card is about |
 | `text-base` | 17 px | 17 px | Everything else |
 | `text-sm` | 15 px | 15 px | Hints and fine print, in soft |
 
-Nothing is smaller, except numbers drawn on chairs. Lines run up to 65 characters.
+Nothing is smaller, except numbers drawn on chairs. The name in the home page's footer is a picture, sized by the page. Lines run up to 65 characters.
 
 ## Home
 
-One room of 25 spots tells the story of one evening. It stays in view, beside the text on a computer and above it on a phone, while the headline and four steps scroll past. Its chairs and the four amounts under it ("Held", "Back to guests", "To the fund", "To you") show the step being read. `lib/home-story.ts` holds who sits where and what is held at each step, and a test checks that the amounts add up. "To you" is always $0.
+One headline in the middle, one button, and right below them one room of 25 spots that tells the story of an evening. Four steps stand under the room, and pressing one shows it in the chairs and in the four amounts at the room's foot ("Held", "Back to guests", "To the fund", "To you"). `lib/home-story.ts` holds who sits where and what is held at each step, and a test checks that the amounts add up. "To you" is always $0.
 
-When large text or a high zoom would make the room cover the steps on a small screen, it scrolls away with the page instead of staying.
+From 768 px the room is a wide hall, `WIDE_ROOM`, which only this page draws. Below that it is the square room an event would get. Below 1024 px the steps pass by sideways right under the room, so a pressed step and what it changes are on screen together.
 
-Without JavaScript the room shows the evening itself, and every step can be read. Nothing else on the page moves.
+The room starts empty and fills once, in about three seconds, up to the step at the door. Touching a step ends that, and it doesn't play again when someone comes back. Without JavaScript the room stays empty and every step can be read. Nothing else on the page moves.
 
-On a computer the room stands in the middle of the window from the start, level with the headline.
+The header stays at the top on this page only, unless the window is under 480 px tall. The footer is ink on this page only, and ends in "ShowUp" as wide as the page. The variant `home:` styles both, from a mark (`HomeMark`) that is in the document only on this page.
+
+Every section has its own layout, on white, canvas, the room's blue or ink in turn. "Five ways a deposit ends" counts them by who gets the money: the guest, the fund, you. The row of chairs above the footer shows whole chairs and stays inside the page's edges, like everything else (owner, 2026-12-23).
 
 `HomeViews` draws three phone screens from the app's own parts, with the story's event and spot 19. They are pictures: inert, and hidden from screen readers, with a caption each. The demo is offered once, at the end of the page with a soft "Create event" beside it, and in the footer.
 
 ## Layout
 
-Pages are 980 px wide, 20 px from the screen's edges on a phone and 24 px from 1024 px up. The header, every section and the footer keep these edges through the `page` utility, and a band of color may run past them but its content may not. An event leads with its name and state. From 768 px it has two columns: the room on the left, 300 px up to 1023 px and 380 px from 1024 px and staying in view, and the name, facts, cards and rules on the right. On a phone the order is the name, then the room, small, 96 px beside the count, then the card with the button that saves a spot, then the date and place, so a guest sees that button without scrolling. Judge that at 390 by 664 px, which is what Safari leaves of an iPhone. From 768 px the date and place come first in the right column, before the card that saves a spot. A held ticket still comes first. Once the person has a ticket it comes right after the name, before the date and place, so its code is on screen when they open the link at the door. The room is then large, at the end, as it is for whoever runs the event and for a guest who is offered no action (the event is full, over or cancelled). /new uses the same two columns.
+Pages are 1,144 px wide, 20 px from the screen's edges on a phone and 24 px from 1024 px up. The header, every section and the footer keep these edges through the `page` utility, and a band of color may run past them but its content may not. An event leads with its name and state. From 768 px it has two columns: the room on the left, 300 px up to 1023 px and 380 px from 1024 px and staying in view, and the name, facts, cards and rules on the right. On a phone the order is the name, then the room, small, 96 px beside the count, then the card with the button that saves a spot, then the date and place, so a guest sees that button without scrolling. Judge that at 390 by 664 px, which is what Safari leaves of an iPhone. From 768 px the date and place come first in the right column, before the card that saves a spot. A held ticket still comes first. Once the person has a ticket it comes right after the name, before the date and place, so its code is on screen when they open the link at the door. The room is then large, at the end, as it is for whoever runs the event and for a guest who is offered no action (the event is full, over or cancelled). /new uses the same two columns.
 
 /demo has its title across the top and two equal cards: running one yourself, and a finished event with its room as it ended.
 
@@ -189,7 +191,7 @@ Controls have 12 px corners, cards and rooms 20 px. Cards are white on canvas wi
 - **Link preview:** the event's room with every chair free, and no words. `ROOM_HEX` repeats its colors, and a test keeps them equal to `globals.css`.
 - **The site's own preview:** a picture of the top of the home page with its headline, `src/app/opengraph-image.png`. Take it again when that changes.
 - **Icons:** Lucide, 20 px, always beside words.
-- **Motion:** on the home page chairs fade from one step's state to the next, one after the other. Chairs glide when their number changes, at the door a guest sits down when scanned, and a ticket comes out below its stub in 500 ms once a guest saves a spot. Everything else is 150 to 300 ms and only when something changes. With reduced motion everything is in place at once.
+- **Motion:** on the home page chairs fade from one step's state to the next, one after the other: once by themselves as the page opens, then when a step is pressed. Chairs glide when their number changes, at the door a guest sits down when scanned, and a ticket comes out below its stub in 500 ms once a guest saves a spot. Everything else is 150 to 300 ms and only when something changes. With reduced motion everything is in place at once.
 
 ## Do's and Don'ts
 

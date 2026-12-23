@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* The header and footer on the home page. `HomeMark` stands before them, outside the pages Next keeps hidden. */
+@custom-variant home (&:is([data-home] ~ *, [data-home] ~ * *));
+
 /* "The room": chairs seen from above. They fill in when a spot is taken, and a
    person sits down on arrival. Around them everything is white, grey and ink. DESIGN.md explains the rules; /design shows every part. */
 @theme {
@@ -68,7 +71,7 @@
     @variant lg {
       --text-section: 1.875rem;
       --text-page: 2.75rem;
-      --text-display: 3.375rem;
+      --text-display: min(4.625rem, 6.05vw); /* the home page's headline keeps two lines */
     }
   }
 }
@@ -77,6 +80,10 @@
   html {
     color-scheme: light;
     scroll-padding-block: 1.5rem;
+  }
+  /* What gets the keyboard must not end up under the header that stays. */
+  html:has([data-home]) {
+    scroll-padding-top: 5.5rem;
   }
   body {
     background: var(--color-canvas);
@@ -125,7 +132,7 @@
 
 @utility page {
   width: 100%;
-  max-width: 64.25rem;
+  max-width: 74.5rem;
   margin-inline: auto;
   padding-inline: max(1.25rem, env(safe-area-inset-left)) max(1.25rem, env(safe-area-inset-right));
   @variant lg {

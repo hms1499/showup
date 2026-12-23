@@ -70,7 +70,9 @@ test("twice the text size still fits a phone", async ({ person, makeEvent }) => 
     await page.addStyleTag({ content: "html { font-size: 200% }" });
     expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(390);
     const cut = await page.evaluate(() => [...document.querySelectorAll("a, button, h1:not(.sr-only), h2")]
-      .filter((el) => el.checkVisibility() && !el.closest("[inert]") && (el.scrollWidth > el.clientWidth + 1 || el.getBoundingClientRect().right > 390))
+      .filter((el) => el.checkVisibility() && !el.closest("[inert]")
+        // The home page's steps pass by sideways, so there the next ones wait past the edge. None may be wider than the screen.
+        && (el.scrollWidth > el.clientWidth + 1 || (el.closest("[data-story] ul") ? el.getBoundingClientRect().width : el.getBoundingClientRect().right) > 390))
       .map((el) => el.textContent));
     expect(cut, path).toEqual([]);
   }

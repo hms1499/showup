@@ -15,8 +15,6 @@ const QUESTIONS = [
   ["Has the code been audited?", "No. Real money would first need an audit and legal advice in each country. The source code is public."],
 ];
 
-const HALVES = "page grid gap-x-16 gap-y-7 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]";
-
 export default function Home() {
   return (
     // White reaches up behind the header, which is 4rem tall.
@@ -24,45 +22,48 @@ export default function Home() {
       <HomeStory />
       <RecentEvents />
 
-      <section className="bg-canvas py-14 lg:py-20">
+      <section className="bg-canvas py-14 lg:py-24">
         <div className="page">
-          <h2 className="mb-8 text-section">What you and your guests see</h2>
+          <h2 className="mb-8 text-center text-page lg:mb-14">What you and your guests see</h2>
           <HomeViews />
         </div>
       </section>
 
-      <section className={`${HALVES} pt-14 lg:pt-20`}>
-        <div>
-          <h2 className="text-section">
-            <span className="block">Five ways a deposit ends.</span> <span className="block">None of them pays you.</span>
-          </h2>
-          <p className="mt-3 text-soft">Each link opens the transaction on stellar.expert, a public explorer of the Stellar test network.</p>
-        </div>
+      <section className="page py-14 lg:py-24">
+        <h2 className="mb-10 text-center text-page lg:mb-14">
+          <span className="block">Five ways a deposit ends.</span> <span className="block">None of them pays you.</span>
+        </h2>
         <DepositRules />
+        <p className="mt-8 text-sm text-soft">Each link opens the transaction on stellar.expert, a public explorer of the Stellar test network.</p>
       </section>
 
-      <section className={`${HALVES} py-14 lg:py-20`}>
-        <h2 className="text-section">Before you ask</h2>
-        <div className="divide-y divide-line border-y border-line *:py-1.5">
-          {QUESTIONS.map(([question, answer]) => (
-            <Fold key={question} title={question}><p className="text-soft">{answer}</p></Fold>
-          ))}
+      <section className="bg-canvas py-14 lg:py-24">
+        <div className="page">
+          <h2 className="mb-8 text-center text-page lg:mb-12">Before you ask</h2>
+          <div className="mx-auto max-w-3xl divide-y divide-line border-y border-line *:py-2.5">
+            {QUESTIONS.map(([question, answer]) => (
+              <Fold key={question} title={question}><p className="max-w-prose text-soft">{answer}</p></Fold>
+            ))}
+          </div>
         </div>
       </section>
 
-      <section className="overflow-hidden bg-floor pt-14 lg:pt-20">
-        <div className="page flex flex-wrap items-center justify-between gap-x-16 gap-y-6">
-          <div>
-            <h2 className="text-section">Run a whole event in five minutes</h2>
+      <section className="bg-floor pt-14 lg:pt-24">
+        <div className="page">
+          <div className="text-center">
+            <h2 className="text-page">Run a whole event in five minutes</h2>
             <p className="mt-3">You play both sides: the guest and the person at the door.</p>
+            <div className="mt-7 flex flex-wrap justify-center gap-3">
+              <ButtonLink href="/demo">Try the demo</ButtonLink>
+              <ButtonLink href="/new" look="soft">Create event</ButtonLink>
+            </div>
           </div>
-          <div className="flex flex-wrap gap-3">
-            <ButtonLink href="/demo">Try the demo</ButtonLink>
-            <ButtonLink href="/new" look="soft">Create event</ButtonLink>
+          {/* Whole chairs, inside the page's edges: five on a phone, eleven from 768 px. */}
+          <div aria-hidden data-chairs className="mt-10 grid grid-cols-5 justify-items-center md:grid-cols-11 lg:mt-14">
+            {Array.from({ length: 11 }, (_, i) => (
+              <Chair key={i} state={i === 5 ? "marked" : "free"} className={`w-full max-w-24 ${i < 3 || i > 7 ? "max-md:hidden" : ""}`} />
+            ))}
           </div>
-        </div>
-        <div aria-hidden className="mt-10 flex justify-center gap-1.5">
-          {Array.from({ length: 17 }, (_, i) => <Chair key={i} state={i === 8 ? "marked" : "free"} className="size-18 shrink-0" />)}
         </div>
       </section>
     </main>

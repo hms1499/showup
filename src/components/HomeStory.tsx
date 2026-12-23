@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { moneyIn, type Scene, seatIn, SPOTS } from "@/lib/home-story";
+import { moneyIn, type Scene, seatIn, SPOTS, WIDE_ROOM } from "@/lib/home-story";
+import { planRoom } from "@/lib/room";
 import { MovingRoom } from "./Room";
+import { SideScroll } from "./SideScroll";
 import { ButtonLink } from "./ui";
 
 /** One example event, from the link to the day after. */
@@ -29,44 +31,46 @@ const STEPS: { scene: Scene; title: string; text: string }[] = [
   },
 ];
 
-/** The headline and four steps scroll past one room, which shows the step being read. */
-export function HomeStory() {
-  // The opening shows the evening itself. No step is current until one is reached.
-  const [step, setStep] = useState<Scene>();
-  const scene = step ?? "door";
-  const story = useRef<HTMLElement>(null);
-  const room = useRef<HTMLDivElement>(null);
-  const [fits, setFits] = useState(true);
+// The opening fills the room once: when each scene starts, in milliseconds.
+const OPENING: [number, Scene][] = [[1100, "ticket"], [2800, "door"]];
+const SQUARE_ROOM = { width: 400, height: 400, ...planRoom("Open mic", SPOTS) };
 
-  // Next hides a page that was left and runs this again when it comes back, so the room catches up by itself.
+/** The headline, then one room and four steps. Pressing a step shows it in the room. */
+export function HomeStory() {
+  const [scene, setScene] = useState<Scene>("link");
+  const list = useRef<HTMLDivElement>(null);
+  const opened = useRef(false);
+  const timers = useRef<number[]>([]);
+
+  // Next hides a page that was left and runs this again when it comes back. What was chosen then stays.
   useEffect(() => {
-    // A line a little below the middle: on a phone the room covers the upper half.
-    const parts = [...story.current!.querySelectorAll<HTMLElement>("[data-part]")];
-    // Two parts can be on the line at once, and leaving one of them has to bring the other back.
-    const onLine = new Set<Element>();
-    const watch = new IntersectionObserver(
-      (entries) => {
-        for (const { isIntersecting, target } of entries) onLine[isIntersecting ? "add" : "delete"](target);
-        const read = parts.findLast((part) => onLine.has(part));
-        if (read) setStep(read.dataset.scene as Scene | undefined);
-      },
-      { rootMargin: "-60% 0px -39% 0px" },
-    );
-    parts.forEach((part) => watch.observe(part));
-    // Large text or a high zoom can make the room cover the steps. It then scrolls away with the page.
-    const measure = new ResizeObserver(() => setFits(room.current!.offsetHeight < innerHeight * 0.62));
-    measure.observe(room.current!);
-    return () => {
-      watch.disconnect();
-      measure.disconnect();
-    };
+    if (opened.current) return;
+    const scenes = matchMedia("(prefers-reduced-motion: reduce)").matches ? ([[0, "door"]] as typeof OPENING) : OPENING;
+    timers.current = scenes.map(([after, next]) => window.setTimeout(() => {
+      opened.current = next === "door";
+      setScene(next);
+    }, after));
+    return () => timers.current.forEach(clearTimeout);
   }, []);
 
+  // On a phone the steps pass by sideways, and the one shown comes to the middle.
+  useEffect(() => {
+    const step = list.current!.querySelector<HTMLElement>(`[data-scene="${scene}"]`)!;
+    const row = step.parentElement!;
+    row.scrollTo({ left: step.offsetLeft - (row.clientWidth - step.offsetWidth) / 2 });
+  }, [scene]);
+
+  /** Whoever touches the steps takes over from the opening. */
+  const takeOver = () => {
+    opened.current = true;
+    timers.current.forEach(clearTimeout);
+  };
+
   return (
-    <section ref={story} data-story className="page pb-10 lg:[--room:calc(min(26.5rem,66svh)+4.5rem)] lg:grid lg:grid-cols-[minmax(0,1fr)_26.5rem] lg:gap-x-12 lg:pb-16">
-      <div data-part className="flex flex-col items-start gap-5 pt-7 pb-8 lg:min-h-[calc(100svh-8rem)] lg:justify-center lg:py-0">
-        <h1 className="text-display">
-          <span className="inline-block">Guests put down $5.</span> <span className="inline-block">They get it back</span>{" "}
+    <section data-story className="page pt-7 pb-14 lg:pt-12 lg:pb-20">
+      <div className="flex flex-col items-center gap-5 text-center">
+        <h1 className="text-display tracking-[-0.04em]">
+          <span className="inline-block lg:block">Guests put down $5.</span> <span className="inline-block">They get it back</span>{" "}
           <span className="inline-block">when they show up.</span>
         </h1>
         <p className="max-w-lg">You choose the deposit, from $1 to $20. You never hold the money, and you can’t keep it.</p>
@@ -74,27 +78,42 @@ export function HomeStory() {
         <p className="text-sm text-soft">Test money only. Nothing here costs real dollars.</p>
       </div>
 
-      {/* On a computer the room and its amounts, `--room` tall, stand in the middle of the window from the start. */}
-      <div ref={room} className={`${fits ? "" : "max-lg:static"} sticky top-0 z-1 -mx-5 bg-white px-5 pt-3 pb-3 lg:top-[max(1.5rem,(100svh-var(--room))/2)] lg:mt-[max(1.25rem,(100svh-var(--room))/2-4rem)] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mx-0 lg:self-start lg:p-0`}>
-        <div className="rounded-card bg-floor">
-          <MovingRoom
-            title="Open mic"
-            capacity={SPOTS}
-            stateOf={(spot) => seatIn(scene, spot)}
-            className="mx-auto h-[min(36svh,21rem)] max-w-full lg:h-[min(26.5rem,66svh)]"
-          />
-        </div>
+      <div className="mt-8 overflow-hidden rounded-card bg-floor lg:mt-12">
+        <MovingRoom {...SQUARE_ROOM} stateOf={(spot) => seatIn(scene, spot)} className="mx-auto h-[min(36svh,21rem)] max-w-full md:hidden" />
+        <MovingRoom {...WIDE_ROOM} stateOf={(spot) => seatIn(scene, spot)} className="w-full max-md:hidden" />
         <Amounts scene={scene} />
       </div>
 
-      <ol className="lg:col-start-1">
-        {STEPS.map(({ scene: own, title, text }) => (
-          <li key={own} data-part data-scene={own} className="flex min-h-[46svh] flex-col justify-center gap-2 lg:min-h-[44svh]">
-            <h2 className={`text-section transition-colors duration-300 ${step === own ? "" : "text-soft"}`}>{title}</h2>
-            <p className="max-w-prose text-soft">{text}</p>
-          </li>
-        ))}
-      </ol>
+      <div ref={list} onPointerDown={takeOver} className="mt-4">
+        <SideScroll
+          aria-label="One evening in four steps"
+          className="relative -mx-5 flex snap-x snap-mandatory gap-5 overflow-x-auto px-5 pb-2 motion-safe:scroll-smooth lg:mx-0 lg:grid lg:grid-cols-4 lg:gap-6 lg:overflow-visible lg:px-0"
+        >
+          {STEPS.map(({ scene: own, title, text }) => (
+            <li
+              key={own}
+              data-scene={own}
+              className={`relative w-[min(19rem,80vw)] shrink-0 snap-center border-t-3 pt-4 pb-1 transition-colors duration-300 lg:w-auto ${scene === own ? "border-ink" : "border-line hover:border-soft"}`}
+            >
+              <h2 className="text-card">
+                {/* The whole step can be pressed. */}
+                <button
+                  type="button"
+                  aria-pressed={scene === own}
+                  onClick={() => {
+                    takeOver();
+                    setScene(own);
+                  }}
+                  className="text-left transition-colors duration-300 after:absolute after:inset-0 not-aria-pressed:text-soft"
+                >
+                  {title}
+                </button>
+              </h2>
+              <p className="mt-2 text-sm text-soft">{text}</p>
+            </li>
+          ))}
+        </SideScroll>
+      </div>
     </section>
   );
 }
@@ -102,11 +121,11 @@ export function HomeStory() {
 function Amounts({ scene }: { scene: Scene }) {
   const { held, back, fund, you } = moneyIn(scene);
   return (
-    <div role="group" aria-label="Where the deposits are" className="mt-3 lg:mt-5">
-      <dl className="grid grid-cols-[repeat(auto-fit,minmax(4.25rem,1fr))] gap-2">
+    <div role="group" aria-label="Where the deposits are" className="bg-stage px-4 py-3 lg:px-6 lg:py-4">
+      <dl className="grid grid-cols-[repeat(auto-fit,minmax(4.25rem,1fr))] gap-x-2 gap-y-3 lg:gap-6">
         {Object.entries({ Held: held, "Back to guests": back, "To the fund": fund, "To you": you }).map(([name, dollars]) => (
-          <div key={name} className="flex flex-col-reverse justify-end">
-            <dt className="text-sm leading-tight text-soft">{name}</dt>
+          <div key={name} className="flex flex-col-reverse justify-end gap-x-2.5 lg:flex-row-reverse lg:items-baseline">
+            <dt className="text-sm leading-tight">{name}</dt>
             <dd className="text-card font-bold tracking-tight tabular-nums lg:text-section">${dollars}</dd>
           </div>
         ))}
