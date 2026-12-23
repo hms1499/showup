@@ -3,7 +3,7 @@ import { call, showup, u32, who } from "../scripts/testnet.mjs";
 import { doorLink } from "../src/lib/client/door-store";
 import { createDoorKey } from "../src/lib/door";
 import { encodeTicket } from "../src/lib/ticket";
-import { expect, type MadeEvent, openList, saveSpot, scriptedGuest, test } from "./fixtures";
+import { expect, inputTime, type MadeEvent, openList, pickTime, saveSpot, scriptedGuest, test } from "./fixtures";
 
 const WAIT = 30_000; // a list check-in waits the 4 second undo, then the ledger, which can be slow on testnet
 
@@ -182,8 +182,7 @@ test("a lost door key is replaced, and the old one stops working", async ({ pers
   const { page } = organizer;
   await page.goto("/new");
   await page.getByLabel("Event name").fill("Lost key");
-  const soon = new Date(Date.now() + 3_600_000).toLocaleString("sv-SE", { timeZone: "Europe/Berlin" });
-  await page.getByLabel("Starts").fill(soon.slice(0, 16).replace(" ", "T"));
+  await pickTime(page, "Starts", inputTime(1));
   await page.getByLabel("Place").fill("Online");
   await page.getByRole("button", { name: "Review event" }).click();
   await page.getByRole("button", { name: "Create event" }).click();

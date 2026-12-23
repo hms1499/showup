@@ -1,11 +1,5 @@
 import { ask, call, showup, u32, usdc, who } from "../scripts/testnet.mjs";
-import { expect, scriptedGuest, test } from "./fixtures";
-
-const inputTime = (offsetHours: number) => {
-  // The test browser is in Berlin, and so is the form's default zone.
-  const at = new Date(Date.now() + offsetHours * 3_600_000);
-  return at.toLocaleString("sv-SE", { timeZone: "Europe/Berlin" }).slice(0, 16).replace(" ", "T");
-};
+import { expect, inputTime, pickTime, scriptedGuest, test } from "./fixtures";
 
 test("a preset fills in the deposit, and shows only while it matches", async ({ page }) => {
   await page.goto("/new");
@@ -28,7 +22,7 @@ test("create an event, share it, cancel it, and everyone is refunded", async ({ 
   await expect(page.getByLabel("Event name")).toBeFocused();
 
   await page.getByLabel("Event name").fill(title);
-  await page.getByLabel("Starts").fill(inputTime(48));
+  await pickTime(page, "Starts", inputTime(48));
   await page.getByLabel("Place").fill("Kreuzberg, Berlin");
   await page.getByRole("textbox", { name: "Spots" }).fill("3");
   await expect(page.getByLabel("Time zone of the event")).toHaveValue("Europe/Berlin");
@@ -128,7 +122,7 @@ test("creating twice after a lost answer makes one event", async ({ person }) =>
   });
   await page.goto("/new");
   await page.getByLabel("Event name").fill("Only once");
-  await page.getByLabel("Starts").fill(inputTime(3));
+  await pickTime(page, "Starts", inputTime(3));
   await page.getByLabel("Place").fill("Online");
   await page.getByRole("button", { name: "Review event" }).click();
   await page.getByRole("button", { name: "Create event" }).click();
@@ -139,10 +133,11 @@ test("creating twice after a lost answer makes one event", async ({ person }) =>
 
 test("a late start says that spots can't be given up, and a night event ends the next day", async ({ page }) => {
   await page.goto("/new");
-  const starts = page.getByLabel("Starts");
-  await expect(starts).not.toHaveValue("");
-  await starts.fill(`${inputTime(72).slice(0, 10)}T23:59`);
-  await expect(page.getByLabel("Ends")).toHaveValue(`${inputTime(96).slice(0, 10)}T02:59`);
+  await expect(page.getByLabel("Starts", { exact: true })).not.toHaveValue("");
+  await pickTime(page, "Starts", `${inputTime(72).slice(0, 10)}T23:55`);
+  await expect(page.getByLabel("Ends", { exact: true })).toHaveValue(inputTime(96).slice(0, 10));
+  await expect(page.getByLabel("Ends, hour")).toHaveValue("02");
+  await expect(page.getByLabel("Ends, minute")).toHaveValue("55");
   await page.getByLabel("Event name").fill("Late night");
   await page.getByLabel("Place").fill("Berlin");
   await page.getByRole("button", { name: "Review event" }).click();
@@ -150,7 +145,7 @@ test("a late start says that spots can't be given up, and a night event ends the
   const warning = page.getByText("This starts in less than a day, so guests can’t give up a spot once they’ve saved it.");
   await expect(warning).toHaveCount(0);
   await page.getByRole("button", { name: "Edit" }).click();
-  await starts.fill(inputTime(5));
+  await pickTime(page, "Starts", inputTime(5));
   await page.getByRole("button", { name: "Review event" }).click();
   await expect(warning).toBeVisible();
 });
@@ -171,7 +166,7 @@ test("a second event starts with an empty form", async ({ person }) => {
   const form = page.locator("main:visible");
   const create = async (name: string) => {
     await form.getByLabel("Event name").fill(name);
-    await form.getByLabel("Starts").fill(inputTime(3));
+    await pickTime(form, "Starts", inputTime(3));
     await form.getByLabel("Place").fill("Online");
     await form.getByRole("button", { name: "Review event" }).click();
     await form.getByRole("button", { name: "Create event" }).click();

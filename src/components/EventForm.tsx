@@ -18,6 +18,7 @@ import { Room } from "./Room";
 import { Stepper } from "./Stepper";
 import { Button, CARD, CHOICE, CHOICE_BAR, Fact, Failure, Field, LocalTime, Notice } from "./ui";
 import { useAction } from "./useAction";
+import { When } from "./When";
 
 const EMPTY: FormValues = {
   title: "", place: "", timezone: "", starts: "", ends: "", capacity: "30", deposit: "5", fund: "0",
@@ -234,8 +235,8 @@ export function EventForm() {
               <p className="text-sm text-soft">The name and place are public. Nothing can be changed once the event exists, so check the times too.</p>
             </div>
             <div className={`${CARD} @container flex flex-col gap-4`}>
-              <Field row label="Starts" error={errors.starts}>{input("starts", { type: "datetime-local" })}</Field>
-              <Field row label="Ends" error={errors.ends}>{input("ends", { type: "datetime-local" })}</Field>
+              <When label="Starts" name="starts" value={values.starts} error={errors.starts} onChange={(value) => set("starts")({ target: { value } })} />
+              <When label="Ends" name="ends" value={values.ends} min={values.starts.split("T")[0]} error={errors.ends} onChange={(value) => set("ends")({ target: { value } })} />
               <Field row label="Time zone of the event" error={errors.timezone}>
                 {(control) => (
                   <select name="timezone" value={values.timezone} onChange={set("timezone")} {...control}>

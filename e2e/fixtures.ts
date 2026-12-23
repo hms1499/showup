@@ -1,4 +1,4 @@
-import { type BrowserContext, type CDPSession, expect, type Page, test as base } from "@playwright/test";
+import { type BrowserContext, type CDPSession, expect, type Locator, type Page, test as base } from "@playwright/test";
 import { createDoorKey, type DoorKey } from "../src/lib/door";
 import { call, createEvent, fundAccount, newKey, showup, u32, who, withUsdc } from "../scripts/testnet.mjs";
 
@@ -111,3 +111,19 @@ export async function openList(page: Page) {
 }
 
 export { expect };
+
+/** A time from now as the form holds it, on the next five minutes. The test browser is in Berlin, and so is the form's zone. */
+export function inputTime(offsetHours: number): string {
+  const step = 5 * 60_000;
+  const at = new Date(Math.ceil((Date.now() + offsetHours * 3_600_000) / step) * step);
+  return at.toLocaleString("sv-SE", { timeZone: "Europe/Berlin" }).slice(0, 16).replace(" ", "T");
+}
+
+/** Picks a date, an hour and a minute, as in "2027-01-20T18:30". */
+export async function pickTime(form: Page | Locator, label: "Starts" | "Ends", local: string) {
+  const [date, time] = local.split("T");
+  const [hour, minute] = time.split(":");
+  await form.getByLabel(label, { exact: true }).fill(date);
+  await form.getByLabel(`${label}, hour`).selectOption(hour);
+  await form.getByLabel(`${label}, minute`).selectOption(minute);
+}
