@@ -15,7 +15,7 @@ const LEDGER_LAG_SECS = 7;
 
 /** Anyone may finish an event, so deposits never depend on the organizer or on this app. */
 export function CloseEvent({
-  instance, id, data, view, now, refresh,
+  instance, id, data, view, now, refresh, inGuide = false,
 }: {
   instance: Instance;
   id: number;
@@ -23,6 +23,8 @@ export function CloseEvent({
   view: ReturnType<typeof describe>;
   now: number;
   refresh: () => void;
+  /** In the demo guide, whose step is the card and the title already. */
+  inGuide?: boolean;
 }) {
   const action = useAction();
   const follow = useFollow("your-spot", view.phase);
@@ -48,8 +50,8 @@ export function CloseEvent({
   }
 
   return (
-    <div id="close-event" className={`${CARD} flex flex-col items-start gap-4`}>
-      <h2 className="text-card">{settling ? "Close this event" : "Return the deposits"}</h2>
+    <div id="close-event" className={`flex flex-col items-start gap-4 ${inGuide ? "" : CARD}`}>
+      {!inGuide && <h2 className="text-card">{settling ? "Close this event" : "Return the deposits"}</h2>}
       <p className="max-w-prose text-soft">
         {settling
           ? `${several ? `${event.held} guests weren’t` : "1 guest wasn’t"} checked in. Closing the event sends their ${total} to ${fund}. Anyone can do this.`

@@ -11,6 +11,7 @@ import { QrCode } from "./QrCode";
 import { Button, CARD, Failure, Field, Fold, Notice } from "./ui";
 import { useAction } from "./useAction";
 import { useBalance } from "./useBalance";
+import { UsdcOnStellar } from "./Usdc";
 
 /** The passkey account's USDC, and the way out of it. */
 export function AccountCard({ address }: { address: string }) {
@@ -42,14 +43,15 @@ export function AccountCard({ address }: { address: string }) {
   }
 
   return (
-    <section id="your-account" tabIndex={-1} aria-labelledby="your-account-title" className={`${CARD} mb-8 flex flex-col gap-4`}>
+    <section id="your-account" tabIndex={-1} aria-labelledby="your-account-title" className={`${CARD} scroll-mt-4 flex flex-col gap-4`}>
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
         <div>
           <h2 id="your-account-title" className="text-sm font-normal tracking-normal text-soft">Your ShowUp account</h2>
           <p className="text-section font-bold tracking-tight tabular-nums">
             <span className="sr-only">Balance: </span>{balance === undefined ? "…" : formatDollars(balance)}
           </p>
-          <p className="font-mono text-sm text-soft">{address.slice(0, 6)}…{address.slice(-6)}</p>
+          <p className="mb-2 font-mono text-sm text-soft">{address.slice(0, 6)}…{address.slice(-6)}</p>
+          <UsdcOnStellar />
         </div>
         <div className="flex flex-wrap gap-2">
           <CopyAddress address={address} />

@@ -70,10 +70,10 @@ export const CHOICE =
 /** A row that opens in place. */
 export function Fold({ title, open, children }: { title: string; open?: boolean; children: ReactNode }) {
   return (
-    <details className="group fold" open={open}>
+    <details className="fold [&[open]>summary>svg]:rotate-180" open={open}>
       <summary className="flex min-h-11 items-center justify-between gap-3 font-semibold">
         {title}
-        <ChevronDown aria-hidden className="size-5 shrink-0 transition-transform duration-300 ease-out group-open:rotate-180" />
+        <ChevronDown aria-hidden className="size-5 shrink-0 transition-transform duration-300 ease-out" />
       </summary>
       <div className="pb-3">{children}</div>
     </details>

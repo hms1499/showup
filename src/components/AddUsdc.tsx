@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { formatDollars } from "@/lib/money";
 import { QrCode } from "./QrCode";
 import { Button, Field } from "./ui";
+import { UsdcOnStellar } from "./Usdc";
 
 export function CopyAddress({ address }: { address: string }) {
   const [copied, setCopied] = useState(false);
@@ -61,8 +62,8 @@ export function AddUsdc({ address, needed, balance, takeFocus = false, onFocused
       <h2 ref={heading} tabIndex={-1} className="text-card">Add USDC to your ShowUp account</h2>
       {/* Read out as USDC arrives. */}
       <p role="status">This needs {formatDollars(needed)}. Your account has {formatDollars(balance ?? 0n)}.</p>
-      <ShowUpAddress address={address} />
-      <ol className="flex list-decimal flex-col gap-2 pl-5">
+      <UsdcOnStellar />
+      <ol className="flex list-decimal flex-col gap-4 pl-5">
         <li>
           Get testnet USDC from{" "}
           <a className="font-semibold text-ink underline underline-offset-4" href="https://faucet.circle.com" target="_blank" rel="noreferrer">
@@ -70,9 +71,12 @@ export function AddUsdc({ address, needed, balance, takeFocus = false, onFocused
           </a>{" "}
           into your Stellar wallet, such as Freighter. Choose Stellar Testnet. The faucet can’t send to a ShowUp address directly.
         </li>
-        <li>Send the USDC from your wallet to the address above.</li>
+        <li>
+          Send the USDC from your wallet to this address.
+          <div className="mt-2"><ShowUpAddress address={address} /></div>
+        </li>
       </ol>
-      <p className="text-sm text-soft">Waiting for USDC. This updates by itself.</p>
+      <p className="text-sm text-soft">Waiting for USDC. The button below turns on by itself.</p>
     </div>
   );
 }

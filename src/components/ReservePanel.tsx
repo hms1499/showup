@@ -19,6 +19,7 @@ import { Chair } from "./Room";
 import { TicketCard } from "./TicketCard";
 import { useBalance } from "./useBalance";
 import { Button, CARD, Failure, Fold, Notice, TEXT_ACTION } from "./ui";
+import { UsdcOnStellar } from "./Usdc";
 import { useAction } from "./useAction";
 import type { EventData } from "./useEvent";
 
@@ -220,7 +221,7 @@ export function ReservePanel({
         </Notice>
       )}
       {view.canReserve && next && (
-        <>
+        <OwnSpot fold={view.isOrganizer} open={instance === "fast"}>
           <div className="flex items-center gap-4">
             <Chair state="marked" number={next} className="size-14 shrink-0 rounded-control bg-floor lg:size-18" />
             <h2 className="text-card">Spot {next} is free</h2>
@@ -232,6 +233,7 @@ export function ReservePanel({
           {status}
           {showFunding && <AddUsdc address={me} needed={deposit} balance={balance} takeFocus={fundingFocus} onFocused={() => setFundingFocus(false)} />}
           <SaveButton main={!view.isOrganizer} busy={action.busy} ready={known && (!me || funded || (view.isOrganizer && !askedToFund))} money={money} onSave={() => save(enter)} />
+          {!showFunding && <UsdcOnStellar />}
           <p className="text-sm text-soft">
             {me !== undefined && (me
               ? `Your phone asks once, to put down ${money}. `
@@ -257,7 +259,7 @@ export function ReservePanel({
             </div>
             {!lastCall && <p className="pt-3! text-sm text-soft">Change of plans? You can give up your spot until {at(cutoff)}.</p>}
           </div>
-        </>
+        </OwnSpot>
       )}
       {!view.canReserve && view.spot === "none" && (
         <>
@@ -270,6 +272,12 @@ export function ReservePanel({
       )}
     </Panel>
   );
+}
+
+/** Organizers rarely take a spot, so theirs waits in a fold. In a demo they are the guest too, and it is open. */
+function OwnSpot({ fold, open, children }: { fold: boolean; open: boolean; children: React.ReactNode }) {
+  if (!fold) return children;
+  return <Fold title="Save a spot for yourself" open={open}><div className="flex flex-col gap-3 pt-3 lg:gap-4">{children}</div></Fold>;
 }
 
 /** Where the deposits of a finished event ended up. */

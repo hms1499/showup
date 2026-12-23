@@ -66,9 +66,58 @@ export function OrganizerPanel({
     refresh();
   }
 
+  const share = view.phase === "open" && (
+    <Field key="share" label="Link for your guests" hint={<span role="status">{copied ? "Copied." : ""}</span>}>
+      {(control) => (
+        <div className="flex gap-2">
+          <input {...control} readOnly value={link} className={`${control.className} truncate text-soft`} onFocus={(e) => e.target.select()} />
+          <Button look={view.canCheckIn ? "soft" : "main"} size="medium" icon={copied ? Check : Copy} onClick={() => navigator.clipboard.writeText(link).then(() => setCopied(true), () => {})}>
+            Copy
+          </Button>
+          {canShare && (
+            <Button look="soft" size="medium" icon={Share2} onClick={() => navigator.share({ title: event.input.title, url: link }).catch(() => {})}>
+              Share
+            </Button>
+          )}
+        </div>
+      )}
+    </Field>
+  );
+  // In a demo the guide has the solid button.
+  const door = (
+    <div key="door" className={`flex flex-col gap-5 ${share && !view.canCheckIn ? "border-t border-line pt-5" : ""}`}>
+      {view.canCheckIn ? (
+        <ButtonLink href={`/door/${instance}/${id}`} look={instance === "fast" ? "soft" : "main"} icon={ScanLine}>Check people in</ButtonLink>
+      ) : (
+        <>
+          <p className="text-soft">Check-in opens {at(Number(starts_at) - 7_200)}.</p>
+          {/* Without the key that page offers a new one, which would shut out the other devices. */}
+          {doorKey && guests.length > 0 && (
+            <ButtonLink href={`/door/${instance}/${id}`} look="soft" size="medium" icon={List}>See your guests</ButtonLink>
+          )}
+        </>
+      )}
+      {doorKey && (phoneDoor ? (
+        <div className="flex flex-col gap-3">
+          <div ref={code} tabIndex={-1} className="mx-auto w-full max-w-72" data-testid="door-link" data-link={doorLink(location.origin, instance, id, doorKey)}>
+            <QrCode text={doorLink(location.origin, instance, id, doorKey)} label="Code that opens check-in on your phone" />
+          </div>
+          <p className="text-center">Scan this with your phone’s camera. Your phone becomes the door, and this device keeps working too.</p>
+          <p className="text-center text-sm text-soft">The code holds the door key. It can only return deposits to guests.</p>
+          <Button look="soft" size="medium" icon={QrIcon} onClick={() => showDoor(false)}>Hide the code</Button>
+        </div>
+      ) : (
+        <Button ref={phoneOpener} look="soft" size="medium" icon={Smartphone} onClick={() => showDoor(true)}>Open check-in on my phone</Button>
+      ))}
+    </div>
+  );
+
   return (
     <section id="your-event" tabIndex={-1} aria-label="Your event" className={`${CARD} flex flex-col gap-5`}>
       <h2 className="text-card">You’re the organizer</h2>
+      {share && !view.canCheckIn && guests.length === 0 && (
+        <p>Your event is ready. Share its link so guests can save a spot.</p>
+      )}
       <dl className="grid grid-cols-3 gap-3">
         {[
           ["Spots taken", `${guests.length} of ${capacity}`],
@@ -109,50 +158,8 @@ export function OrganizerPanel({
         </Notice>
       )}
 
-      {view.canCancel && (
-        <>
-          {view.canCheckIn ? (
-            <ButtonLink href={`/door/${instance}/${id}`} icon={ScanLine}>Check people in</ButtonLink>
-          ) : (
-            <>
-              <p className="text-soft">Check-in opens {at(Number(starts_at) - 7_200)}.</p>
-              {/* Without the key that page offers a new one, which would shut out the other devices. */}
-              {doorKey && guests.length > 0 && (
-                <ButtonLink href={`/door/${instance}/${id}`} look="soft" size="medium" icon={List}>See your guests</ButtonLink>
-              )}
-            </>
-          )}
-          {doorKey && (phoneDoor ? (
-            <div className="flex flex-col gap-3">
-              <div ref={code} tabIndex={-1} className="mx-auto w-full max-w-72" data-testid="door-link" data-link={doorLink(location.origin, instance, id, doorKey)}>
-                <QrCode text={doorLink(location.origin, instance, id, doorKey)} label="Code that opens check-in on your phone" />
-              </div>
-              <p className="text-center">Scan this with your phone’s camera. Your phone becomes the door, and this device keeps working too.</p>
-              <p className="text-center text-sm text-soft">The code holds the door key. It can only return deposits to guests.</p>
-              <Button look="soft" size="medium" icon={QrIcon} onClick={() => showDoor(false)}>Hide the code</Button>
-            </div>
-          ) : (
-            <Button ref={phoneOpener} look="soft" size="medium" icon={Smartphone} onClick={() => showDoor(true)}>Open check-in on my phone</Button>
-          ))}
-          {view.phase === "open" && (
-            <Field label="Link for your guests" hint={<span role="status">{copied ? "Copied." : ""}</span>}>
-              {(control) => (
-                <div className="flex gap-2">
-                  <input {...control} readOnly value={link} className={`${control.className} truncate text-soft`} onFocus={(e) => e.target.select()} />
-                  <Button look="soft" size="medium" icon={copied ? Check : Copy} onClick={() => navigator.clipboard.writeText(link).then(() => setCopied(true), () => {})}>
-                    Copy
-                  </Button>
-                  {canShare && (
-                    <Button look="soft" size="medium" icon={Share2} onClick={() => navigator.share({ title: event.input.title, url: link }).catch(() => {})}>
-                      Share
-                    </Button>
-                  )}
-                </div>
-              )}
-            </Field>
-          )}
-        </>
-      )}
+      {/* Until the doors open the link is what counts. After that, the people in front of them. */}
+      {view.canCancel && (view.canCheckIn ? [door, share] : [share, door])}
 
       <div role="status" className="empty:sr-only">
         {action.state === "working" && <Notice>Confirm with your device’s screen lock. It then takes about 10 seconds.</Notice>}

@@ -162,7 +162,7 @@ export function EventForm() {
   return (
     <main className="page grid flex-1 content-start gap-x-10 gap-y-7 pt-2 pb-16 md:grid-cols-[minmax(0,18.75rem)_minmax(0,1fr)] lg:grid-cols-[minmax(0,23.75rem)_minmax(0,1fr)] lg:pt-5 lg:pb-22">
       <aside className="flex flex-wrap items-center gap-5 self-start md:sticky md:top-6 md:block">
-        <div className={`@container shrink-0 rounded-card md:w-full ${review ? "w-full" : "w-32"}`}>
+        <div className="@container w-32 shrink-0 rounded-card md:w-full">
           <Room {...shown} stateOf={(spot) => (spot === 1 ? "marked" : "free")} label={`A room with ${spots(shown.capacity)}`} />
         </div>
         <div className="min-w-0 flex-1 basis-32 md:mt-5">
@@ -174,7 +174,21 @@ export function EventForm() {
         <h1 id="new-event" tabIndex={-1} className="sr-only">Create an event</h1>
         {!passkeys ? <NoPasskeys what="create an event" /> : review ? (
           <section id="review" tabIndex={-1} aria-labelledby="review-title" className="flex flex-col gap-6">
-            <h2 id="review-title" className="text-page [overflow-wrap:anywhere]">{review.title}</h2>
+            <div className="flex items-start justify-between gap-4">
+              <h2 id="review-title" className="min-w-0 text-page [overflow-wrap:anywhere]">{review.title}</h2>
+              <Button
+                look="soft"
+                size="medium"
+                className="shrink-0"
+                disabled={busy}
+                onClick={() => void toForm(async () => {
+                  setReview(undefined);
+                  return true;
+                })}
+              >
+                Edit
+              </Button>
+            </div>
             <ul className={`${CARD} flex flex-col gap-3`}>
               <Fact icon={CalendarDays}>
                 <p className="font-semibold">
@@ -202,18 +216,6 @@ export function EventForm() {
                 <AccountChoice returning={returning} busy={action.busy} onOther={() => void create(otherWay)} />
               )}
             </div>
-            <Button
-              look="soft"
-              size="medium"
-              className="self-start"
-              disabled={busy}
-              onClick={() => void toForm(async () => {
-                setReview(undefined);
-                return true;
-              })}
-            >
-              Edit
-            </Button>
           </section>
         ) : (
           <form

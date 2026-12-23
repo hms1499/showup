@@ -271,6 +271,8 @@ test("a guest sees what to do without scrolling", async ({ person, makeEvent }) 
   ]);
   await page.goto(event.path);
   await expect(page.getByRole("button", { name: /^Save my spot/ })).toBeInViewport({ ratio: 1 });
+  // What for comes before how much.
+  await expect(page.getByText("Oranienstraße 25, Berlin").filter({ visible: true })).toBeInViewport({ ratio: 1 });
   await saveSpot(page, event.path);
   // At the door they open the link again, and somebody wants to scan it.
   await page.goto("/");

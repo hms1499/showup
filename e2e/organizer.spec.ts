@@ -41,6 +41,10 @@ test("create an event, share it, cancel it, and everyone is refunded", async ({ 
   await expect(page.getByRole("heading", { name: "You’re the organizer" })).toBeVisible();
   // Organizers need no USDC, so where to send it shows only once they press Save for themselves.
   const funding = page.getByRole("heading", { name: "Add USDC to your ShowUp account" });
+  // Sharing comes first: their own spot waits in a fold.
+  await expect(page.getByText("Your event is ready. Share its link so guests can save a spot.")).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Save my spot/ })).toBeHidden();
+  await page.getByText("Save a spot for yourself").click();
   await expect(page.getByRole("button", { name: /^Save my spot/ })).toBeEnabled({ timeout: 30_000 });
   await expect(funding).toHaveCount(0);
   await page.getByRole("button", { name: /^Save my spot/ }).click();
@@ -69,7 +73,6 @@ test("create an event, share it, cancel it, and everyone is refunded", async ({ 
   await list.setViewportSize({ width: 390, height: 664 });
   await list.goto("/events");
   await expect(list.getByRole("heading", { name: "Your events" })).toBeVisible();
-  // "Opened on this device" links to it too, so look in the account's own list.
   await expect(list.getByRole("list", { name: "Events you organize" }).getByRole("link", { name: /Rust & <i>coffee<\/i> 🦀/ })).toHaveAttribute("href", new URL(page.url()).pathname, { timeout: 60_000 });
   await expect(list.getByText("0 of 3 spots taken")).toBeVisible();
   expect(await list.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);

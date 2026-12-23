@@ -16,7 +16,7 @@ import { OrganizerPanel } from "./OrganizerPanel";
 import { ReservePanel } from "./ReservePanel";
 import { Room, RoomKey, type SeatState } from "./Room";
 import { toIcs, icsFileName } from "@/lib/calendar";
-import { Chip, LocalTime, Notice, TEXT_ACTION } from "./ui";
+import { Chip, Fold, LocalTime, Notice, TEXT_ACTION } from "./ui";
 import { type EventData, useEvent, useNow } from "./useEvent";
 
 type Props = { instance: Instance; id: number };
@@ -88,46 +88,48 @@ function Loaded({
   const [tone, state] =
     open && view.spotsLeft === 0 ? (["info", "Full"] as const) : (STATES[event.cancelled ? "cancelled" : view.phase]);
 
+  const when = formatWhen(startsAt, timezone, undefined, endsAt);
+  const local = <LocalTime from={startsAt} until={endsAt} timezone={timezone} />;
+  const calendar = (view.phase === "open" || view.phase === "started") && (
+    <button
+      type="button"
+      className={TEXT_ACTION}
+      onClick={() => {
+        const ics = toIcs({ title, place, startsAt, endsAt, url: `${location.origin}/e/${instance}/${id}` });
+        const href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
+        const a = Object.assign(document.createElement("a"), { href, download: icsFileName(title) });
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(href), 1000);
+      }}
+    >
+      <CalendarPlus aria-hidden className="size-4" />
+      Add to calendar
+    </button>
+  );
+  const where = linkTo(place) ? (
+    <a
+      className="inline-flex min-h-11 items-center text-ink underline underline-offset-4 hover:no-underline"
+      href={linkTo(place)}
+      target="_blank"
+      rel="noreferrer nofollow"
+    >
+      {place}
+    </a>
+  ) : place;
   const facts = (
-    <ul key="facts" className={`flex flex-col gap-3 lg:gap-4 ${view.spot === "held" ? "" : "md:order-first"}`}>
+    <ul key="facts" className={`flex flex-col gap-3 lg:gap-4 ${view.spot === "held" ? "" : "md:order-first"} ${big ? "" : "max-md:hidden"}`}>
       <Where mark={<Day unix={startsAt} timezone={timezone} />}>
-        {formatWhen(startsAt, timezone, undefined, endsAt)}
-        <LocalTime from={startsAt} until={endsAt} timezone={timezone} />
-        {(view.phase === "open" || view.phase === "started") && (
-          <div className="mt-1">
-            <button
-              type="button"
-              className={TEXT_ACTION}
-              onClick={() => {
-                const ics = toIcs({ title, place, startsAt, endsAt, url: `${location.origin}/e/${instance}/${id}` });
-                const href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
-                const a = Object.assign(document.createElement("a"), { href, download: icsFileName(title) });
-                a.click();
-                setTimeout(() => URL.revokeObjectURL(href), 1000);
-              }}
-            >
-              <CalendarPlus aria-hidden className="size-4" />
-              Add to calendar
-            </button>
-          </div>
-        )}
+        {when}
+        {local}
+        {calendar && <div className="mt-1">{calendar}</div>}
       </Where>
-      <Where mark={<MapPin className="size-5" />}>
-        {linkTo(place) ? (
-          <a
-            className="inline-flex min-h-11 items-center text-ink underline underline-offset-4 hover:no-underline"
-            href={linkTo(place)}
-            target="_blank"
-            rel="noreferrer nofollow"
-          >
-            {place}
-          </a>
-        ) : place}
-      </Where>
+      <Where mark={<MapPin className="size-5" />}>{where}</Where>
     </ul>
   );
+  const guided = instance === "fast" && view.isOrganizer;
   const cards = [
-    <CloseEvent key="close" {...{ instance, id, data, view, now, refresh }} />,
+    // The demo guide has its own.
+    !guided && <CloseEvent key="close" {...{ instance, id, data, view, now, refresh }} />,
     view.isOrganizer && <OrganizerPanel key="organizer" {...{ instance, id, data, view, refresh }} />,
     <ReservePanel key="spot" {...{ instance, id, data, view, now, refresh, next, nickname }} attendee={viewer} onOwn={dropCarriedTicket} />,
   ];
@@ -137,7 +139,7 @@ function Loaded({
       <div role="status" className="mb-6 empty:sr-only">
         {offline && <Notice tone="problem">Can’t reach the network. What you see may be out of date.</Notice>}
       </div>
-      {instance === "fast" && view.isOrganizer && <DemoGuide {...{ id, data, view, now, refresh }} />}
+      {guided && <DemoGuide {...{ id, data, view, now, refresh }} />}
       <div className={EVENT_GRID}>
         <div className="min-w-0 md:col-start-2 md:row-start-1">
           <h1 className="text-page">{title}</h1>
@@ -146,24 +148,32 @@ function Loaded({
             {instance === "fast" && <p className="text-sm text-soft">Demo event, shortened to minutes</p>}
           </div>
         </div>
-        {/* On a phone the room is small, after the name, so a guest sees what to do. With a ticket, an event to look after, or nothing to do it is large and last. */}
+        {/* On a phone the room is small, after the name, with the date and place beside it, so a guest knows what for before the button asks for money. With a ticket, an event to look after, or nothing to do it is large and last. */}
         <section
           aria-label="The room"
-          className={`min-w-0 self-start md:sticky md:top-6 md:col-start-1 md:row-span-2 md:row-start-1 ${big ? "max-md:order-last" : "max-md:flex max-md:flex-wrap max-md:items-center max-md:gap-5"}`}
+          className={`min-w-0 self-start md:sticky md:top-6 md:col-start-1 md:row-span-2 md:row-start-1 ${big ? "max-md:order-last" : "max-md:flex max-md:flex-wrap max-md:items-start max-md:gap-4"}`}
         >
           <div className={`@container rounded-card ${big ? "" : "max-md:w-24 max-md:shrink-0"}`}>
             <Room {...{ title, capacity, stateOf }} label={`Seat map. ${summary}.`} />
           </div>
           <div className={big ? "mt-5" : "min-w-0 flex-1 basis-32 md:mt-5"}>
             <h2 className="text-card font-semibold tracking-tight">{summary}</h2>
-            <div className="mt-2"><RoomKey items={key} /></div>
+            {!big && (
+              <div className="mt-1 text-sm font-semibold [overflow-wrap:anywhere] md:hidden">
+                <p>{when}</p>
+                {local}
+                <p>{where}</p>
+                {calendar}
+              </div>
+            )}
+            <div className={`mt-2 ${big ? "" : "max-md:hidden"}`}><RoomKey items={key} /></div>
           </div>
         </section>
         <div className="flex min-w-0 flex-col gap-4 md:col-start-2 md:row-start-2 lg:gap-7">
-          {/* At the door the ticket is what counts, and before a spot is saved the button is. The keys let them move up without starting over. On a phone the cards go first so the Save button fits; from md up the facts lead (md:order-first), so the screen order differs from the DOM order. A held spot keeps its ticket first, so the code is on screen at the door. */}
+          {/* At the door the ticket is what counts, and before a spot is saved the button is. The keys let them move up without starting over. On a phone the cards go first so the Save button fits; from md up the facts lead (md:order-first), so the screen order differs from the DOM order. Before a spot is saved a phone has them beside the room instead. A held spot keeps its ticket first, so the code is on screen at the door. */}
           {view.spot === "held" || view.canReserve ? [...cards, facts] : [facts, ...cards]}
-          {(open || view.phase === "started" || view.phase === "closing") && (
-            <Outcomes money={formatDollars(event.input.deposit)} fund={config.funds[event.input.fund]?.name ?? "the event’s fund"} />
+          {(open || view.phase === "started" || view.phase === "closing") && mine?.status.tag !== "CheckedIn" && (
+            <Outcomes fold={view.canReserve && !view.isOrganizer} money={formatDollars(event.input.deposit)} fund={config.funds[event.input.fund]?.name ?? "the event’s fund"} />
           )}
         </div>
       </div>
@@ -171,23 +181,28 @@ function Loaded({
   );
 }
 
-/** Every way a guest's deposit can go, in plain sight. */
-function Outcomes({ money, fund }: { money: string; fund: string }) {
+/** Every way a guest's deposit can go. Folded where the card that saves a spot has just said the main two. */
+function Outcomes({ money, fund, fold }: { money: string; fund: string; fold: boolean }) {
   const rows = [
     ["Back to you", "You show up, you give up the spot in time, the event is cancelled, or nobody at all is checked in."],
     [`To ${fund}`, "You don’t come."],
   ];
+  const title = `Where a ${money} deposit goes`;
+  const list = (
+    <dl className="border-t border-line">
+      {rows.map(([where, when]) => (
+        <div key={where} className="grid gap-x-5 gap-y-0.5 border-b border-line py-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+          <dt className="font-semibold">{where}</dt>
+          <dd className="text-soft">{when}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+  if (fold) return <Fold title={title}>{list}</Fold>;
   return (
     <section>
-      <h2 className="text-card">Where a {money} deposit goes</h2>
-      <dl className="mt-3 border-t border-line">
-        {rows.map(([where, when]) => (
-          <div key={where} className="grid gap-x-5 gap-y-0.5 border-b border-line py-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-            <dt className="font-semibold">{where}</dt>
-            <dd className="text-soft">{when}</dd>
-          </div>
-        ))}
-      </dl>
+      <h2 className="mb-3 text-card">{title}</h2>
+      {list}
     </section>
   );
 }

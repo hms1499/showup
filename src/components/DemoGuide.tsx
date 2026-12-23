@@ -6,7 +6,8 @@ import { addPretendGuests, pretendGuests } from "@/lib/client/pretend-guests";
 import type { Guest } from "@/lib/client/showup";
 import { demoSteps, type DemoStep, formatLeft } from "@/lib/demo";
 import { cutoffAt, type describe, graceEnds } from "@/lib/event-view";
-import { Button, ButtonLink, CARD } from "./ui";
+import { CloseEvent } from "./CloseEvent";
+import { Button, ButtonLink, CARD, TEXT_ACTION } from "./ui";
 import type { EventData } from "./useEvent";
 
 /** Walks one person through both sides of an event that lasts minutes. */
@@ -30,6 +31,7 @@ export function DemoGuide({
     arrived: event.checked_in,
     finished: view.phase === "settled" || view.phase === "cancelled",
   });
+  const [all, setAll] = useState(false);
   const finished = steps.every((step) => step.state === "done" || step.state === "missed");
 
   return (
@@ -48,12 +50,13 @@ export function DemoGuide({
         </div>
       )}
       </div>
+      <div>
       <ol className="flex flex-col gap-1">
         {steps.map((step, i) => (
           <li
             key={step.id}
             aria-current={step.state === "now" ? "step" : undefined}
-            className={`flex gap-4 rounded-control px-3 ${step.state === "now" ? "bg-canvas py-4 ring-1 ring-line" : "py-1.5"}`}
+            className={`flex gap-4 rounded-control px-3 ${step.state === "now" ? "bg-canvas py-4 ring-1 ring-line" : `py-1.5 ${all || finished ? "" : "max-md:hidden"}`}`}
           >
             <span
               className={`grid size-9 shrink-0 place-items-center rounded-full font-semibold ${
@@ -73,11 +76,18 @@ export function DemoGuide({
                 <strong className="font-semibold">{TITLES[step.id]}</strong>
                 <span className="text-sm text-soft tabular-nums">{clock(step, now)}</span>
               </div>
-              {step.state === "now" && <Now {...{ step, id, refresh }} nobodyCame={event.checked_in === 0} deposit={event.input.deposit} />}
+              {step.state === "now" && <Now {...{ step, id, data, view, now, refresh }} />}
             </div>
           </li>
         ))}
       </ol>
+      {/* On a phone only the step to do now shows, so the event itself isn't a screen away. */}
+      {!finished && (
+        <button type="button" className={`${TEXT_ACTION} mt-1 md:hidden`} aria-expanded={all} onClick={() => setAll(!all)}>
+          {all ? "Show only this step" : `Show all ${steps.length} steps`}
+        </button>
+      )}
+      </div>
     </section>
   );
 }
@@ -97,11 +107,12 @@ function clock({ state, until, from }: DemoStep, now: number): string {
   return until === undefined ? "" : `${formatLeft(until - now)} left`;
 }
 
-function Now({ step, id, refresh, nobodyCame, deposit }: { step: DemoStep; id: number; refresh: () => void; nobodyCame: boolean; deposit: bigint }) {
+function Now({ step, ...event }: { step: DemoStep } & Parameters<typeof DemoGuide>[0]) {
+  const { id, data, view, refresh } = event;
   const [state, setState] = useState<"idle" | "busy" | "failed">("idle");
   async function add() {
     setState("busy");
-    const next = await addPretendGuests(id, deposit).then(() => "idle" as const, () => "failed" as const);
+    const next = await addPretendGuests(id, data.event.input.deposit).then(() => "idle" as const, () => "failed" as const);
     setState(next);
     refresh();
   }
@@ -138,17 +149,9 @@ function Now({ step, id, refresh, nobodyCame, deposit }: { step: DemoStep; id: n
         </>
       );
     case "close":
-      return nobodyCame ? (
-        <>
-          <p>Nobody was checked in, so every deposit goes back to its guest.</p>
-          <Go href="#close-event">Go to “Return the deposits”</Go>
-        </>
-      ) : (
-        <>
-          <p>The missing guest’s $5 goes to the fund, not to you.</p>
-          <Go href="#close-event">Go to “Close this event”</Go>
-        </>
-      );
+      return view.phase === "needs-settling" || view.phase === "needs-refunds"
+        ? <CloseEvent instance="fast" {...event} inGuide />
+        : <p>You can close it here once check-in has ended.</p>;
   }
 }
 

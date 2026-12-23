@@ -5,10 +5,12 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { type RecentEvent, recentEvents } from "@/lib/client/recent";
 
-export function RecentEvents() {
-  const [events, setEvents] = useState<RecentEvent[]>([]);
+/** `except` holds `live12`, `fast7`: events the page lists already. */
+export function RecentEvents({ except }: { except?: ReadonlySet<string> }) {
+  const [recent, setEvents] = useState<RecentEvent[]>([]);
   // After the first paint, because the server can't see this device's list.
   useEffect(() => void Promise.resolve().then(() => setEvents(recentEvents())), []);
+  const events = recent.filter(({ instance, id }) => !except?.has(`${instance}${id}`));
   if (events.length === 0) return null;
   return (
     <section className="border-b border-line bg-white">

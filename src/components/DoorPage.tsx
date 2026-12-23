@@ -357,13 +357,13 @@ function Desk({
             </Notice>
           )}
         </div>
-        {/* The room fills up as people come in: beside the count on a phone, under it on a computer. */}
+        {/* The room fills up as people come in: beside the count on a phone, under it on a computer. Beside a phone's list the count is enough. */}
         <div className="flex items-center gap-5 lg:flex-col lg:items-stretch">
           <div className="lg:flex lg:flex-wrap lg:items-baseline lg:justify-between lg:gap-x-6">
             <p className="text-section font-bold tracking-tight tabular-nums">{arrived.size} of {guests.length} arrived</p>
             <p role="status" className="text-sm text-soft tabular-nums empty:sr-only max-lg:mt-1">{returningLabel(returning)}</p>
           </div>
-          <div className="@container w-36 shrink-0 max-lg:order-first lg:w-full">
+          <div className={`@container w-36 shrink-0 max-lg:order-first lg:w-full ${screen === "list" ? "max-lg:hidden" : ""}`}>
             <Room
               title={event.input.title}
               capacity={event.input.capacity}

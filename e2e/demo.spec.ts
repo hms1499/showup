@@ -33,6 +33,12 @@ test("one person runs the whole demo", async ({ person }) => {
   await expect(step).toContainText("Close the event");
   const close = page.getByRole("button", { name: "Close this event" });
   await expect(close).toBeEnabled({ timeout: 300_000 });
+  // Nothing closes an event by itself, so the list says that this one waits.
+  await page.goto("/events");
+  await expect(page.getByRole("list", { name: "Events you organize" }).getByText("Needs closing")).toBeVisible();
+  // It is in that list, so not once more under "Opened on this device".
+  await expect(page.getByRole("link", { name: /Demo night/ })).toHaveCount(1);
+  await page.goBack();
   await close.click();
   await expect(guide.getByRole("heading")).toHaveText("That’s the whole life of an event");
   await expect(guide.getByText("Done")).toHaveCount(5);
