@@ -194,7 +194,8 @@ function Desk({
     return () => clearInterval(timer);
   }, [shownAt, every]);
   const [problem, setProblem] = useState("");
-  const [screen, setScreen] = useState<"camera" | "list">("camera");
+  // Before the doors open there is nothing to scan, only guests to see.
+  const [screen, setScreen] = useState<"camera" | "list">(view.canCheckIn ? "camera" : "list");
   const [camera, setCamera] = useState<"unset" | "on" | "blocked">("unset");
   const [copied, setCopied] = useState(false);
   const list = useRef<HTMLElement>(null);

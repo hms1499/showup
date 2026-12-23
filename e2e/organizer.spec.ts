@@ -78,6 +78,11 @@ test("create an event, share it, cancel it, and everyone is refunded", async ({ 
   await list.close();
   const guests = await Promise.all([scriptedGuest(event, "live"), scriptedGuest(event, "live")]);
   await expect(page.getByText("2 of 3", { exact: true })).toBeVisible();
+  // Two days ahead the guests can be seen, but not checked in.
+  await page.getByRole("link", { name: "See your guests" }).click();
+  await expect(page.getByRole("button", { name: "Check in spot 2" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Check in spot 2" })).toBeDisabled();
+  await page.getByRole("link", { name: "Back to the event" }).click();
 
   // The keyboard goes to the question, back to the button, and to what came of it.
   const question = page.getByText(/^Cancel this event\? Everyone gets their \$5 back/);

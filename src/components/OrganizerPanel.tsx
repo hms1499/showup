@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Copy, QrCode as QrIcon, ScanLine, Share2, Smartphone } from "lucide-react";
+import { Check, Copy, List, QrCode as QrIcon, ScanLine, Share2, Smartphone } from "lucide-react";
 import { useRef, useState, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
 import { closeEvent } from "@/lib/client/close-event";
@@ -114,7 +114,13 @@ export function OrganizerPanel({
           {view.canCheckIn ? (
             <ButtonLink href={`/door/${instance}/${id}`} icon={ScanLine}>Check people in</ButtonLink>
           ) : (
-            <p className="text-soft">Check-in opens {at(Number(starts_at) - 7_200)}.</p>
+            <>
+              <p className="text-soft">Check-in opens {at(Number(starts_at) - 7_200)}.</p>
+              {/* Without the key that page offers a new one, which would shut out the other devices. */}
+              {doorKey && guests.length > 0 && (
+                <ButtonLink href={`/door/${instance}/${id}`} look="soft" size="medium" icon={List}>See your guests</ButtonLink>
+              )}
+            </>
           )}
           {doorKey && (phoneDoor ? (
             <div className="flex flex-col gap-3">
