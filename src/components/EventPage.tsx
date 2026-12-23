@@ -157,7 +157,7 @@ function Loaded({
             <Room {...{ title, capacity, stateOf }} label={`Seat map. ${summary}.`} />
           </div>
           <div className={big ? "mt-5" : "min-w-0 flex-1 basis-32 md:mt-5"}>
-            <h2 className="text-card font-semibold tracking-tight">{summary}</h2>
+            <h2 className="text-card">{summary}</h2>
             {!big && (
               <div className="mt-1 text-sm font-semibold [overflow-wrap:anywhere] md:hidden">
                 <p>{when}</p>

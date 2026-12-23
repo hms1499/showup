@@ -35,8 +35,8 @@ test("one person runs the whole demo", async ({ person }) => {
   await expect(close).toBeEnabled({ timeout: 300_000 });
   // Nothing closes an event by itself, so the list says that this one waits.
   await page.goto("/events");
-  await expect(page.getByRole("list", { name: "Events you organize" }).getByText("Needs closing")).toBeVisible();
-  // It is in that list, so not once more under "Opened on this device".
+  await expect(page.getByRole("list", { name: "Needs you" }).getByText("Needs closing")).toBeVisible();
+  // Once, though this person organizes it and had a spot.
   await expect(page.getByRole("link", { name: /Demo night/ })).toHaveCount(1);
   await page.goBack();
   await close.click();
@@ -46,7 +46,8 @@ test("one person runs the whole demo", async ({ person }) => {
   // The no-show's deposit has left, and still counts as a spot that was taken.
   await expect(page.getByText("2 of 12", { exact: true })).toBeVisible();
   await page.goto("/events");
-  await expect(page.getByRole("list", { name: "Events you organize" }).getByText("2 of 12 spots taken")).toBeVisible();
+  await page.getByRole("button", { name: /^Past/ }).click();
+  await expect(page.getByRole("list", { name: /^Past events/ }).getByText("2 of 12 spots taken")).toBeVisible();
   await page.goBack();
 
   await guide.getByRole("link", { name: "Run the demo again" }).click();

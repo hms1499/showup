@@ -79,3 +79,22 @@ export function ageLabel(elapsedMs: number): string {
   if (elapsedMs < 3_000) return "";
   return elapsedMs < 60_000 ? `${Math.floor(elapsedMs / 1000)} s ago` : `${Math.floor(elapsedMs / 60_000)} min ago`;
 }
+
+/** The heading for an event's day, on the event's own clocks: "Today", "Tomorrow" or "Fri 25 Dec". The year shows once it isn't this one. */
+export function dayLabel(unix: number, timeZone: string, now: number, locale?: string): string {
+  return inZone(timeZone, (zone) => {
+    const dateOf = (at: number) => new Intl.DateTimeFormat("sv", { timeZone: zone }).format(at * 1000);
+    const date = dateOf(unix);
+    const today = dateOf(now);
+    if (date === today) return "Today";
+    if (Date.parse(date) - Date.parse(today) === 24 * HOUR) return "Tomorrow";
+    const year = date.slice(0, 4) === today.slice(0, 4) ? undefined : "numeric";
+    return new Intl.DateTimeFormat(locale, { timeZone: zone, ...DAY, year }).format(unix * 1000);
+  });
+}
+
+/** "December 2026" */
+export function monthLabel(unix: number, timeZone: string, locale?: string): string {
+  return inZone(timeZone, (zone) =>
+    new Intl.DateTimeFormat(locale, { timeZone: zone, month: "long", year: "numeric" }).format(unix * 1000));
+}

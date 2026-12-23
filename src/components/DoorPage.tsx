@@ -278,7 +278,7 @@ function Desk({
           <ArrowLeft aria-hidden className="size-4" />
           Back to the event
         </Link>
-        <h1 className="text-card lg:text-section">{event.input.title}</h1>
+        <h1 className="text-section">{event.input.title}</h1>
       </div>
       {!view.canCheckIn && (
         <div className="lg:col-span-2">

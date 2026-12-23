@@ -37,7 +37,7 @@ export function DemoGuide({
   return (
     <section aria-label="Demo guide" className={`${CARD} mb-8 grid gap-x-12 gap-y-5 lg:mb-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:p-8`}>
       <div>
-      <h2 className="text-section">{finished ? "That’s the whole life of an event" : "Run this event yourself"}</h2>
+      <h2 className="text-card">{finished ? "That’s the whole life of an event" : "Run this event yourself"}</h2>
       <p className="mt-3 max-w-prose text-soft">
         {finished
           ? "A real event works the same way, with a day instead of seconds for each deadline."

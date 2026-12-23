@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { dayOf, formatHere, formatWhen, nextRoundHour, zonedToUnix, zoneLabel, ageLabel } from "./time";
+import { dayLabel, dayOf, monthLabel, formatHere, formatWhen, nextRoundHour, zonedToUnix, zoneLabel, ageLabel } from "./time";
 
 const utc = (iso: string) => Date.parse(iso) / 1000;
 const machineZone = process.env.TZ;
@@ -98,5 +98,22 @@ describe("zoneLabel", () => {
     ["UTC", "UTC"],
   ])("names %s by its city and offset", (zone, label) => {
     expect(zoneLabel(zone, at)).toBe(label);
+  });
+});
+
+describe("headings for a list of events", () => {
+  const now = utc("2026-12-30T22:00:00Z");
+  it.each([
+    ["2026-12-30T22:30:00Z", "UTC", "Today"],
+    // Already the next day in Berlin, where it is 23:00 now.
+    ["2026-12-30T23:30:00Z", "Europe/Berlin", "Tomorrow"],
+    ["2026-12-31T23:30:00Z", "UTC", "Tomorrow"],
+    ["2026-12-25T12:00:00Z", "UTC", "Fri 25 Dec"],
+    ["2027-01-02T12:00:00Z", "UTC", "Sat, 2 Jan 2027"],
+  ])("%s in %s is %s", (at, zone, label) => {
+    expect(dayLabel(utc(at), zone, now, "en-GB").replace(",", "")).toBe(label.replace(",", ""));
+  });
+  it("names the month on the event's clocks", () => {
+    expect(monthLabel(utc("2026-12-31T23:30:00Z"), "Europe/Berlin", "en-GB")).toBe("January 2027");
   });
 });

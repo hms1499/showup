@@ -235,7 +235,7 @@ test("a guest finds their spot under Your events, and has one way to a refund", 
   // As on another device: nothing here remembers the link.
   await page.evaluate(() => localStorage.clear());
   await page.goto("/events");
-  const row = page.getByRole("list", { name: "Events you have a spot at" }).getByRole("link", { name: /Rust meetup/ });
+  const row = page.getByRole("list", { name: "Upcoming events" }).getByRole("link", { name: /Rust meetup/ });
   await expect(row).toContainText("Spot 1. $5 deposit held");
   await cancelEvent(event);
   await row.click();
