@@ -188,6 +188,29 @@ test("a ticket opens on a phone without signing in", async ({ person, makeEvent 
   await expect(second.page.getByRole("button", { name: "Sign out" })).toBeVisible();
 });
 
+test("signing in on a new device works while the directory calls its answers incomplete", async ({ person }) => {
+  const [first, second] = await Promise.all([person(), person()]);
+  await first.page.goto("/");
+  await first.page.getByRole("banner").getByRole("button", { name: "Sign in" }).click();
+  await first.page.getByRole("dialog").getByRole("button", { name: "Create an account" }).click();
+  await expect(first.page).toHaveURL(/\/events$/);
+  const { credentials } = await first.cdp.send("WebAuthn.getCredentials", { authenticatorId: first.authenticatorId });
+  await second.cdp.send("WebAuthn.addCredential", { authenticatorId: second.authenticatorId, credential: credentials[0] });
+  await second.page.route("**/smart-account-indexer/api/lookup/*", async (route) => {
+    // A new account takes a moment to be listed.
+    let found;
+    await expect(async () => {
+      found = await (await route.fetch()).json();
+      expect(found.count).toBe(1);
+    }).toPass({ timeout: 9_000 });
+    await route.fulfill({ json: { ...found!, complete: false, incompleteReasons: ["reducer_errors"] } });
+  });
+  await second.page.goto("/");
+  await second.page.getByRole("banner").getByRole("button", { name: "Sign in" }).click();
+  await second.page.getByRole("dialog").getByRole("button", { name: "Sign in" }).click();
+  await expect(second.page.getByRole("button", { name: "Sign out" })).toBeVisible();
+});
+
 test("someone new creates an account from the header, and lands on Your events", async ({ person }) => {
   const { page, cdp, authenticatorId } = await person();
   await page.goto("/");

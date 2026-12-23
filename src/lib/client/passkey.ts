@@ -1,5 +1,5 @@
 import type { AssembledTransaction } from "@stellar/stellar-sdk/contract";
-import { IndexedDBStorage, SmartAccountKit } from "smart-account-kit";
+import { IndexedDBStorage, SmartAccountKit, type WalletCandidateLookup } from "smart-account-kit";
 import { CONFIG } from "../config";
 import { ActionError } from "../errors";
 import { decodeRecord, encodeRecord } from "./account-record";
@@ -52,11 +52,50 @@ function connect(): Promise<unknown> {
   return connecting;
 }
 
+/**
+ * The directory marks every answer incomplete while any of its data has errors, and the SDK then
+ * refuses them all. It also learns how an account was created up to an hour late, so that part
+ * comes from the network. Either is only a hint: the SDK works out the address from the passkey,
+ * and checks the account's creation and signer on the network. Returns how to undo this.
+ */
+function acceptIncompleteLookups({ indexer, rpc }: SmartAccountKit): () => void {
+  if (!indexer) return () => {};
+  const lookup = indexer.lookupWalletCandidates;
+  indexer.lookupWalletCandidates = async (credentialId) => {
+    const found = await lookup.call(indexer, credentialId);
+    let candidates = found.candidates;
+    if (candidates.length === 0) {
+      const { contracts } = await indexer.lookupByCredentialId(credentialId);
+      candidates = await Promise.all(
+        contracts.map(async ({ contract_id: contractId, first_seen_ledger: ledger, collision }) => {
+          const { events } = await rpc.getEvents({
+            startLedger: ledger,
+            endLedger: ledger + 1,
+            filters: [{ type: "contract", contractIds: [contractId] }],
+            limit: 1,
+          });
+          return {
+            contractId,
+            collision,
+            birthWasmHash: CONFIG.accountWasmHash,
+            creationTransactionHash: events[0]?.txHash,
+            creationLedger: ledger,
+          };
+        }),
+      );
+    }
+    return { ...found, candidates, complete: true } as WalletCandidateLookup;
+  };
+  return () => (indexer.lookupWalletCandidates = lookup);
+}
+
 /** Use a passkey this person already has. */
 export async function signIn(): Promise<string> {
   needPasskeys();
+  const { kit } = open();
+  const restoreLookups = acceptIncompleteLookups(kit);
   try {
-    const found = await open().kit.connectWallet({ prompt: true });
+    const found = await kit.connectWallet({ prompt: true });
     if (found) return found.contractId;
   } catch (error) {
     if (error instanceof Error && /^(Wallet|Indexer)/.test(error.name)) {
@@ -67,6 +106,8 @@ export async function signIn(): Promise<string> {
       throw new ActionError("NO_ACCOUNT", error.message);
     }
     throw error;
+  } finally {
+    restoreLookups();
   }
   throw new ActionError("SIGN_IN_UNAVAILABLE", "No account for this passkey");
 }

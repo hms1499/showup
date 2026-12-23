@@ -99,7 +99,7 @@ Browser ── passkey ──► the guest's own contract account
 
 - **An organizer can be unfair, but can't profit.** They can skip someone who came, or check in an account of their own so that the "nobody came" refund doesn't apply. The money then goes to the fund. There is no dispute process.
 - **A ticket isn't proof of identity.** A friend can show an absent guest's ticket, and that guest gets the deposit back. Nobody can take another guest's deposit this way.
-- **Signing in on a new device** relies on a public passkey directory that was unreliable on testnet in December 2026. "Open on my phone" works without it, and so does the saved ticket image.
+- **Signing in on a new device** relies on a public passkey directory that was unreliable on testnet in December 2026. It works while the directory marks its answers incomplete, but not while it is down. "Open on my phone" works without it, and so does the saved ticket image.
 - **Several events created in the same second** compete for the next number. The relay tries up to four times, and then asks the person to try again.
 - **Circle's faucet can't send to a ShowUp address.** A ShowUp account is a contract, and the faucet says "Tokens sent" but nothing arrives. Fund a wallet first and send it on. We checked sending to a ShowUp address with Freighter only. The faucet gives 20 USDC per address every 2 hours.
 - **Nothing here is audited**, neither the contracts nor the passkey SDK. Real money would need an audit, legal advice in each country and an easy way to add funds.
