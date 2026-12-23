@@ -95,6 +95,8 @@ test("create an event, share it, cancel it, and everyone is refunded", async ({ 
   await page.getByRole("button", { name: "Cancel the event" }).press("Enter");
   await expect(page.getByText("Event cancelled. Every deposit is back with its guest.")).toBeVisible();
   await expect(page.getByRole("region", { name: "Your event" })).toBeFocused();
+  // The deposits are gone, but two spots were taken.
+  await expect(page.getByText("2 of 3", { exact: true })).toBeVisible();
 
   for (const guest of guests) {
     expect(await ask(usdc.contract, "balance", guest.publicKey())).toBe(50_000_000n);
@@ -133,6 +135,35 @@ test("creating twice after a lost answer makes one event", async ({ person }) =>
   await expect(page.getByText("You won’t get two events")).toBeVisible();
   await expect(page).toHaveURL(/\/e\/live\/\d+$/, { timeout: 90_000 });
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Only once");
+});
+
+test("a late start says that spots can't be given up, and a night event ends the next day", async ({ page }) => {
+  await page.goto("/new");
+  const starts = page.getByLabel("Starts");
+  await expect(starts).not.toHaveValue("");
+  await starts.fill(`${inputTime(72).slice(0, 10)}T23:59`);
+  await expect(page.getByLabel("Ends")).toHaveValue(`${inputTime(96).slice(0, 10)}T02:59`);
+  await page.getByLabel("Event name").fill("Late night");
+  await page.getByLabel("Place").fill("Berlin");
+  await page.getByRole("button", { name: "Review event" }).click();
+  await expect(page.getByRole("button", { name: "Create event" })).toBeVisible();
+  const warning = page.getByText("This starts in less than a day, so guests can’t give up a spot once they’ve saved it.");
+  await expect(warning).toHaveCount(0);
+  await page.getByRole("button", { name: "Edit" }).click();
+  await starts.fill(inputTime(5));
+  await page.getByRole("button", { name: "Review event" }).click();
+  await expect(warning).toBeVisible();
+});
+
+test("a browser without passkeys says so before anyone fills in a form", async ({ page }) => {
+  await page.addInitScript(() => Reflect.deleteProperty(window, "PublicKeyCredential"));
+  await page.goto("/new");
+  await expect(page.getByText("This browser can’t create an event.")).toBeVisible();
+  await expect(page.getByLabel("Event name")).toHaveCount(0);
+  await page.goto("/demo");
+  await expect(page.getByText("This browser can’t run the demo.")).toBeVisible();
+  await page.getByRole("banner").getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByText("This browser can't use passkeys. Open this page in Safari or Chrome.")).toBeVisible();
 });
 
 test("a second event starts with an empty form", async ({ person }) => {

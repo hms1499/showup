@@ -21,7 +21,7 @@ describe("messageFor", () => {
       new Error("HostError: Error(Crypto, InvalidInput)"),
       ...[
         "FEE_SERVICE_UNAVAILABLE", "RATE_LIMITED", "ONCHAIN_FAILED",
-        "SIGN_IN_UNAVAILABLE", "NO_ACCOUNT", "NOT_SIGNED_IN", "NOT_ENOUGH_USDC", "NO_TRUSTLINE",
+        "SIGN_IN_UNAVAILABLE", "NO_ACCOUNT", "NO_PASSKEYS", "NOT_SIGNED_IN", "NOT_ENOUGH_USDC", "NO_TRUSTLINE",
       ].map((code) => new ActionError(code, "internal detail")),
     ].map(messageFor);
     expect(known.map((m) => m.kind)).toEqual(known.map(() => "known"));

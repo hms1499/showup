@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { spotsFrom, type FormValues, validateEvent, zoneOrder } from "./event-form";
+import { hoursLater, spotsFrom, type FormValues, validateEvent, zoneOrder } from "./event-form";
 
 const NOW = Date.parse("2027-01-10T12:00Z") / 1000;
 const limits = { min_deposit: 10_000_000n, max_deposit: 200_000_000n };
@@ -84,5 +84,15 @@ describe("zoneOrder", () => {
   });
   it("lists a common zone once when it is the one here", () => {
     expect(zoneOrder("Europe/Berlin", all)).toEqual(["Europe/Berlin", ...common.filter((z) => z !== "Europe/Berlin"), "Africa/Cairo", "Asia/Saigon"]);
+  });
+});
+
+describe("hoursLater", () => {
+  it("adds three hours, past midnight too", () => {
+    expect(hoursLater("2027-01-20T18:00")).toBe("2027-01-20T21:00");
+    expect(hoursLater("2027-12-31T23:59")).toBe("2028-01-01T02:59");
+  });
+  it("leaves a year still being typed alone", () => {
+    expect(hoursLater("20277-01-20T18:00")).toBe("20277-01-20T18:00");
   });
 });

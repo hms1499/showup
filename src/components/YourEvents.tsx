@@ -4,17 +4,18 @@ import { CloudOff, RotateCw } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { Config } from "@/bindings/showup/types";
-import { type OrganizedEvent, readOrganized } from "@/lib/client/organized";
+import { readYourEvents, type YourEvent } from "@/lib/client/organized";
 import { showup } from "@/lib/client/showup";
 import { messageFor } from "@/lib/errors";
 import { describe } from "@/lib/event-view";
+import { formatDollars } from "@/lib/money";
 import { formatWhen } from "@/lib/time";
 import { useAccount } from "./Account";
 import { AccountCard } from "./AccountCard";
 import { STATES } from "./EventPage";
 import { useFollow } from "./focus";
 import { Chair, Room } from "./Room";
-import { Button, ButtonLink, CARD, Chip, Notice } from "./ui";
+import { Button, ButtonLink, CARD, Chip, Failure } from "./ui";
 import { useNow } from "./useEvent";
 
 export function YourEvents() {
@@ -35,7 +36,7 @@ export function YourEvents() {
         ) : (
           <>
             <AccountCard address={me} />
-            <Rows key={me} organizer={me} />
+            <Rows key={me} me={me} />
           </>
         )}
       </div>
@@ -49,7 +50,7 @@ function SignedOut({ follow }: { follow: ReturnType<typeof useFollow> }) {
   return (
     <div className={`${CARD} mx-auto flex max-w-sm flex-col items-center gap-4 text-center`}>
       <Chair state="free" className="size-24 rounded-card bg-floor" />
-      <p>Sign in to see the events you’ve created.</p>
+      <p>Sign in to see your spots and the events you’ve created.</p>
       <Button
         className="w-full"
         onClick={() => {
@@ -60,7 +61,7 @@ function SignedOut({ follow }: { follow: ReturnType<typeof useFollow> }) {
         Sign in
       </Button>
       <div role="status" className="w-full text-left empty:sr-only">
-        {problem && <Notice tone="problem">{problem}</Notice>}
+        {problem && <Failure>{problem}</Failure>}
       </div>
     </div>
   );
@@ -74,9 +75,9 @@ function Skeleton() {
   );
 }
 
-function Rows({ organizer }: { organizer: string }) {
+function Rows({ me }: { me: string }) {
   const [attempt, setAttempt] = useState(0);
-  const [read, setRead] = useState<{ events: OrganizedEvent[]; configs?: Record<string, Config>; state: "loading" | "done" | "offline" }>({
+  const [read, setRead] = useState<{ events: YourEvent[]; configs?: Record<string, Config>; state: "loading" | "done" | "offline" }>({
     events: [],
     state: "loading",
   });
@@ -84,11 +85,11 @@ function Rows({ organizer }: { organizer: string }) {
   // A page kept hidden runs this again when it comes back, so a read replaces what an older one showed.
   useEffect(() => {
     let stale = false;
-    const all: OrganizedEvent[] = [];
+    const all: YourEvent[] = [];
     Promise.all([showup("live").config(), showup("fast").config()])
       .then(([live, fast]) => {
         const configs = { live, fast };
-        return readOrganized(organizer, (found) => {
+        return readYourEvents(me, (found) => {
           if (stale) return;
           all.push(...found);
           setRead((was) => ({ ...was, events: [...all], configs }));
@@ -98,7 +99,7 @@ function Rows({ organizer }: { organizer: string }) {
     return () => {
       stale = true;
     };
-  }, [organizer, attempt]);
+  }, [me, attempt]);
 
   const retry = () => {
     setRead((was) => ({ ...was, state: "loading" }));
@@ -107,17 +108,24 @@ function Rows({ organizer }: { organizer: string }) {
   const { events, configs, state } = read;
   const now = useNow();
   const newest = [...events].sort((a, b) => Number(b.event.input.starts_at - a.event.input.starts_at));
+  const rowsOf = (events: YourEvent[], as: "guest" | "organizer") =>
+    configs ? events.map((found) => <Row key={`${found.instance}${found.id}`} {...{ found, as, now }} config={configs[found.instance]} />) : [];
+  const lists = [
+    { title: "Your spots", label: "Events you have a spot at", rows: rowsOf(newest.filter(({ mine }) => mine), "guest") },
+    { title: "Events you created", label: "Events you organize", rows: rowsOf(newest.filter(({ event }) => event.organizer === me), "organizer") },
+  ];
 
   return (
     <>
-      {configs && newest.length > 0 && (
-        <ul aria-label="Events you organize" className="grid gap-5">
-          {newest.map((found) => <Row key={`${found.instance}${found.id}`} found={found} config={configs[found.instance]} now={now} />)}
-        </ul>
-      )}
+      {configs && lists.map(({ title, label, rows }) => rows.length > 0 && (
+        <section key={title} className="mb-8">
+          <h2 className="mb-4 text-card">{title}</h2>
+          <ul aria-label={label} className="grid gap-5">{rows}</ul>
+        </section>
+      ))}
       {state === "loading" && newest.length === 0 && <Skeleton />}
       {state === "done" && newest.length === 0 && (
-        <p className="text-soft">You haven’t created an event with this account.</p>
+        <p className="text-soft">You haven’t saved a spot or created an event with this account.</p>
       )}
       {state === "offline" && (
         <div role="alert" className="mt-4 flex flex-col items-start gap-3">
@@ -133,9 +141,17 @@ function Rows({ organizer }: { organizer: string }) {
 }
 
 /** When on the left of a line, what on the right. On a phone when stands above what. */
-function Row({ found: { instance, id, event }, config, now }: { found: OrganizedEvent; config: Config; now: number }) {
+function Row({ found: { instance, id, event, taken, mine }, as, config, now }: {
+  found: YourEvent;
+  /** Someone can be both, and then the event is in both lists. */
+  as: "guest" | "organizer";
+  config: Config;
+  now: number;
+}) {
   const { title, capacity, starts_at, timezone } = event.input;
-  const [tone, label] = STATES[event.cancelled ? "cancelled" : describe(event, undefined, undefined, now, config).phase];
+  const view = describe(event, mine, undefined, now, config);
+  const [tone, label] = STATES[event.cancelled ? "cancelled" : view.phase];
+  const spot = as === "guest" ? mine?.spot : undefined;
   return (
     <li className="group relative grid grid-cols-[minmax(0,1fr)] gap-2 pl-7 md:grid-cols-[8rem_minmax(0,1fr)] md:gap-14 md:pl-0">
       <span aria-hidden className="absolute top-2 left-0 size-3 rounded-full bg-ink md:left-[9.625rem]" />
@@ -147,16 +163,24 @@ function Row({ found: { instance, id, event }, config, now }: { found: Organized
       >
         <span className="min-w-0 flex-1">
           <span className="block text-card [overflow-wrap:anywhere] font-semibold tracking-tight">{title}</span>
-          <span className="mt-1 block text-soft">{event.held + event.checked_in} of {capacity} spots taken</span>
+          <span className="mt-1 block text-soft">
+            {spot ? `Spot ${spot}. ${depositOf(view, formatDollars(event.input.deposit))}` : `${taken ?? event.held + event.checked_in} of ${capacity} spots taken`}
+          </span>
           <span className="mt-2 flex flex-wrap gap-2">
             <Chip tone={tone}>{label}</Chip>
             {instance === "fast" && <Chip>Demo</Chip>}
           </span>
         </span>
         <span aria-hidden className="w-20 shrink-0 sm:w-24">
-          <Room title={title} capacity={capacity} stateOf={() => "free"} label="" />
+          <Room title={title} capacity={capacity} stateOf={(n) => (n === spot ? "marked" : "free")} label="" />
         </span>
       </Link>
     </li>
   );
+}
+
+function depositOf({ spot, phase }: ReturnType<typeof describe>, money: string): string {
+  if (spot === "returned") return `${money} returned`;
+  if (spot === "missed") return "You weren’t checked in";
+  return phase === "needs-refunds" ? `Your ${money} is due back` : `${money} deposit held`;
 }

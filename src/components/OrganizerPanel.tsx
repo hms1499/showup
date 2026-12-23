@@ -7,12 +7,13 @@ import { closeEvent } from "@/lib/client/close-event";
 import { doorLink, loadDoorKey } from "@/lib/client/door-store";
 import { showup } from "@/lib/client/showup";
 import type { Instance } from "@/lib/config";
+import { returningLabel } from "@/lib/door";
 import { type describe, graceEnds } from "@/lib/event-view";
 import { formatDollars } from "@/lib/money";
 import { formatWhen } from "@/lib/time";
 import { useFollow, useQuestion } from "./focus";
 import { QrCode } from "./QrCode";
-import { Button, ButtonLink, CARD, Field, Notice } from "./ui";
+import { Button, ButtonLink, CARD, Failure, Field, Notice } from "./ui";
 import { useAction } from "./useAction";
 import type { EventData } from "./useEvent";
 
@@ -56,9 +57,9 @@ export function OrganizerPanel({
       () => api.cancel(id),
       async () => (await api.event(id))?.cancelled === true,
     ));
+    if (cancelled) setReturning(true);
     refresh();
     if (!cancelled) return;
-    setReturning(true);
     // If this stops halfway, anyone can finish it from this page.
     await closeEvent(api, id).catch(() => {});
     setReturning(false);
@@ -70,7 +71,7 @@ export function OrganizerPanel({
       <h2 className="text-card">You’re the organizer</h2>
       <dl className="grid grid-cols-3 gap-3">
         {[
-          ["Spots taken", `${event.held + event.checked_in} of ${capacity}`],
+          ["Spots taken", `${guests.length} of ${capacity}`],
           ["Arrived", String(event.checked_in)],
           ["Held", formatDollars(deposit * BigInt(event.held))],
         ].map(([name, value]) => (
@@ -84,10 +85,10 @@ export function OrganizerPanel({
       <div role="status" className="empty:sr-only">
         {event.cancelled && (
           <Notice tone="warning">
-            {returning
-              ? `Event cancelled. Returning ${waiting.length === 1 ? "1 deposit" : `${waiting.length} deposits`}.`
+            {returning && event.held > 0
+              ? `Event cancelled. ${returningLabel(event.held)}.`
               : event.held > 0
-                ? `Event cancelled. ${event.held} deposits still have to go back.`
+                ? `Event cancelled. ${event.held === 1 ? "1 deposit still has" : `${event.held} deposits still have`} to go back.`
                 : "Event cancelled. Every deposit is back with its guest."}
           </Notice>
         )}
@@ -151,7 +152,7 @@ export function OrganizerPanel({
         {action.state === "working" && <Notice>Confirm with your device’s screen lock. It then takes about 10 seconds.</Notice>}
         {action.state === "confirming" && <Notice>Confirming. The network is slow to answer, so we’re checking.</Notice>}
         {action.state === "failed" && (
-          <Notice tone="problem">{action.message}</Notice>
+          <Failure>{action.message}</Failure>
         )}
       </div>
       {view.canCancel && (asking ? (

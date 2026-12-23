@@ -54,8 +54,7 @@ export function createAction() {
         await run();
         return finish();
       } catch (error) {
-        const { kind, text } = messageFor(error);
-        if (kind === "dismissed") return set("idle");
+        const { text } = messageFor(error);
         if (!isUnsure(error)) return set("failed", text);
         unsettled = true;
         set("confirming");

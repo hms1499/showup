@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ActionError } from "../errors";
+import { ActionError, NO_PROMPT } from "../errors";
 import { createAction } from "./action";
 
 beforeEach(() => void vi.useFakeTimers());
@@ -67,10 +67,10 @@ describe("createAction", () => {
     expect(run).toHaveBeenCalledTimes(1);
   });
 
-  it("goes quietly back when the passkey prompt is closed", async () => {
+  it("says nothing happened when the passkey prompt is closed", async () => {
     const { action, start } = setup(async () => { throw new DOMException("no", "NotAllowedError"); });
     expect(await start()).toBe(false);
-    expect(action.get()).toEqual({ state: "idle", message: "" });
+    expect(action.get()).toEqual({ state: "failed", message: NO_PROMPT });
   });
 
   it("explains a refusal", async () => {

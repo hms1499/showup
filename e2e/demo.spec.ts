@@ -37,6 +37,12 @@ test("one person runs the whole demo", async ({ person }) => {
   await expect(guide.getByRole("heading")).toHaveText("That’s the whole life of an event");
   await expect(guide.getByText("Done")).toHaveCount(5);
 
+  // The no-show's deposit has left, and still counts as a spot that was taken.
+  await expect(page.getByText("2 of 12", { exact: true })).toBeVisible();
+  await page.goto("/events");
+  await expect(page.getByRole("list", { name: "Events you organize" }).getByText("2 of 12 spots taken")).toBeVisible();
+  await page.goBack();
+
   await guide.getByRole("link", { name: "Run the demo again" }).click();
   await expect(page.getByRole("button", { name: "Start the demo" })).toBeEnabled();
 });

@@ -27,7 +27,8 @@ export function EventPage({ instance, id, card }: Props & { card: Card }) {
   const { me } = useAccount();
   const carried = useCarriedTicket(instance, id);
   // A link opened with "Open on my phone" shows its ticket before anyone signs in.
-  const viewer = me ?? carried?.attendee;
+  // It also wins over another account signed in there: whoever sent it wants to see that ticket.
+  const viewer = carried?.attendee ?? me ?? undefined;
   const { data, offline, refresh } = useEvent(instance, id, viewer);
   const title = data?.event.input.title;
 
@@ -41,7 +42,7 @@ export function EventPage({ instance, id, card }: Props & { card: Card }) {
   return (
     <Loaded
       {...{ instance, id, data, offline, refresh, viewer }}
-      nickname={me ? undefined : carried?.nickname}
+      nickname={viewer === me ? undefined : carried?.nickname}
     />
   );
 }
@@ -128,7 +129,7 @@ function Loaded({
   const cards = [
     <CloseEvent key="close" {...{ instance, id, data, view, now, refresh }} />,
     view.isOrganizer && <OrganizerPanel key="organizer" {...{ instance, id, data, view, refresh }} />,
-    <ReservePanel key="spot" {...{ instance, id, data, view, now, refresh, next, nickname }} attendee={viewer} />,
+    <ReservePanel key="spot" {...{ instance, id, data, view, now, refresh, next, nickname }} attendee={viewer} onOwn={dropCarriedTicket} />,
   ];
 
   return (
@@ -224,6 +225,13 @@ export const STATES: Record<Phase, ["info" | "good" | "warning" | "problem", str
 
 function firstFree(capacity: number, seats: Map<number, unknown>): number | undefined {
   for (let spot = 1; spot <= capacity; spot++) if (!seats.has(spot)) return spot;
+}
+
+function dropCarriedTicket() {
+  if (!location.hash.includes("ticket=")) return;
+  history.replaceState(history.state, "", location.pathname + location.search);
+  // Replacing the address tells nobody by itself.
+  window.dispatchEvent(new HashChangeEvent("hashchange"));
 }
 
 /** `#ticket=…&account=…`, as made by the ticket's "Open on my phone". */

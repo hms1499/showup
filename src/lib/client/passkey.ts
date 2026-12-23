@@ -28,8 +28,9 @@ function open() {
   return shared;
 }
 
-export function supportsPasskeys(): boolean {
-  return typeof PublicKeyCredential !== "undefined";
+/** Without this the SDK's own error would read as a lost connection. */
+function needPasskeys(): void {
+  if (typeof PublicKeyCredential === "undefined") throw new ActionError("NO_PASSKEYS", "No WebAuthn here");
 }
 
 /** Who is signed in on this device. Answers at once and reconnects behind the scenes. */
@@ -53,6 +54,7 @@ function connect(): Promise<unknown> {
 
 /** Use a passkey this person already has. */
 export async function signIn(): Promise<string> {
+  needPasskeys();
   try {
     const found = await open().kit.connectWallet({ prompt: true });
     if (found) return found.contractId;
@@ -73,6 +75,7 @@ const ALREADY_EXISTS = /ExistingValue|already exists/i;
 
 /** Make a passkey and its account. */
 export async function signUp(): Promise<string> {
+  needPasskeys();
   const { kit, storage } = open();
   // A passkey whose account we never heard back about, because the connection dropped.
   const [unfinished] = await kit.credentials.getPending();

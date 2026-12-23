@@ -30,6 +30,13 @@ export function spotsFrom(value: string | null): string {
   return String(spotsIn(value ?? "") || 30);
 }
 
+/** Three hours after a `datetime-local` value, past midnight if need be. */
+export function hoursLater(starts: string): string {
+  const at = Date.parse(`${starts}Z`);
+  // A year still being typed can be out of range.
+  return Number.isNaN(at) ? starts : new Date(at + 3 * 3_600_000).toISOString().slice(0, 16);
+}
+
 const COMMON_ZONES = [
   "UTC", "America/New_York", "America/Los_Angeles", "Europe/London",
   "Europe/Berlin", "Asia/Singapore", "Asia/Tokyo", "Australia/Sydney",

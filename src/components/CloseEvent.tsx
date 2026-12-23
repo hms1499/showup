@@ -6,7 +6,7 @@ import type { Instance } from "@/lib/config";
 import { type describe, graceEnds } from "@/lib/event-view";
 import { formatDollars } from "@/lib/money";
 import { useFollow } from "./focus";
-import { Button, CARD, Notice } from "./ui";
+import { Button, CARD, Failure } from "./ui";
 import { useAction } from "./useAction";
 import type { EventData } from "./useEvent";
 
@@ -29,6 +29,8 @@ export function CloseEvent({
   const { event, config } = data;
   const settling = view.phase === "needs-settling";
   if (!settling && view.phase !== "needs-refunds") return null;
+  // A guest gets their own deposit first, from their ticket. The rest shows here afterwards.
+  if (view.spot === "held" && !view.isOrganizer) return null;
 
   const money = formatDollars(event.input.deposit);
   const total = formatDollars(event.input.deposit * BigInt(event.held));
@@ -58,7 +60,7 @@ export function CloseEvent({
       </Button>
       <div role="status" className="empty:sr-only">
         {action.busy && <p>This takes about 10 seconds.</p>}
-        {action.state === "failed" && <Notice tone="problem">{action.message}</Notice>}
+        {action.state === "failed" && <Failure>{action.message}</Failure>}
       </div>
     </div>
   );

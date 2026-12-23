@@ -8,7 +8,7 @@ import { checkDestination } from "@/lib/usdc";
 import { CopyAddress } from "./AddUsdc";
 import { Proof } from "./Proof";
 import { QrCode } from "./QrCode";
-import { Button, CARD, Field, Fold, Notice } from "./ui";
+import { Button, CARD, Failure, Field, Fold, Notice } from "./ui";
 import { useAction } from "./useAction";
 import { useBalance } from "./useBalance";
 
@@ -79,7 +79,7 @@ export function AccountCard({ address }: { address: string }) {
             Sent. It’s in your wallet in a few seconds. <Proof instance="live" hash={hash} />
           </Notice>
         )}
-        {action.state === "failed" && <Notice tone="problem">{action.message}</Notice>}
+        {action.state === "failed" && <Failure>{action.message}</Failure>}
       </div>
       <div className="border-t border-line pt-2">
         <Fold title="Full address and its code">

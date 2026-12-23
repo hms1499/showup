@@ -9,7 +9,8 @@ import { createDoorKey, type DoorKey } from "@/lib/door";
 import { useAccount } from "./Account";
 import { AccountChoice } from "./AccountChoice";
 import { AddUsdc } from "./AddUsdc";
-import { Button, Notice } from "./ui";
+import { NoPasskeys, usePasskeys } from "./NoPasskeys";
+import { Button, Failure, Notice } from "./ui";
 import { useAction } from "./useAction";
 import { useBalance } from "./useBalance";
 
@@ -27,6 +28,7 @@ export function DemoStart() {
   const balance = useBalance(me);
   const funded = balance !== undefined && balance >= DEPOSIT;
   const door = useRef<DoorKey>(null);
+  const passkeys = usePasskeys();
 
   async function start() {
     const api = showup("fast");
@@ -56,6 +58,7 @@ export function DemoStart() {
     router.push(`/e/fast/${id}`);
   }
 
+  if (!passkeys) return <NoPasskeys what="run the demo" />;
   if (me === null) {
     const [enter, other] = returning ? [signIn, signUp] : [signUp, signIn];
     const join = (how: () => Promise<string>) => void joining.start(how, async () => false);
@@ -67,7 +70,7 @@ export function DemoStart() {
         {!joining.busy && <AccountChoice returning={returning} busy={joining.busy} onOther={() => join(other)} />}
         <div role="status" className="empty:sr-only">
           {joining.busy && <Notice>Follow your device’s prompt. This takes about 10 seconds.</Notice>}
-          {joining.state === "failed" && <Notice tone="problem">{joining.message}</Notice>}
+          {joining.state === "failed" && <Failure>{joining.message}</Failure>}
         </div>
       </>
     );
@@ -82,7 +85,7 @@ export function DemoStart() {
       </Button>
       <div role="status" className="empty:sr-only">
         {busy && <Notice>Follow your device’s prompt. This takes about 10 seconds.</Notice>}
-        {action.state === "failed" && <Notice tone="problem">{action.message}</Notice>}
+        {action.state === "failed" && <Failure>{action.message}</Failure>}
       </div>
     </>
   );

@@ -30,6 +30,7 @@ const BY_CODE: Record<string, string> = {
     "Signing in on a new device isn't working right now. Your saved ticket still works at the door.",
   NO_ACCOUNT:
     "We couldn't find an account for this passkey. Try again, or save a spot to finish making your account.",
+  NO_PASSKEYS: "This browser can't use passkeys. Open this page in Safari or Chrome.",
   NOT_SIGNED_IN: "You've been signed out. Sign in and try again.",
 };
 
@@ -59,12 +60,16 @@ const BY_CONTRACT: Record<string, string> = {
   17: "This event is already closed.",
 };
 
+/** Browsers report a closed prompt and one they never showed alike, so this has to fit both. */
+export const NO_PROMPT =
+  "The passkey prompt closed, so nothing happened. If you never saw one, open this page in Safari or Chrome.";
+
 /** What to tell the person. Never shows internal details. */
 export function messageFor(error: unknown): {
   kind: "dismissed" | "known" | "unknown";
   text: string;
 } {
-  if (isDismissed(error)) return { kind: "dismissed", text: "" };
+  if (isDismissed(error)) return { kind: "dismissed", text: NO_PROMPT };
   if (isUnsure(error)) {
     return { kind: "unknown", text: "We couldn't confirm this yet. Check again in a minute." };
   }

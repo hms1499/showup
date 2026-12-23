@@ -1,6 +1,6 @@
 "use client";
 
-import { Copy, Fingerprint, Undo2 } from "lucide-react";
+import { Fingerprint, Undo2 } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { showup } from "@/lib/client/showup";
@@ -13,16 +13,17 @@ import { AccountChoice } from "./AccountChoice";
 import { AddUsdc } from "./AddUsdc";
 import { useAccount } from "./Account";
 import { useFollow, useQuestion } from "./focus";
+import { NoPasskeys, usePasskeys } from "./NoPasskeys";
 import { Proof } from "./Proof";
 import { Chair } from "./Room";
 import { TicketCard } from "./TicketCard";
 import { useBalance } from "./useBalance";
-import { Button, CARD, Fold, Notice, TEXT_ACTION } from "./ui";
+import { Button, CARD, Failure, Fold, Notice, TEXT_ACTION } from "./ui";
 import { useAction } from "./useAction";
 import type { EventData } from "./useEvent";
 
 export function ReservePanel({
-  instance, id, data, view, now, refresh, next, attendee, nickname,
+  instance, id, data, view, now, refresh, next, attendee, nickname, onOwn,
 }: {
   instance: Instance;
   id: number;
@@ -33,6 +34,8 @@ export function ReservePanel({
   next: number | undefined;
   attendee: string | undefined;
   nickname: string | undefined;
+  /** Leave the ticket a link carried, for the page of whoever is signed in. */
+  onOwn: () => void;
 }) {
   const { me, returning, signUp, signIn } = useAccount();
   const { event, config, mine } = data;
@@ -67,6 +70,8 @@ export function ReservePanel({
   const statusOf = async () => (who.current ? (await api.reservation(id, who.current))?.status.tag : undefined);
 
   async function save(enter: () => Promise<string>) {
+    // Only offered once a carried ticket is spent, and the new spot may be another account’s.
+    onOwn();
     setDoing("save");
     setHash(undefined);
     setIssuing(true);
@@ -124,22 +129,31 @@ export function ReservePanel({
       {state === "confirming" && (
         <Notice>Confirming. The network is slow to answer, so we’re checking. You won’t be charged twice.</Notice>
       )}
-      {state === "failed" && <Notice tone="problem">{action.message}</Notice>}
+      {state === "failed" && <Failure>{action.message}</Failure>}
     </div>
   );
   const lastCall = now > cutoff;
+  const others = me && attendee && attendee !== me;
+  const whose = others && (
+    <Notice>
+      This link opened a ticket of another account than the one you’re signed in with.
+      <Button look="soft" size="medium" className="mt-3" onClick={onOwn}>Show my own page</Button>
+    </Notice>
+  );
   // Until then we'd offer a spot to someone who already has one.
   const known = me !== undefined && data.viewer === attendee;
 
   if (view.spot === "held" && mine && attendee) {
     return (
       <Panel issuing={issuing} onIssued={() => setIssuing(false)}>
-        <TicketCard {...{ instance, id, attendee, nickname }} spot={mine.spot} title={event.input.title} when={at(Number(event.input.starts_at))}>
+        <TicketCard key={attendee} {...{ instance, id, attendee, nickname }} spot={mine.spot} title={event.input.title} when={at(Number(event.input.starts_at))}>
+        {whose}
         {view.phase === "needs-refunds" ? (
           <Notice tone="warning">
             {event.cancelled ? "The organizer cancelled this event." : "Nobody was checked in at this event."} Your{" "}
             {money} is due back to you.
-            <Button className="mt-3 w-full" onClick={claim} busy={action.busy}>Get my {money} back</Button>
+            {/* An organizer’s own deposit goes back with the others, by the button above. */}
+            {!view.isOrganizer && <Button className="mt-3 w-full" onClick={claim} busy={action.busy}>Get my {money} back</Button>}
           </Notice>
         ) : view.phase === "closing" ? (
           <Notice tone="warning">
@@ -151,7 +165,7 @@ export function ReservePanel({
         )}
         </TicketCard>
         {status}
-        {view.canGiveUp &&
+        {view.canGiveUp && !others &&
           (asking ? (
             <div key="question" className="flex flex-col gap-3 border-t border-line pt-4">
               <p ref={question} tabIndex={-1}>Give up spot {mine.spot}? Your {money} comes straight back, and someone else can take the spot.</p>
@@ -177,6 +191,7 @@ export function ReservePanel({
 
   return (
     <Panel>
+      {whose}
       {view.spot === "returned" && (
         <div className="flex flex-col gap-4">
           <div className="-mx-5 -mt-5 flex items-center gap-3 bg-floor p-4 sm:-mx-6 sm:-mt-6 sm:px-5">
@@ -224,6 +239,8 @@ export function ReservePanel({
                 ? `Your phone asks twice: once to sign in, then to put down ${money}. `
                 : `Your phone asks twice: once to make your account, then to put down ${money}. `)}
             The deposit is paid in testnet USDC from your ShowUp account.
+            {me === null && !returning && " You send that USDC from your own wallet, after making the account."}
+            {(showFunding || (me === null && !returning)) && ` The spot is yours only once the ${money} is down.`}
           </p>
           <div className="mt-1 divide-y divide-line border-t border-line *:py-1 [&>:last-child]:pb-0">
             {known && !me && !action.busy && (
@@ -312,22 +329,7 @@ function SaveButton({
   money: string;
   onSave: () => void;
 }) {
-  if (typeof PublicKeyCredential === "undefined") {
-    return (
-      <Notice tone="problem">
-        This browser can’t save a spot. Copy the link and open it in Safari or Chrome.
-        <Button
-          look="soft"
-          size="medium"
-          icon={Copy}
-          className="mt-3"
-          onClick={() => void navigator.clipboard?.writeText(location.href)}
-        >
-          Copy the link
-        </Button>
-      </Notice>
-    );
-  }
+  if (!usePasskeys()) return <NoPasskeys what="save a spot" />;
   return (
     <Button look={main ? "main" : "soft"} icon={Fingerprint} className="w-full" onClick={onSave} busy={busy} disabled={!ready}>
       {busy ? "Saving your spot" : `Save my spot, ${money}`}

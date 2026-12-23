@@ -7,15 +7,16 @@ import type { Config, EventInput } from "@/bindings/showup/types";
 import { saveDoorKey } from "@/lib/client/door-store";
 import { showup } from "@/lib/client/showup";
 import { createDoorKey, type DoorKey } from "@/lib/door";
-import { type FormErrors, type FormValues, spotsFrom, validateEvent, zoneOrder } from "@/lib/event-form";
+import { type FormErrors, type FormValues, hoursLater, spotsFrom, validateEvent, zoneOrder } from "@/lib/event-form";
 import { formatDollars } from "@/lib/money";
 import { formatWhen, nextRoundHour, zoneLabel } from "@/lib/time";
 import { useAccount } from "./Account";
 import { AccountChoice } from "./AccountChoice";
 import { useFollow } from "./focus";
+import { NoPasskeys, usePasskeys } from "./NoPasskeys";
 import { Room } from "./Room";
 import { Stepper } from "./Stepper";
-import { Button, CARD, CHOICE, CHOICE_BAR, Fact, Field, LocalTime, Notice } from "./ui";
+import { Button, CARD, CHOICE, CHOICE_BAR, Fact, Failure, Field, LocalTime, Notice } from "./ui";
 import { useAction } from "./useAction";
 
 const EMPTY: FormValues = {
@@ -39,6 +40,9 @@ export function EventForm() {
   const [zones, setZones] = useState<[zone: string, label: string][]>([]);
   // What the review shows and "Create event" sends. None while the form is open.
   const [review, setReview] = useState<EventInput>();
+  // From this moment on nobody could give a spot up again.
+  const [late, setLate] = useState(false);
+  const passkeys = usePasskeys();
   const stage = review ? "review" : "form";
   const toReview = useFollow("review", stage);
   const toForm = useFollow("new-event", stage);
@@ -58,7 +62,7 @@ export function EventForm() {
       setValues((now) => {
         const timezone = now.timezone || here;
         const starts = now.starts || nextRoundHour(Date.now(), timezone, 7);
-        return { ...now, timezone, starts, ends: now.ends || laterThatDay(starts) };
+        return { ...now, timezone, starts, ends: now.ends || hoursLater(starts) };
       });
       if (linkUsed.current === location.search) return;
       linkUsed.current = location.search;
@@ -75,9 +79,9 @@ export function EventForm() {
     setValues((now) => ({
       ...now,
       [field]: value,
-      // Most events end a few hours after they start, on the same day. Ends follows until someone sets it.
-      ...(field === "starts" && value && (!now.ends || (now.starts && now.ends === laterThatDay(now.starts))) && {
-        ends: laterThatDay(value),
+      // Most events end a few hours after they start, so Ends follows until someone sets it.
+      ...(field === "starts" && value && (!now.ends || (now.starts && now.ends === hoursLater(now.starts))) && {
+        ends: hoursLater(value),
       }),
     }));
     setErrors((now) => ({ ...now, [field]: undefined, ...(field === "starts" && { ends: undefined }) }));
@@ -88,7 +92,8 @@ export function EventForm() {
     setOffline(!limits);
     if (!limits) return false;
     setConfig(limits);
-    const checked = validateEvent(values, Date.now() / 1000, limits);
+    const now = Date.now() / 1000;
+    const checked = validateEvent(values, now, limits);
     if ("errors" in checked) {
       setErrors(checked.errors);
       const first = ORDER.find((field) => checked.errors[field]);
@@ -97,6 +102,7 @@ export function EventForm() {
     }
     // Enter in a field submits without leaving it, so the room may not have caught up.
     setShown({ title: checked.input.title, capacity: checked.input.capacity });
+    setLate(Number(checked.input.starts_at - limits.cutoff_secs) <= now);
     setReview(checked.input);
     return true;
   }
@@ -147,7 +153,7 @@ export function EventForm() {
       {action.state === "confirming" && (
         <Notice>Confirming. The network is slow to answer, so we’re checking. You won’t get two events.</Notice>
       )}
-      {action.state === "failed" && <Notice tone="problem">{action.message}</Notice>}
+      {action.state === "failed" && <Failure>{action.message}</Failure>}
       {offline && <Notice tone="problem">Can’t reach the network. Check your connection and try again.</Notice>}
     </div>
   );
@@ -165,7 +171,7 @@ export function EventForm() {
       </aside>
       <div className="flex min-w-0 flex-col gap-6">
         <h1 id="new-event" tabIndex={-1} className="sr-only">Create an event</h1>
-        {review ? (
+        {!passkeys ? <NoPasskeys what="create an event" /> : review ? (
           <section id="review" tabIndex={-1} aria-labelledby="review-title" className="flex flex-col gap-6">
             <h2 id="review-title" className="text-page [overflow-wrap:anywhere]">{review.title}</h2>
             <ul className={`${CARD} flex flex-col gap-3`}>
@@ -182,6 +188,7 @@ export function EventForm() {
                 If someone doesn’t come, their deposit goes to {funds[review.fund]?.name ?? "the event’s fund"}.
               </Fact>
             </ul>
+            {late && <Notice tone="warning">This starts in less than a day, so guests can’t give up a spot once they’ve saved it.</Notice>}
             {status}
             <div className="flex flex-col gap-2">
               <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
@@ -302,9 +309,3 @@ export function EventForm() {
 }
 
 const spots = (n: number) => (n === 1 ? "1 spot" : `${n} spots`);
-
-function laterThatDay(starts: string): string {
-  const [day, time] = starts.split("T");
-  const hour = Number(time.slice(0, 2)) + 3;
-  return hour > 23 ? `${day}T23:59` : `${day}T${String(hour).padStart(2, "0")}${time.slice(2)}`;
-}

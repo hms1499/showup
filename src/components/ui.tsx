@@ -1,6 +1,7 @@
 import { ChevronDown, CircleAlert, CircleCheck, Info, LoaderCircle, type LucideIcon, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { type ComponentProps, type ReactNode, useId } from "react";
+import { NO_PROMPT } from "@/lib/errors";
 import { formatHere, formatWhen } from "@/lib/time";
 
 const LOOKS = {
@@ -153,6 +154,11 @@ export function Notice({ tone = "info", children }: { tone?: Tone; children: Rea
       <div className="min-w-0 flex-1">{children}</div>
     </div>
   );
+}
+
+/** Why something didn't happen. A closed passkey prompt is a change of mind, not an error. */
+export function Failure({ children }: { children: string }) {
+  return <Notice tone={children === NO_PROMPT ? "info" : "problem"}>{children}</Notice>;
 }
 
 /** One or two words about a state. */

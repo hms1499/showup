@@ -24,7 +24,7 @@ test("pages anyone can open", async ({ page }) => {
     ["/new", "What guests will see"],
     ["/demo", "Make my account"],
     ["/design", "Design system"],
-    ["/events", "Sign in to see the events you’ve created."],
+    ["/events", "Sign in to see your spots and the events you’ve created."],
     [`/e/fast/${deployments.finishedDemo}`, "This event is over."],
     ["/e/nope/1", "We can’t find this event"],
   ];

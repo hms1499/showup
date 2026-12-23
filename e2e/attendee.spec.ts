@@ -164,6 +164,7 @@ test("closing the passkey prompt changes nothing", async ({ person, makeEvent })
   await save.click();
   await expect(save).toBeEnabled();
   await expect(page.getByText(/went wrong|didn’t go through/)).toHaveCount(0);
+  await expect(page.getByText("The passkey prompt closed, so nothing happened. If you never saw one, open this page in Safari or Chrome.")).toBeVisible();
 });
 
 test("a ticket opens on a phone without signing in", async ({ person, makeEvent }, info) => {
@@ -183,6 +184,43 @@ test("a ticket opens on a phone without signing in", async ({ person, makeEvent 
   await second.cdp.send("WebAuthn.addCredential", { authenticatorId: second.authenticatorId, credential: credentials[0] });
   await second.page.getByRole("button", { name: "Sign in" }).click();
   await expect(second.page.getByRole("button", { name: "Sign out" })).toBeVisible();
+});
+
+test("a guest finds their spot under Your events, and has one way to a refund", async ({ person, makeEvent }) => {
+  const [{ page }, event] = await Promise.all([person(), makeEvent({ title: "Rust meetup" })]);
+  await saveSpot(page, event.path);
+  await scriptedGuest(event);
+  // As on another device: nothing here remembers the link.
+  await page.evaluate(() => localStorage.clear());
+  await page.goto("/events");
+  const row = page.getByRole("list", { name: "Events you have a spot at" }).getByRole("link", { name: /Rust meetup/ });
+  await expect(row).toContainText("Spot 1. $5 deposit held");
+  await cancelEvent(event);
+  await row.click();
+  await expect(page.getByRole("button", { name: "Get my $5 back" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Return (all|the) deposit/ })).toHaveCount(0);
+  await page.getByRole("button", { name: "Get my $5 back" }).click();
+  await expect(page.getByRole("heading", { name: "$5 returned to you" })).toBeVisible();
+  // The other guest is still owed, and now anyone can help with that.
+  await expect(page.getByRole("button", { name: "Return the deposit" })).toBeVisible();
+});
+
+test("a ticket link shows that ticket to someone signed in with another account", async ({ person, makeEvent }, info) => {
+  test.skip(info.project.name === "phone", "The link is offered on computers");
+  const [first, second, event] = await Promise.all([person(), person(), makeEvent()]);
+  await second.page.goto("/demo");
+  await second.page.getByRole("button", { name: "Make my account" }).click();
+  await expect(second.page.getByRole("heading", { name: "Add USDC to your ShowUp account" })).toBeVisible();
+  await saveSpot(first.page, event.path);
+  await first.page.getByRole("button", { name: "Open on my phone" }).click();
+  const code = first.page.getByTestId("phone-link");
+  await expect(code).toHaveAttribute("data-link", /#ticket=/);
+  await second.page.goto((await code.getAttribute("data-link"))!);
+  await expect(second.page.getByRole("img", { name: "Ticket code for spot 1" })).toBeVisible();
+  await expect(second.page.getByRole("button", { name: "Give up my spot" })).toHaveCount(0);
+  await second.page.getByRole("button", { name: "Show my own page" }).click();
+  await expect(second.page.getByRole("heading", { name: "Spot 2 is free" })).toBeVisible();
+  expect(new URL(second.page.url()).hash).toBe("");
 });
 
 test("a guest sees what to do without scrolling", async ({ person, makeEvent }) => {
