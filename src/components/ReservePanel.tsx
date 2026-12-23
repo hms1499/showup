@@ -237,9 +237,9 @@ export function ReservePanel({
               ? `Your phone asks once, to put down ${money}. `
               : returning
                 ? `Your phone asks twice: once to sign in, then to put down ${money}. `
-                : `Your phone asks twice: once to make your account, then to put down ${money}. `)}
+                : `Your phone asks twice: once to create your account, then to put down ${money}. `)}
             The deposit is paid in testnet USDC from your ShowUp account.
-            {me === null && !returning && " You send that USDC from your own wallet, after making the account."}
+            {me === null && !returning && " You send that USDC from your own wallet, after creating the account."}
             {(showFunding || (me === null && !returning)) && ` The spot is yours only once the ${money} is down.`}
           </p>
           <div className="mt-1 divide-y divide-line border-t border-line *:py-1 [&>:last-child]:pb-0">

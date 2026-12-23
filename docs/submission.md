@@ -27,7 +27,7 @@ With ShowUp, a guest puts down $1 to $20 to save a spot and gets it back the mom
 1. Install a Stellar wallet such as Freighter, switch it to Test Net, and fund it with Friendbot.
 2. Add USDC to the wallet, issuer `GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5`.
 3. On faucet.circle.com, choose USDC and Stellar Testnet, and send 20 USDC to your wallet's G address. The faucet can't send to a ShowUp address directly.
-4. On the demo page press "Make my account", then send $5 from your wallet to the ShowUp address it shows. The page sees it within seconds.
+4. On the demo page press "Create an account", then send $5 from your wallet to the ShowUp address it shows. The page sees it within seconds.
 
 ### Why Stellar
 

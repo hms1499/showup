@@ -2,9 +2,11 @@
 
 import { LogOut } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useRef, useState } from "react";
 import { messageFor } from "@/lib/errors";
 import { useAccount } from "./Account";
+import { AccountDialog } from "./AccountEntry";
 import { useFollow } from "./focus";
 import { Logo } from "./Logo";
 import { Button, Failure } from "./ui";
@@ -13,14 +15,16 @@ const ITEM =
   "inline-flex min-h-11 items-center gap-2 rounded-control px-4 font-semibold whitespace-nowrap transition-colors hover:bg-ink/6";
 
 export function Header() {
-  const { me, signIn, signOut } = useAccount();
+  const { me, signOut } = useAccount();
+  const router = useRouter();
+  const dialog = useRef<HTMLDialogElement>(null);
   const [problem, setProblem] = useState("");
   // Signing in brings "Your events"; signing out brings "Sign in" back.
   const followIn = useFollow("your-events", me);
   const followOut = useFollow("sign-in", me);
-  const attempt = (follow: typeof followIn, action: () => Promise<unknown>) => {
+  const leave = () => {
     setProblem("");
-    void follow(() => action().then(() => true, (error) => (setProblem(messageFor(error).text), false)));
+    void followOut(() => signOut().then(() => true, (error) => (setProblem(messageFor(error).text), false)));
   };
   return (
     <header className="page relative z-10">
@@ -34,13 +38,13 @@ export function Header() {
           </Link>
           {me && <Link id="your-events" href="/events" className={ITEM}>Your events</Link>}
           {me === null && (
-            <Button id="sign-in" look="soft" size="medium" className="ml-1" onClick={() => attempt(followIn, signIn)}>
+            <Button id="sign-in" look="soft" size="medium" className="ml-1" aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}>
               Sign in
             </Button>
           )}
           {me && (
             // A phone keeps only the icon, so the header stays one row beside "Your events".
-            <button type="button" className={ITEM} onClick={() => attempt(followOut, signOut)}>
+            <button type="button" className={ITEM} onClick={leave}>
               <LogOut aria-hidden className="size-5" />
               <span className="max-sm:sr-only">Sign out</span>
             </button>
@@ -51,6 +55,14 @@ export function Header() {
       <div role="status" className="ml-auto w-fit max-w-md pb-3 empty:sr-only">
         {problem && <Failure>{problem}</Failure>}
       </div>
+      {me === null && (
+        <AccountDialog
+          dialog={dialog}
+          follow={followIn}
+          // The home page has nothing for a new account. Anywhere else they were in the middle of something.
+          onDone={(way) => way === "create" && location.pathname === "/" && router.push("/events")}
+        />
+      )}
     </header>
   );
 }

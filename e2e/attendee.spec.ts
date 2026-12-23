@@ -10,7 +10,7 @@ test("save a spot, keep the ticket after a reload, give it up", async ({ person,
     "Put down $5 to save your spot. Show up and get it back. If you don’t come, it goes to Demo Community Fund (simulated).",
   )).toBeVisible();
   await expect(page.getByText("The deposit is paid in testnet USDC from your ShowUp account.")).toBeVisible();
-  await expect(page.getByText("Your phone asks twice: once to make your account, then to put down $5.")).toBeVisible();
+  await expect(page.getByText("Your phone asks twice: once to create your account, then to put down $5.")).toBeVisible();
 
   await page.getByRole("button", { name: "Save my spot, $5" }).click();
   await topUp(page);
@@ -55,9 +55,10 @@ test("signing in with a passkey whose account was never made says so", async ({ 
   await expect(page.getByText("Something went wrong. Check your connection and try again.")).toBeVisible();
   await page.unroute("https://soroban-testnet.stellar.org/**");
 
-  await page.getByRole("button", { name: "Sign in", exact: true }).first().click();
-  const nobody = "We couldn't find an account for this passkey. Try again, or save a spot to finish making your account.";
-  await expect(page.getByRole("banner").getByText(nobody)).toBeVisible();
+  await page.getByRole("banner").getByRole("button", { name: "Sign in", exact: true }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Sign in", exact: true }).click();
+  const nobody = "We couldn't find an account for this passkey. Try again, or create an account to finish setting it up.";
+  await expect(page.getByRole("dialog").getByText(nobody)).toBeVisible();
 
   // "Your events" has its own button, and answers beside it.
   await page.goto("/events");
@@ -182,8 +183,26 @@ test("a ticket opens on a phone without signing in", async ({ person, makeEvent 
   // With the same passkey on this device, signing in works even when the directory is down.
   const { credentials } = await first.cdp.send("WebAuthn.getCredentials", { authenticatorId: first.authenticatorId });
   await second.cdp.send("WebAuthn.addCredential", { authenticatorId: second.authenticatorId, credential: credentials[0] });
-  await second.page.getByRole("button", { name: "Sign in" }).click();
+  await second.page.getByRole("banner").getByRole("button", { name: "Sign in" }).click();
+  await second.page.getByRole("dialog").getByRole("button", { name: "Sign in" }).click();
   await expect(second.page.getByRole("button", { name: "Sign out" })).toBeVisible();
+});
+
+test("someone new creates an account from the header, and lands on Your events", async ({ person }) => {
+  const { page, cdp, authenticatorId } = await person();
+  await page.goto("/");
+  await page.getByRole("banner").getByRole("button", { name: "Sign in" }).click();
+  const dialog = page.getByRole("dialog", { name: "Your ShowUp account" });
+  await expect(dialog.getByRole("button", { name: "Create an account" })).toBeFocused();
+  // Signing in without a passkey isn't the end of the road.
+  await cdp.send("WebAuthn.setUserVerified", { authenticatorId, isUserVerified: false });
+  await dialog.getByRole("button", { name: "Sign in" }).click();
+  await expect(dialog.getByText(/^No passkey was used\./)).toBeVisible();
+  await cdp.send("WebAuthn.setUserVerified", { authenticatorId, isUserVerified: true });
+  await dialog.getByRole("button", { name: "Create an account" }).click();
+  await expect(page).toHaveURL(/\/events$/);
+  await expect(page.getByRole("region", { name: "Your ShowUp account" })).toBeVisible();
+  await expect(dialog).toHaveCount(0);
 });
 
 test("a guest finds their spot under Your events, and has one way to a refund", async ({ person, makeEvent }) => {
@@ -209,7 +228,7 @@ test("a ticket link shows that ticket to someone signed in with another account"
   test.skip(info.project.name === "phone", "The link is offered on computers");
   const [first, second, event] = await Promise.all([person(), person(), makeEvent()]);
   await second.page.goto("/demo");
-  await second.page.getByRole("button", { name: "Make my account" }).click();
+  await second.page.getByRole("button", { name: "Create an account" }).click();
   await expect(second.page.getByRole("heading", { name: "Add USDC to your ShowUp account" })).toBeVisible();
   await saveSpot(first.page, event.path);
   await first.page.getByRole("button", { name: "Open on my phone" }).click();
@@ -318,7 +337,7 @@ test("a new account waits for USDC before saving a spot", async ({ person, makeE
 test("an empty account can be funded, and has nothing to send", async ({ person }) => {
   const { page, context } = await person();
   await page.goto("/demo");
-  await page.getByRole("button", { name: "Make my account" }).click();
+  await page.getByRole("button", { name: "Create an account" }).click();
   await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
   await page.goto("/events");
   const card = page.getByRole("region", { name: "Your ShowUp account" });

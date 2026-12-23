@@ -65,7 +65,7 @@ export function DemoStart() {
     return (
       <>
         <Button className="w-full sm:w-auto" icon={Fingerprint} onClick={() => join(enter)} busy={joining.busy}>
-          {joining.busy ? "Setting up" : returning ? "Sign in" : "Make my account"}
+          {joining.busy ? "Setting up" : returning ? "Sign in" : "Create an account"}
         </Button>
         {!joining.busy && <AccountChoice returning={returning} busy={joining.busy} onOther={() => join(other)} />}
         <div role="status" className="empty:sr-only">

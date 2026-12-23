@@ -6,7 +6,7 @@ test("one person runs the whole demo", async ({ person }) => {
   const { page } = await person();
   await page.goto("/demo");
   await expect(page.getByRole("button", { name: "Start the demo" })).toHaveCount(0);
-  await page.getByRole("button", { name: "Make my account" }).click();
+  await page.getByRole("button", { name: "Create an account" }).click();
   await expect(page.getByRole("heading", { name: "Add USDC to your ShowUp account" })).toBeFocused({ timeout: 60_000 });
   await topUp(page, 50_000_000n, "Start the demo");
   await page.getByRole("button", { name: "Start the demo" }).click();

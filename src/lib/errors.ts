@@ -29,7 +29,7 @@ const BY_CODE: Record<string, string> = {
   SIGN_IN_UNAVAILABLE:
     "Signing in on a new device isn't working right now. Your saved ticket still works at the door.",
   NO_ACCOUNT:
-    "We couldn't find an account for this passkey. Try again, or save a spot to finish making your account.",
+    "We couldn't find an account for this passkey. Try again, or create an account to finish setting it up.",
   NO_PASSKEYS: "This browser can't use passkeys. Open this page in Safari or Chrome.",
   NOT_SIGNED_IN: "You've been signed out. Sign in and try again.",
 };

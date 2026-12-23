@@ -31,7 +31,7 @@ A deposit is $1 to $20 in Circle's testnet USDC, and the demo needs $5. It takes
 1. Install a Stellar wallet such as Freighter, switch it to Test Net, and fund it with Friendbot.
 2. Add USDC to the wallet, issuer `GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5`.
 3. On https://faucet.circle.com choose USDC and Stellar Testnet, and send 20 USDC to your wallet's G address. The faucet can't send to a ShowUp address directly.
-4. In ShowUp, make your account ("Make my account" on the demo page, or "Save my spot" on an event), then send USDC from your wallet to the ShowUp address it shows. The page sees it within seconds.
+4. In ShowUp, create your account ("Sign in", then "Create an account", or "Save my spot" on an event), then send USDC from your wallet to the ShowUp address it shows. The page sees it within seconds.
 
 Your ShowUp account keeps returned deposits. **Your events** shows its address and balance, and sends USDC back to any Stellar address.
 

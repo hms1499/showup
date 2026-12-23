@@ -6,16 +6,16 @@ import { useEffect, useState } from "react";
 import type { Config } from "@/bindings/showup/types";
 import { readYourEvents, type YourEvent } from "@/lib/client/organized";
 import { showup } from "@/lib/client/showup";
-import { messageFor } from "@/lib/errors";
 import { describe } from "@/lib/event-view";
 import { formatDollars } from "@/lib/money";
 import { formatWhen } from "@/lib/time";
 import { useAccount } from "./Account";
 import { AccountCard } from "./AccountCard";
+import { AccountEntry } from "./AccountEntry";
 import { STATES } from "./EventPage";
 import { useFollow } from "./focus";
 import { Chair, Room } from "./Room";
-import { Button, ButtonLink, CARD, Chip, Failure } from "./ui";
+import { Button, ButtonLink, CARD, Chip } from "./ui";
 import { useNow } from "./useEvent";
 
 export function YourEvents() {
@@ -45,24 +45,11 @@ export function YourEvents() {
 }
 
 function SignedOut({ follow }: { follow: ReturnType<typeof useFollow> }) {
-  const { signIn } = useAccount();
-  const [problem, setProblem] = useState("");
   return (
     <div className={`${CARD} mx-auto flex max-w-sm flex-col items-center gap-4 text-center`}>
       <Chair state="free" className="size-24 rounded-card bg-floor" />
       <p>Sign in to see your spots and the events you’ve created.</p>
-      <Button
-        className="w-full"
-        onClick={() => {
-          setProblem("");
-          void follow(() => signIn().then(() => true, (error) => (setProblem(messageFor(error).text), false)));
-        }}
-      >
-        Sign in
-      </Button>
-      <div role="status" className="w-full text-left empty:sr-only">
-        {problem && <Failure>{problem}</Failure>}
-      </div>
+      <AccountEntry follow={follow} />
     </div>
   );
 }

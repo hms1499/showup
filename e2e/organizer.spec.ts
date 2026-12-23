@@ -163,7 +163,7 @@ test("a browser without passkeys says so before anyone fills in a form", async (
   await page.goto("/demo");
   await expect(page.getByText("This browser can’t run the demo.")).toBeVisible();
   await page.getByRole("banner").getByRole("button", { name: "Sign in" }).click();
-  await expect(page.getByText("This browser can't use passkeys. Open this page in Safari or Chrome.")).toBeVisible();
+  await expect(page.getByRole("dialog").getByText("This browser can’t open a ShowUp account.")).toBeVisible();
 });
 
 test("a second event starts with an empty form", async ({ person }) => {
