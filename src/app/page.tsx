@@ -1,3 +1,4 @@
+import type { Viewport } from "next";
 import { DepositRules } from "@/components/DepositRules";
 import { HomeStory } from "@/components/HomeStory";
 import { HomeViews } from "@/components/HomeViews";
@@ -5,8 +6,11 @@ import { RecentEvents } from "@/components/RecentEvents";
 import { Chair } from "@/components/Room";
 import { ButtonLink, Fold } from "@/components/ui";
 
+// White like the top of this page.
+export const viewport: Viewport = { themeColor: "#ffffff" };
+
 const QUESTIONS = [
-  ["Is this real money?", "No. ShowUp runs on the Stellar test network with Circle’s testnet USDC, which is worth nothing, and the fund is simulated."],
+  ["Where do guests get USDC?", "From Circle’s faucet, for free. It sends testnet USDC to their Stellar wallet, such as Freighter, and they send it on to their ShowUp account. It’s worth nothing, and the fund is simulated."],
   ["What if someone came but wasn’t checked in?", "You can still check them in until 24 hours after the event ends. After that the deposit goes to the fund, and there’s no dispute process."],
   ["Has the code been audited?", "No. Real money would first need an audit and legal advice in each country. The source code is public."],
 ];
@@ -46,11 +50,16 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="overflow-hidden bg-floor pt-14 text-center lg:pt-20">
-        <div className="page flex flex-col items-center">
-          <h2 className="text-section">Run a whole event in five minutes</h2>
-          <p className="mt-3 mb-6">You play both sides: the guest and the person at the door.</p>
-          <ButtonLink href="/demo">Try the demo</ButtonLink>
+      <section className="overflow-hidden bg-floor pt-14 lg:pt-20">
+        <div className="page flex flex-wrap items-center justify-between gap-x-16 gap-y-6">
+          <div>
+            <h2 className="text-section">Run a whole event in five minutes</h2>
+            <p className="mt-3">You play both sides: the guest and the person at the door.</p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <ButtonLink href="/demo">Try the demo</ButtonLink>
+            <ButtonLink href="/new" look="soft">Create event</ButtonLink>
+          </div>
         </div>
         <div aria-hidden className="mt-10 flex justify-center gap-1.5">
           {Array.from({ length: 17 }, (_, i) => <Chair key={i} state={i === 8 ? "marked" : "free"} className="size-18 shrink-0" />)}

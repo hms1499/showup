@@ -15,7 +15,7 @@ const STEPS: { scene: Scene; title: string; text: string }[] = [
   {
     scene: "ticket",
     title: "A guest puts down $5 and gets spot 19.",
-    text: "If plans change, the guest can give the spot up until a day before the start, and the $5 goes back.",
+    text: "The $5 is testnet USDC, which the guest first sends from their wallet to their ShowUp account. If plans change, the guest can give the spot up until a day before the start, and the $5 goes back.",
   },
   {
     scene: "door",
@@ -25,7 +25,7 @@ const STEPS: { scene: Scene; title: string; text: string }[] = [
   {
     scene: "after",
     title: "Two chairs stayed empty.",
-    text: "A day after the end, anyone can close the event. Those two deposits then go to its fund, never to you.",
+    text: "A day after the end, anyone can close the event. Those two deposits then go to its fund.",
   },
 ];
 
@@ -63,7 +63,7 @@ export function HomeStory() {
   }, []);
 
   return (
-    <section ref={story} data-story className="page pb-10 lg:grid lg:grid-cols-[minmax(0,1fr)_26.5rem] lg:gap-x-12 lg:pb-16">
+    <section ref={story} data-story className="page pb-10 lg:[--room:calc(min(26.5rem,66svh)+4.5rem)] lg:grid lg:grid-cols-[minmax(0,1fr)_26.5rem] lg:gap-x-12 lg:pb-16">
       <div data-part className="flex flex-col items-start gap-5 pt-7 pb-8 lg:min-h-[calc(100svh-8rem)] lg:justify-center lg:py-0">
         <h1 className="text-display">
           <span className="inline-block">Guests put down $5.</span> <span className="inline-block">They get it back</span>{" "}
@@ -74,7 +74,8 @@ export function HomeStory() {
         <p className="text-sm text-soft">Test money only. Nothing here costs real dollars.</p>
       </div>
 
-      <div ref={room} className={`${fits ? "" : "max-lg:static"} sticky top-0 z-1 -mx-5 bg-white px-5 pt-3 pb-3 lg:top-6 lg:mt-5 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mx-0 lg:self-start lg:p-0`}>
+      {/* On a computer the room and its amounts, `--room` tall, stand in the middle of the window from the start. */}
+      <div ref={room} className={`${fits ? "" : "max-lg:static"} sticky top-0 z-1 -mx-5 bg-white px-5 pt-3 pb-3 lg:top-[max(1.5rem,(100svh-var(--room))/2)] lg:mt-[max(1.25rem,(100svh-var(--room))/2-4rem)] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mx-0 lg:self-start lg:p-0`}>
         <div className="rounded-card bg-floor">
           <MovingRoom
             title="Open mic"
@@ -88,7 +89,7 @@ export function HomeStory() {
 
       <ol className="lg:col-start-1">
         {STEPS.map(({ scene: own, title, text }) => (
-          <li key={own} data-part data-scene={own} className="flex min-h-[46svh] flex-col justify-center gap-2 lg:min-h-[58svh]">
+          <li key={own} data-part data-scene={own} className="flex min-h-[46svh] flex-col justify-center gap-2 lg:min-h-[44svh]">
             <h2 className={`text-section transition-colors duration-300 ${step === own ? "" : "text-soft"}`}>{title}</h2>
             <p className="max-w-prose text-soft">{text}</p>
           </li>

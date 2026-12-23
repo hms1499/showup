@@ -155,7 +155,9 @@ When large text or a high zoom would make the room cover the steps on a small sc
 
 Without JavaScript the room shows the evening itself, and every step can be read. Nothing else on the page moves.
 
-`HomeViews` draws three phone screens from the app's own parts. They are pictures: inert, and hidden from screen readers, with a caption each. The demo is offered once, at the end of the page, and in the footer.
+On a computer the room stands in the middle of the window from the start, level with the headline.
+
+`HomeViews` draws three phone screens from the app's own parts, with the story's event and spot 19. They are pictures: inert, and hidden from screen readers, with a caption each. The demo is offered once, at the end of the page with a soft "Create event" beside it, and in the footer.
 
 ## Layout
 

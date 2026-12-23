@@ -109,3 +109,14 @@ test("the story doesn't promise more than a guest gets", async ({ page }) => {
   await expect(page.getByText("Guests need no app and no card")).toHaveCount(0);
   await expect(page.getByText("Guests need no seed phrase and pay no fees, and their screen lock is the whole account.")).toBeVisible();
 });
+
+test("the three screens show whole, and the keyboard stops there only when they scroll", async ({ page }) => {
+  await page.goto("/");
+  const list = page.getByRole("list", { name: "Three screens of ShowUp" });
+  for (const width of [320, 390, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    await expect(list, `at ${width}`).toHaveJSProperty("tabIndex", width < 1024 ? 0 : -1);
+    const hidden = await list.locator("[inert]").evaluateAll((screens) => screens.map((el) => el.scrollHeight - el.clientHeight));
+    expect(hidden, `at ${width}`).toEqual([0, 0, 0]);
+  }
+});
