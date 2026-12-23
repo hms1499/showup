@@ -2,8 +2,8 @@
 name: ShowUp
 description: An event is a room seen from above. Chairs fill in, then people sit down.
 colors:
-  ink: "#161c18"
-  ink-raised: "#303a34"
+  ink: "#131b2b"
+  ink-raised: "#263349"
   soft: "#5a6367"
   line: "#e2e5e6"
   canvas: "#f6f7f7"

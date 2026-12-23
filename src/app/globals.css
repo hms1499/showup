@@ -8,8 +8,8 @@
 @theme {
   --color-*: initial;
   --color-white: #ffffff;
-  --color-ink: #161c18; /* text, links, focus, the main button */
-  --color-ink-raised: #303a34; /* a hovered main button */
+  --color-ink: #131b2b; /* text, links, focus, the main button */
+  --color-ink-raised: #263349; /* a hovered main button */
   --color-soft: #5a6367; /* secondary text */
   --color-line: #e2e5e6; /* dividers, card edges, disabled buttons */
   --color-canvas: #f6f7f7; /* behind cards */
@@ -113,7 +113,7 @@
     appearance: none;
     padding-right: 2.75rem !important;
     /* lucide's chevron-down, in ink */
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23161c18' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23131b2b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
       no-repeat right 0.875rem center / 1.25rem;
     text-overflow: ellipsis;
   }

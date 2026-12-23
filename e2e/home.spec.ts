@@ -94,14 +94,14 @@ test("the header stays and the footer is dark on the home page only", async ({ p
   await page.goto("/");
   await toEnd();
   await expect(page.getByRole("banner")).toBeInViewport({ ratio: 1 });
-  await expect(footer).toHaveCSS("background-color", "rgb(22, 28, 24)");
+  await expect(footer).toHaveCSS("background-color", "rgb(19, 27, 43)");
   await footer.getByRole("link", { name: "Create event" }).click();
   await expect(page.getByLabel("Event name")).toBeVisible();
   await expect(footer).toHaveCSS("background-color", "rgb(255, 255, 255)");
   await toEnd();
   await expect(page.getByRole("banner")).not.toBeInViewport();
   await page.goBack();
-  await expect(footer).toHaveCSS("background-color", "rgb(22, 28, 24)");
+  await expect(footer).toHaveCSS("background-color", "rgb(19, 27, 43)");
 });
 
 test("the row of chairs and the name in the footer stay inside the page's edges", async ({ page }) => {

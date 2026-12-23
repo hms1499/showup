@@ -395,7 +395,7 @@ test("send USDC from a ShowUp account to a wallet", async ({ person, makeEvent }
   const amount = card.getByRole("textbox", { name: "Amount in USDC" });
   const send = card.getByRole("button", { name: "Send to my wallet" });
   // "Create event" is the page's one solid button.
-  await expect(send).not.toHaveCSS("background-color", "rgb(22, 28, 24)");
+  await expect(send).not.toHaveCSS("background-color", "rgb(19, 27, 43)");
 
   await to.fill(await accountOf(page));
   await send.click();

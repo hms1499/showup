@@ -34,7 +34,7 @@ export async function saveTicketImage(ticket: {
   pen.font = `600 124px ${font}`;
   pen.fillText(String(ticket.spot), 220, 255, 190);
   pen.textAlign = "left";
-  pen.fillStyle = "#161c18";
+  pen.fillStyle = "#131b2b";
   pen.font = `650 84px ${font}`;
   pen.fillText(`Spot ${ticket.spot}`, 430, 190, 570);
   pen.font = `600 48px ${font}`;
