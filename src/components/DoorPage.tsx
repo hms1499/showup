@@ -15,6 +15,7 @@ import { describe, graceEnds } from "@/lib/event-view";
 import { formatDollars } from "@/lib/money";
 import { ageLabel, formatWhen } from "@/lib/time";
 import { useAccount } from "./Account";
+import { Copied, useCopy } from "./Copied";
 import { Dead, EventLoading, EventMissing, EventOffline } from "./EventStates";
 import { useFollow, useQuestion } from "./focus";
 import { GuestList } from "./GuestList";
@@ -197,7 +198,7 @@ function Desk({
   // Before the doors open there is nothing to scan, only guests to see.
   const [screen, setScreen] = useState<"camera" | "list">(view.canCheckIn ? "camera" : "list");
   const [camera, setCamera] = useState<"unset" | "on" | "blocked">("unset");
-  const [copied, setCopied] = useState(false);
+  const { copied, copy } = useCopy();
   const list = useRef<HTMLElement>(null);
   const result = useRef<HTMLDivElement>(null);
 
@@ -403,15 +404,16 @@ function Desk({
             look="soft"
             size="medium"
             icon={copied ? Check : UserPlus}
-            onClick={() =>
-              navigator.clipboard.writeText(doorLink(location.origin, instance, id, doorKey))
-                .then(() => setCopied(true), () => setCopied(false))
-            }
+            onClick={() => void copy(doorLink(location.origin, instance, id, doorKey))}
           >
             Copy a door link for a helper
           </Button>
           <p role="status" className="text-sm text-soft">
-            {copied ? "Copied. Whoever has this link can check guests in, so send it only to people helping you." : ""}
+            <Copied
+              copied={copied}
+              text={copied === false ? doorLink(location.origin, instance, id, doorKey) : ""}
+              done="Copied. Whoever has this link can check guests in, so send it only to people helping you."
+            />
           </p>
           {organizer && view.canCheckIn && <ReplaceLink {...{ instance, id, refresh, follow }} waiting={returning > 0} />}
         </div>

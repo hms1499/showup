@@ -1,20 +1,21 @@
 "use client";
 
 import { Check, Copy } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { formatDollars } from "@/lib/money";
+import { Copied, useCopy } from "./Copied";
 import { QrCode } from "./QrCode";
 import { Button, Field } from "./ui";
 import { UsdcOnStellar } from "./Usdc";
 
 export function CopyAddress({ address }: { address: string }) {
-  const [copied, setCopied] = useState(false);
+  const { copied, copy } = useCopy();
   return (
     <>
-      <Button look="soft" size="medium" icon={copied ? Check : Copy} onClick={() => navigator.clipboard.writeText(address).then(() => setCopied(true), () => {})}>
+      <Button look="soft" size="medium" icon={copied ? Check : Copy} onClick={() => void copy(address)}>
         Copy address
       </Button>
-      <span role="status" className="self-center text-sm text-soft empty:sr-only">{copied ? "Copied." : ""}</span>
+      <span role="status" className="self-center text-sm text-soft empty:sr-only"><Copied copied={copied} text={address} /></span>
     </>
   );
 }

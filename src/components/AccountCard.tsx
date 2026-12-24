@@ -26,12 +26,15 @@ export function AccountCard({ address }: { address: string }) {
   const [hash, setHash] = useState<string>();
   const shown = amount ?? (balance ? formatDollars(balance) : "");
 
-  async function send() {
+  async function send(form: HTMLFormElement) {
     if (balance === undefined || action.busy) return;
     const where = checkDestination(to, address);
     const much = checkAmount(shown, balance);
     setErrors({ to: "problem" in where ? where.problem : undefined, amount: "problem" in much ? much.problem : undefined });
-    if (!("address" in where) || !("units" in much)) return;
+    if (!("address" in where) || !("units" in much)) {
+      form.querySelector<HTMLElement>(`[name="${"address" in where ? "amount" : "to"}"]`)?.focus();
+      return;
+    }
     setHash(undefined);
     const sent = await action.start(
       async () => setHash((await sendUsdc(address, where.address, much.units)).hash),
@@ -62,12 +65,12 @@ export function AccountCard({ address }: { address: string }) {
       </div>
       {balance === 0n && <p className="text-soft">Nothing to send yet.</p>}
       {!!balance && sending && (
-        <form className="grid gap-4 border-t border-line pt-4 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]" onSubmit={(e) => { e.preventDefault(); void send(); }}>
+        <form className="grid gap-4 border-t border-line pt-4 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]" onSubmit={(e) => { e.preventDefault(); void send(e.currentTarget); }}>
           <Field label="Send to" error={errors.to}>
-            {(control) => <input {...control} value={to} onChange={(e) => setTo(e.target.value)} placeholder="G… or C…" autoComplete="off" spellCheck={false} />}
+            {(control) => <input {...control} name="to" value={to} onChange={(e) => setTo(e.target.value)} placeholder="G… or C…" autoComplete="off" spellCheck={false} />}
           </Field>
           <Field label="Amount in USDC" error={errors.amount}>
-            {(control) => <input {...control} value={shown} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" autoComplete="off" />}
+            {(control) => <input {...control} name="amount" value={shown} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" autoComplete="off" />}
           </Field>
           <Button type="submit" look="soft" size="medium" className="justify-self-start" busy={action.busy}>
             {action.busy ? "Sending" : "Send to my wallet"}

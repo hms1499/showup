@@ -11,6 +11,7 @@ import { returningLabel } from "@/lib/door";
 import { type describe, graceEnds } from "@/lib/event-view";
 import { formatDollars } from "@/lib/money";
 import { formatWhen } from "@/lib/time";
+import { Copied, useCopy } from "./Copied";
 import { useFollow, useQuestion } from "./focus";
 import { QrCode } from "./QrCode";
 import { Button, ButtonLink, CARD, Failure, Field, Notice } from "./ui";
@@ -31,7 +32,7 @@ export function OrganizerPanel({
   const { asking, question, opener, ask, keep } = useQuestion();
   const follow = useFollow("your-event", event.cancelled);
   const [returning, setReturning] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const { copied, copy } = useCopy();
   // false on the server and during hydration, so the markup matches
   const canShare = useSyncExternalStore(() => () => {}, () => typeof navigator.share === "function", () => false);
   const { capacity, deposit, starts_at, timezone } = event.input;
@@ -67,11 +68,11 @@ export function OrganizerPanel({
   }
 
   const share = view.phase === "open" && (
-    <Field key="share" label="Link for your guests" hint={<span role="status">{copied ? "Copied." : ""}</span>}>
+    <Field key="share" label="Link for your guests" hint={<span role="status"><Copied copied={copied} text={link} /></span>}>
       {(control) => (
         <div className="flex gap-2">
           <input {...control} readOnly value={link} className={`${control.className} truncate text-soft`} onFocus={(e) => e.target.select()} />
-          <Button look={view.canCheckIn ? "soft" : "main"} size="medium" icon={copied ? Check : Copy} onClick={() => navigator.clipboard.writeText(link).then(() => setCopied(true), () => {})}>
+          <Button look={view.canCheckIn ? "soft" : "main"} size="medium" icon={copied ? Check : Copy} onClick={() => void copy(link)}>
             Copy
           </Button>
           {canShare && (
