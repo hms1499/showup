@@ -12,6 +12,7 @@
 <p align="center">
   <a href="https://goshowup.vercel.app">Live app</a> ·
   <a href="https://goshowup.vercel.app/demo">Try the demo</a> ·
+  <a href="https://www.youtube.com/watch?v=44u4F6AN6eI">Watch the video</a> ·
   <a href="https://stellar.expert/explorer/testnet/contract/CC2DALQS3EE7DBJGBFPYZ3JFIW3SWY3SYQ5BZHSSCPWM67R2B3WNH6WE">Contract</a> ·
   <a href="#where-a-deposit-can-go">Deposit rules</a> ·
   <a href="#security-model">Security model</a> ·

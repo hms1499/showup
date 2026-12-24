@@ -10,7 +10,7 @@ The text to paste into the form, kept here so it can be checked against the code
 
 **Live demo:** https://goshowup.vercel.app/demo
 
-**Video:** none. The live demo walks through everything.
+**Video:** https://www.youtube.com/watch?v=44u4F6AN6eI (76 seconds)
 
 ## Description
 
