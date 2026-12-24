@@ -7,7 +7,7 @@ export type Scene = (typeof SCENES)[number];
 export const SPOTS = 25;
 
 /** The same evening in a wide hall: three curved rows facing the stage. Only the home page draws it. */
-const CENTER = { x: 572, y: -900 };
+const CENTER = { x: 572, y: -926 };
 const ROWS = [
   { r: 1042, seats: 7, step: 112 },
   { r: 1136, seats: 8, step: 112 },
@@ -17,7 +17,7 @@ const ROWS = [
 const round = (n: number) => Math.round(n * 10) / 10;
 export const WIDE_ROOM: { width: number; height: number; places: Place[]; furniture: Furniture[] } = {
   width: 1144,
-  height: 408,
+  height: 352,
   furniture: [{ kind: "round", ...CENTER, r: 962 }],
   places: ROWS.flatMap(({ r, seats, step }) =>
     Array.from({ length: seats }, (_, i) => {

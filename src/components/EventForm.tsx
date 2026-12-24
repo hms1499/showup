@@ -7,7 +7,7 @@ import type { Config, EventInput } from "@/bindings/showup/types";
 import { saveDoorKey } from "@/lib/client/door-store";
 import { showup } from "@/lib/client/showup";
 import { createDoorKey, type DoorKey } from "@/lib/door";
-import { type FormErrors, type FormValues, hoursLater, spotsFrom, validateEvent, zoneOrder } from "@/lib/event-form";
+import { type FormErrors, type FormValues, depositFrom, hoursLater, spotsFrom, validateEvent, zoneOrder } from "@/lib/event-form";
 import { formatDollars } from "@/lib/money";
 import { formatWhen, nextRoundHour, zoneLabel } from "@/lib/time";
 import { useAccount } from "./Account";
@@ -48,7 +48,7 @@ export function EventForm() {
   const toReview = useFollow("review", stage);
   const toForm = useFollow("new-event", stage);
   const form = useRef<HTMLFormElement>(null);
-  // The page is kept when someone looks elsewhere, so each link may only set the spots once.
+  // The page is kept when someone looks elsewhere, so each link may only set the spots and the deposit once.
   const linkUsed = useRef<string>(null);
   // One key per form, so a second try can tell whether the first one worked.
   const door = useRef<DoorKey>(null);
@@ -67,8 +67,9 @@ export function EventForm() {
       });
       if (linkUsed.current === location.search) return;
       linkUsed.current = location.search;
-      const capacity = spotsFrom(new URLSearchParams(location.search).get("spots"));
-      setValues((now) => ({ ...now, capacity }));
+      const asked = new URLSearchParams(location.search);
+      const capacity = spotsFrom(asked.get("spots"));
+      setValues((now) => ({ ...now, capacity, deposit: depositFrom(asked.get("deposit")) }));
       setShown((now) => ({ ...now, capacity: Number(capacity) }));
       // A review left open would still show, and create, the spots from before.
       setReview(undefined);

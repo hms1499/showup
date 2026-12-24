@@ -29,6 +29,8 @@ test("pages anyone can open", async ({ page }) => {
     ["/e/nope/1", "We can’t find this event"],
   ];
   await page.setViewportSize({ width: 1280, height: 860 });
+  // The home page's sections wait to scroll into view. This way all of it is there to be judged.
+  await page.emulateMedia({ reducedMotion: "reduce" });
   for (const [path, text] of pages) {
     await page.goto(path);
     await expect(page.getByText(text).filter({ visible: true }).first()).toBeVisible();

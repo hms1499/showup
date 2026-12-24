@@ -3,6 +3,10 @@
 /* The header and footer on the home page. `HomeMark` stands before them, outside the pages Next keeps hidden. */
 @custom-variant home (&:is([data-home] ~ *, [data-home] ~ * *));
 
+/* What `Enter` plays once: before it is on screen, and from then on. */
+@custom-variant wait (&:is([data-motion="wait"] *));
+@custom-variant go (&:is([data-motion="go"] *));
+
 /* "The room": chairs seen from above. They fill in when a spot is taken, and a
    person sits down on arrival. Around them everything is white, grey and ink. DESIGN.md explains the rules; /design shows every part. */
 @theme {
@@ -48,6 +52,33 @@
   --animate-sit: sit 300ms var(--ease-out) backwards;
   --animate-issue: issue 500ms var(--ease-out);
 
+
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      translate: 0 20px;
+    }
+  }
+  @keyframes seat {
+    from {
+      opacity: 0;
+      scale: 0.5;
+    }
+  }
+  @keyframes scan {
+    from {
+      top: 12%;
+      opacity: 1;
+    }
+    90% {
+      opacity: 1;
+    }
+    to {
+      top: 84%;
+      opacity: 0;
+    }
+  }
+
   @keyframes sit {
     from {
       opacity: 0;
@@ -64,6 +95,14 @@
       clip-path: inset(-8px);
     }
   }
+}
+
+/* `--wait` holds one back until what comes before it is done. Inline, so it is read where it is used. */
+@theme inline {
+  --animate-arrive: arrive 600ms var(--ease-out) var(--wait, 0ms) backwards;
+  --animate-seat: seat 350ms var(--ease-out) var(--wait, 0ms) backwards;
+  --animate-scan: scan 1100ms ease-in-out var(--wait, 0ms) backwards;
+  --animate-ticket: issue 700ms var(--ease-out) var(--wait, 0ms) backwards;
 }
 
 @layer theme {
@@ -158,6 +197,34 @@
   }
   &[open]::details-content {
     block-size: auto;
+  }
+}
+
+/* A room whose chairs appear one after the other, and new ones too when it grows. */
+@utility chairs-appear {
+  & [data-seat] {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: seat 350ms var(--ease-out) backwards;
+    animation-delay: calc(sibling-index() * 9ms);
+  }
+}
+[data-motion="wait"] :is([data-seat], .animate-sit) {
+  animation: none;
+  opacity: 0;
+}
+
+/* The header that stays gets an edge once the page moves under it. */
+@supports (animation-timeline: scroll()) {
+  html:has([data-home]) header {
+    animation: edge linear both;
+    animation-timeline: scroll();
+    animation-range: 0 60px;
+  }
+  @keyframes edge {
+    to {
+      box-shadow: 0 1px 0 var(--color-line);
+    }
   }
 }
 

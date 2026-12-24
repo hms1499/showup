@@ -1,10 +1,10 @@
-import { Fingerprint, List, ScanLine } from "lucide-react";
-import type { ReactNode } from "react";
+import { CalendarDays, Fingerprint, List, MapPin, ScanLine } from "lucide-react";
+import type { CSSProperties, ReactNode } from "react";
 import { Logo } from "./Logo";
 import { QrCode } from "./QrCode";
 import { Chair, Room, type SeatState } from "./Room";
 import { SideScroll } from "./SideScroll";
-import { Button, CARD, CHOICE, CHOICE_BAR } from "./ui";
+import { Button, CARD, CHOICE, CHOICE_BAR, Fact } from "./ui";
 
 // The same event as in the story above: spot 19 of 25.
 const seat = (spot: number): SeatState => (spot < 19 ? "taken" : spot === 19 ? "marked" : "free");
@@ -18,12 +18,16 @@ export function HomeViews() {
       aria-label="Three screens of ShowUp"
       className="-mx-5 flex snap-x snap-mandatory gap-5 overflow-x-auto px-5 pb-2 lg:mx-0 lg:grid lg:grid-cols-3 lg:gap-8 lg:overflow-visible lg:px-0"
     >
-      <View title="Your guest saves a spot" text="The deposit, and how to get it back, in plain sight.">
+      <View turn={0} title="Your guest saves a spot" text="The deposit, and how to get it back, in plain sight.">
         <p className="text-section font-bold tracking-tight">Open mic</p>
         <div className="flex items-center gap-4">
           <div className="w-24 shrink-0">{room(seat)}</div>
           <p className="font-semibold">7 of 25 spots left</p>
         </div>
+        <ul className="flex flex-col gap-2">
+          <Fact icon={CalendarDays}>Thu, Jan 14, 7:00 PM</Fact>
+          <Fact icon={MapPin}>The Print Room</Fact>
+        </ul>
         <div className={`${CARD} flex flex-col gap-3 p-5!`}>
           <div className="flex items-center gap-3">
             <Chair state="marked" number={19} className="size-12 rounded-control bg-floor" />
@@ -33,8 +37,9 @@ export function HomeViews() {
           <Button icon={Fingerprint} className="w-full">Save my spot, $5</Button>
         </div>
       </View>
-      <View title="They get a ticket" text="It opens again from the same link.">
-        <div className="overflow-hidden rounded-card bg-white ring-1 ring-line">
+      <View turn={1} title="They get a ticket" text="It opens again from the same link.">
+        <p className="text-section font-bold tracking-tight">Open mic</p>
+        <div className="overflow-hidden rounded-card bg-white ring-1 ring-line go:animate-ticket [--wait:700ms]">
           <div className="flex items-center gap-3 border-b-2 border-dashed border-chair/40 bg-floor p-4">
             <Chair state="marked" number={19} className="size-16 shrink-0" />
             <p className="text-card font-bold tracking-tight">Spot 19 is yours</p>
@@ -42,11 +47,18 @@ export function HomeViews() {
           <div className="mx-auto w-40 pt-3"><QrCode text="An example ticket from ShowUp" label="" /></div>
           <p className="p-4 text-center">Show this at the door and get your $5 back.</p>
         </div>
+        <ul className="flex flex-col gap-2">
+          <Fact icon={CalendarDays}>Thu, Jan 14, 7:00 PM</Fact>
+          <Fact icon={MapPin}>The Print Room</Fact>
+        </ul>
       </View>
-      <View title="You check them in" text="From your phone. Helpers can check people in too.">
+      <View turn={2} title="You check them in" text="From your phone. Helpers can check people in too.">
         <p className="text-card font-bold tracking-tight">Open mic</p>
-        <div className="grid min-h-0 flex-1 place-items-center rounded-card bg-ink text-white"><ScanLine className="size-20" strokeWidth={1} /></div>
-        <div className="flex items-center gap-3 rounded-control bg-ink p-3 text-white">
+        <div className="relative grid min-h-0 flex-1 place-items-center rounded-card bg-ink text-white">
+          <ScanLine className="size-20" strokeWidth={1} />
+          <span className="absolute inset-x-6 top-1/2 h-0.5 rounded-full bg-floor opacity-0 go:animate-scan [--wait:700ms]" />
+        </div>
+        <div className="flex items-center gap-3 rounded-control bg-ink p-3 text-white go:animate-arrive [--wait:1700ms]">
           <div className="shrink-0 rounded-control bg-floor p-1"><Chair state="here" number={19} className="size-12" /></div>
           <p className="font-bold">Spot 19 is here<span className="block font-semibold">$5 returned</span></p>
         </div>
@@ -60,16 +72,16 @@ export function HomeViews() {
   );
 }
 
-function View({ title, text, children }: { title: string; text: string; children: ReactNode }) {
+function View({ turn, title, text, children }: { turn: number; title: string; text: string; children: ReactNode }) {
   return (
-    <li className="w-[min(19rem,80vw)] shrink-0 snap-center lg:w-auto">
+    <li style={{ "--wait": `${turn * 140}ms` } as CSSProperties} className="w-[min(19rem,80vw)] shrink-0 wait:opacity-0 go:animate-arrive snap-center lg:w-auto">
       {/* A picture: nothing in it can be pressed or is read out. */}
-      <div inert aria-hidden className="flex h-120 flex-col max-[22rem]:h-130 gap-4 overflow-hidden rounded-[2rem] border-[6px] border-white bg-canvas p-4 ring-1 ring-ink/15 select-none">
+      <div inert aria-hidden className="flex h-150 max-w-80 max-[22rem]:h-155 mx-auto flex-col gap-4 overflow-hidden rounded-[2.75rem] border-[9px] border-ink bg-canvas px-4 py-5 select-none">
         <Logo />
         {children}
       </div>
-      <h3 className="mt-5 text-card">{title}</h3>
-      <p className="mt-1 text-soft">{text}</p>
+      <h3 className="mt-6 text-center text-card">{title}</h3>
+      <p className="mx-auto mt-1 max-w-72 text-center text-soft">{text}</p>
     </li>
   );
 }

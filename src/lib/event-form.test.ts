@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hoursLater, spotsFrom, type FormValues, validateEvent, zoneOrder } from "./event-form";
+import { depositFrom, hoursLater, spotsFrom, type FormValues, validateEvent, zoneOrder } from "./event-form";
 
 const NOW = Date.parse("2027-01-10T12:00Z") / 1000;
 const limits = { min_deposit: 10_000_000n, max_deposit: 200_000_000n };
@@ -69,6 +69,15 @@ describe("spotsFrom", () => {
   });
   it.each(["0", "201", "999", "abc", "7.5", "-5", "", " ", null])("falls back to 30 for %j", (value) => {
     expect(spotsFrom(value)).toBe("30");
+  });
+});
+
+describe("depositFrom", () => {
+  it.each(["1", "10", "20"])("takes %s from a link", (value) => {
+    expect(depositFrom(value)).toBe(value);
+  });
+  it.each(["0", "21", "2.5", "-5", "05", "abc", "", null])("falls back to 5 for %j", (value) => {
+    expect(depositFrom(value)).toBe("5");
   });
 });
 

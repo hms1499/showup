@@ -151,7 +151,7 @@ export function MovingRoom({
         const yours = state === "marked" || state === "arrived";
         const layer = (on: boolean) => ({
           className: `transition-[opacity,translate] duration-300 ease-out ${on ? "" : "opacity-0"}`,
-          style: { transitionDelay: `${((i * 11) % places.length) * 12}ms` },
+          style: { transitionDelay: `${((i * 11) % places.length) * 28}ms` },
         });
         return (
           <g key={spot} data-seat={state} style={at(place)}>

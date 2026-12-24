@@ -138,7 +138,7 @@ Six sizes, and no others. Each class sets its own size for a phone and a compute
 
 | Class | Phone | From 1024 px | For |
 |---|---|---|---|
-| `text-display` | 38 px | 62 to 74 px, with the window | The home page's headline and its three counts |
+| `text-display` | 38 px | 62 to 74 px, with the window | The home page's headline |
 | `text-page` | 34 px | 44 px | A page's title, and the home page's sections |
 | `text-section` | 28 px | 30 px | The title at the door and on a page that only says something, and the one number a card is about |
 | `text-card` | 22 px | 22 px | What a card is about |
@@ -149,17 +149,21 @@ Nothing is smaller, except numbers drawn on chairs. The name in the home page's 
 
 ## Home
 
-One headline in the middle, one button, and right below them one room of 25 spots that tells the story of an evening. Four steps stand under the room, and pressing one shows it in the chairs and in the four amounts at the room's foot ("Held", "Back to guests", "To the fund", "To you"). `lib/home-story.ts` holds who sits where and what is held at each step, and a test checks that the amounts add up. "To you" is always $0.
+One headline in the middle, one button, and right below them one room of 25 spots that tells the story of an evening. Four steps stand under the room, and pressing one shows it in the chairs and in the four amounts at the room's foot ("Held", "Back to guests", "To the fund", "To you"). `lib/home-story.ts` holds who sits where and what is held at each step, and a test checks that the amounts add up. "To you" is always $0. On a laptop, 1440 by 900 px, the headline, the room, the amounts and the first line of each step are on screen together.
 
 From 768 px the room is a wide hall, `WIDE_ROOM`, which only this page draws. Below that it is the square room an event would get. Below 1024 px the steps pass by sideways right under the room, so a pressed step and what it changes are on screen together.
 
-The room starts empty and fills once, in about three seconds, up to the step at the door. Touching a step ends that, and it doesn't play again when someone comes back. Without JavaScript the room stays empty and every step can be read. Nothing else on the page moves.
+The room starts empty and fills once, in about four seconds, up to the step at the door. The amounts count along with the chairs, in whole deposits, so they always add up (`useCount`). Touching a step ends that, and it doesn't play again when someone comes back. Without JavaScript the room stays empty and every step can be read.
 
-The header stays at the top on this page only, unless the window is under 480 px tall. The footer is ink on this page only, and ends in "ShowUp" as wide as the page. The variant `home:` styles both, from a mark (`HomeMark`) that is in the document only on this page.
+Further down, each section plays once when it scrolls into view, inside `Enter`, with the styles `wait:` and `go:` (owner, 2026-12-24). What moves shows what happens: chairs fill the room, a ticket comes out, a scan is followed by "Spot 19 is here", $5 lands with whoever gets it, a guest sits down on the red chair. Headings and running text don't move there, nothing repeats, and without JavaScript or with reduced motion everything is simply there.
 
-Every section has its own layout, on white, canvas, the room's blue or ink in turn. "Five ways a deposit ends" counts them by who gets the money: the guest, the fund, you. The row of chairs above the footer shows whole chairs and stays inside the page's edges, like everything else (owner, 2026-12-23).
+"People sign up for free events, then don't come." says why a deposit, and lets the reader pick spots and a deposit. The room and the amount follow, and the soft button takes both along: `/new?spots=60&deposit=10`.
 
-`HomeViews` draws three phone screens from the app's own parts, with the story's event and spot 19. They are pictures: inert, and hidden from screen readers, with a caption each. The demo is offered once, at the end of the page with a soft "Create event" beside it, and in the footer.
+The header stays at the top on this page only, with a line under it once the page has scrolled, unless the window is under 480 px tall. The footer is ink on this page only, and ends in "ShowUp" as wide as the page. The variant `home:` styles both, from a mark (`HomeMark`) that is in the document only on this page.
+
+Every section has its own layout, on white, canvas, the room's blue or ink in turn. "Five ways a deposit ends" is a table on ink with a column for the guest, the fund and you. Yours is $0 all the way down, and each row opens the $5 transaction that did it. The row of chairs above the footer shows whole chairs and stays inside the page's edges, like everything else (owner, 2026-12-23).
+
+`HomeViews` draws three phone screens from the app's own parts, with the story's event and spot 19, each in a phone's ink frame. They are pictures: inert, and hidden from screen readers, with a caption each. The demo is offered once, at the end of the page with a soft "Create event" beside it, and in the footer.
 
 ## Layout
 
@@ -195,7 +199,8 @@ Controls have 12 px corners, cards and rooms 20 px. Cards are white on canvas wi
 - **Organizer card:** until check-in opens the link for guests comes first, with "Copy" as the solid button, and check-in after a line. Once it opens, "Check people in" is first and solid. The organizer's own spot waits in a fold, "Save a spot for yourself", which is open in a demo.
 - **USDC:** `UsdcOnStellar` in `Usdc.tsx` names the money and the network with their marks, wherever someone brings USDC, pays with it or holds it. `AddUsdc` goes in the order people do it: get USDC, send it to this address, then the button.
 - **Icons:** Lucide, 20 px, always beside words. The only others are the marks of USDC and Stellar: USDC in Circle's blue, Stellar in ink.
-- **Motion:** on the home page chairs fade from one step's state to the next, one after the other: once by themselves as the page opens, then when a step is pressed. Chairs glide when their number changes, at the door a guest sits down when scanned, and a ticket comes out below its stub in 500 ms once a guest saves a spot. The account dialog fades in, and what is pressed gives a little: a button or a card shrinks, a row in a list turns grey. Everything else is 150 to 300 ms and only when something changes. With reduced motion everything is in place at once.
+- **Logo:** a red chair and "ShowUp", always together where there is room. It is drawn for small sizes, with an even gap and a heavier back than the chairs in a room. `Logo.tsx`, `icon.svg` and `apple-icon.png` (white on red, for a phone's home screen) share one drawing: change them together.
+- **Motion:** on the home page chairs fade from one step's state to the next, one after the other: once by themselves as the page opens, then when a step is pressed. "Home" says what else plays there. Chairs glide when their number changes, at the door a guest sits down when scanned, and a ticket comes out below its stub in 500 ms once a guest saves a spot. The account dialog fades in, and what is pressed gives a little: a button or a card shrinks, a row in a list turns grey. Everything else is 150 to 300 ms and only when something changes. With reduced motion everything is in place at once.
 
 ## Do's and Don'ts
 

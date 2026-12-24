@@ -121,6 +121,17 @@ test("the row of chairs and the name in the footer stay inside the page's edges"
   }
 });
 
+test("the spots and the deposit picked on the home page carry over", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("group", { name: "Spots" }).getByRole("button", { name: "60" }).click();
+  await page.getByRole("group", { name: "Deposit" }).getByRole("button", { name: "$10" }).click();
+  await expect(page.getByRole("img", { name: "A full room with 60 spots" }).locator("[data-seat]")).toHaveCount(60);
+  await expect(page.getByText("$600 held when the room is full").first()).toBeVisible();
+  await page.getByRole("link", { name: "Create an event with 60 spots at $10" }).click();
+  await expect(page.getByRole("textbox", { name: "Spots" })).toHaveValue("60");
+  await expect(page.getByLabel("Deposit in dollars")).toHaveValue("10");
+});
+
 test("the number of spots carries over, and the room follows the number once it is typed", async ({ page }) => {
   await page.goto("/new?spots=70");
   await expect(page.getByRole("textbox", { name: "Spots" })).toHaveValue("70");

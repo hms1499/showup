@@ -30,6 +30,11 @@ export function spotsFrom(value: string | null): string {
   return String(spotsIn(value ?? "") || 30);
 }
 
+/** The deposit a link asks for, in whole dollars from 1 to 20: `/new?deposit=10`. */
+export function depositFrom(value: string | null): string {
+  return /^([1-9]|1\d|20)$/.test(value ?? "") ? value! : "5";
+}
+
 /** Three hours after a `datetime-local` value, past midnight if need be. */
 export function hoursLater(starts: string): string {
   const at = Date.parse(`${starts}Z`);
