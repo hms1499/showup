@@ -12,7 +12,7 @@ import { Logo } from "./Logo";
 import { Button, Failure } from "./ui";
 
 const ITEM =
-  "inline-flex min-h-11 items-center gap-2 rounded-control px-4 font-semibold whitespace-nowrap transition-colors hover:bg-ink/6";
+  "inline-flex min-h-11 items-center gap-2 rounded-control px-4 font-semibold whitespace-nowrap transition-[background-color,scale] duration-150 active:scale-98 hover:bg-ink/6";
 
 export function Header() {
   const { me, signOut } = useAccount();

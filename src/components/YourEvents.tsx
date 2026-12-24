@@ -213,7 +213,7 @@ function Row({ found, now, withDay = false }: { found: Listed; now: number; /** 
     <li>
       <Link
         href={`/e/${instance}/${id}`}
-        className="flex items-center gap-4 rounded-card bg-white p-4 ring-1 ring-line transition-shadow duration-150 hover:ring-ink"
+        className="flex items-center gap-4 rounded-card bg-white p-4 ring-1 ring-line transition-[box-shadow,scale] duration-150 active:scale-98 hover:ring-ink"
       >
         <span className="min-w-0 flex-1">
           <span className="block text-card [overflow-wrap:anywhere] font-bold tracking-tight">{title}</span>
@@ -240,7 +240,7 @@ function PastRow({ found }: { found: Listed }) {
   const { month, day } = dayOf(Number(event.input.starts_at), event.input.timezone);
   return (
     <li>
-      <Link href={`/e/${instance}/${id}`} className="grid min-h-14 grid-cols-[3.5rem_minmax(0,1fr)] gap-x-3 px-4 py-3 transition-colors -outline-offset-3 hover:bg-canvas md:grid-cols-[3.5rem_minmax(0,1fr)_auto]">
+      <Link href={`/e/${instance}/${id}`} className="grid min-h-14 grid-cols-[3.5rem_minmax(0,1fr)] gap-x-3 px-4 py-3 transition-colors -outline-offset-3 hover:bg-canvas active:bg-canvas md:grid-cols-[3.5rem_minmax(0,1fr)_auto]">
         <span className="text-soft tabular-nums">{day} {month}</span>
         <span className="truncate font-semibold">{event.input.title}</span>
         <span className="text-sm text-soft max-md:col-start-2 md:text-right">

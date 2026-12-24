@@ -63,7 +63,7 @@ export function AccountDialog({ dialog, ...entry }: Props & { dialog: RefObject<
     <dialog
       ref={dialog}
       aria-labelledby="account-dialog-title"
-      className={`${CARD} m-auto w-[min(25rem,calc(100%-2.5rem))] text-ink backdrop:bg-ink/50`}
+      className={`${CARD} m-auto w-[min(25rem,calc(100%-2.5rem))] text-ink transition-[opacity,translate] duration-200 ease-out starting:open:translate-y-2 starting:open:opacity-0 backdrop:bg-ink/50 backdrop:transition-opacity backdrop:duration-200 starting:open:backdrop:opacity-0`}
       // Only the backdrop is the dialog itself: everything inside fills it.
       onClick={(event) => event.target === event.currentTarget && event.currentTarget.close()}
     >

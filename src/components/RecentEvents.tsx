@@ -20,7 +20,7 @@ export function RecentEvents({ except, card = false }: { except?: ReadonlySet<st
         {events.map(({ instance, id, title }) => (
           <li key={`${instance}${id}`}>
             <Link
-              className="-mx-3 flex min-h-12 items-center justify-between gap-3 rounded-control px-3 font-semibold transition-colors hover:bg-canvas"
+              className="-mx-3 flex min-h-12 items-center justify-between gap-3 rounded-control px-3 font-semibold transition-colors hover:bg-canvas active:bg-canvas"
               href={`/e/${instance}/${id}`}
             >
               <span className="truncate">{title}</span>

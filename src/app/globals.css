@@ -164,7 +164,8 @@
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,
-  ::after {
+  ::after,
+  ::backdrop {
     transition-duration: 0.01ms !important;
     transition-delay: 0s !important;
     animation: none !important;
