@@ -91,7 +91,7 @@ You need a browser with passkeys, such as Chrome, Safari or Edge.
 
 A deposit is $1 to $20 in Circle's testnet USDC, and the demo needs $5. It takes a few minutes, once:
 
-1. Install a Stellar wallet such as Freighter, switch it to Test Net, and fund it with Friendbot.
+1. Install a Stellar wallet such as Varial (formerly Freighter), switch it to Test Net, and fund it with Friendbot.
 2. Add USDC to the wallet, issuer `GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5`.
 3. On https://faucet.circle.com choose USDC and Stellar Testnet, and send 20 USDC to your wallet's G address. The faucet can't send to a ShowUp address directly.
 4. In ShowUp, create your account ("Sign in", then "Create an account", or "Save my spot" on an event), then send USDC from your wallet to the ShowUp address it shows. The page sees it within seconds.
@@ -203,7 +203,7 @@ Whoever holds the door link can check guests in, including ones who aren't there
 - **A ticket isn't proof of identity.** A friend can show an absent guest's ticket, and that guest gets the deposit back. Nobody can take another guest's deposit this way.
 - **Signing in on a new device** relies on a public passkey directory that was unreliable on testnet in December 2026. It works while the directory marks its answers incomplete, but not while it is down. "Open on my phone" works without it, and so does the saved ticket image.
 - **Several events created in the same second** compete for the next number. The relay tries up to four times, and then asks the person to try again.
-- **Circle's faucet can't send to a ShowUp address.** A ShowUp account is a contract, and the faucet says "Tokens sent" but nothing arrives. Fund a wallet first and send it on. We checked sending to a ShowUp address with Freighter only. The faucet gives 20 USDC per address every 2 hours.
+- **Circle's faucet can't send to a ShowUp address.** A ShowUp account is a contract, and the faucet says "Tokens sent" but nothing arrives. Fund a wallet first and send it on. We checked sending to a ShowUp address with Varial (formerly Freighter) only. The faucet gives 20 USDC per address every 2 hours.
 - **Nothing here is audited**, neither the contracts nor the passkey SDK. Real money would need an audit, legal advice in each country and an easy way to add funds.
 
 ## What came before
