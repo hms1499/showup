@@ -309,6 +309,7 @@ test("an open event says where a deposit goes, whatever its name", async ({ page
   const event = await makeEvent({ title });
   await page.setViewportSize({ width: 390, height: 664 });
   await page.goto(event.path);
+  await page.getByText("Where a $5 deposit goes").click();
   await expect(page.getByText("You show up, you give up the spot in time, the event is cancelled, or nobody at all is checked in.")).toBeVisible();
   await expect(page.getByText("To Demo Community Fund (simulated)", { exact: true })).toBeVisible();
   await expect(page.getByText("You don’t come.")).toBeVisible();
