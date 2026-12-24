@@ -12,7 +12,7 @@ import { ButtonLink, Fold } from "@/components/ui";
 export const viewport: Viewport = { themeColor: "#ffffff" };
 
 const QUESTIONS = [
-  ["Where do guests get USDC?", "From Circle’s faucet, for free. It sends testnet USDC to their Stellar wallet, such as Freighter, and they send it on to their ShowUp account. It’s worth nothing, and the fund is simulated."],
+  ["Where do guests get USDC?", "From Circle’s faucet, for free. It sends testnet USDC to their Stellar wallet, such as Varial (formerly Freighter), and they send it on to their ShowUp account. It’s worth nothing, and the fund is simulated."],
   ["What does a guest need?", "A browser with passkeys, such as Chrome, Safari or Edge, and USDC for the deposit. There’s no seed phrase, and ShowUp pays the network fees."],
   ["What if someone came but wasn’t checked in?", "You can still check them in until 24 hours after the event ends. After that the deposit goes to the fund, and there’s no dispute process."],
   ["Can I change an event later?", "No. Once it’s created, nothing about it can be changed, so guests keep the terms they agreed to. If you cancel it, every deposit still held goes back to its guest."],

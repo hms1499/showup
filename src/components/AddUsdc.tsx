@@ -70,7 +70,7 @@ export function AddUsdc({ address, needed, balance, takeFocus = false, onFocused
           <a className="font-semibold text-ink underline underline-offset-4" href="https://faucet.circle.com" target="_blank" rel="noreferrer">
             Circle’s faucet
           </a>{" "}
-          into your Stellar wallet, such as Freighter. Choose Stellar Testnet. The faucet can’t send to a ShowUp address directly.
+          into your Stellar wallet, such as Varial (formerly Freighter). Choose Stellar Testnet. The faucet can’t send to a ShowUp address directly.
         </li>
         <li>
           Send the USDC from your wallet to this address.
