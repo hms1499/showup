@@ -213,7 +213,7 @@ function Row({ found, now, withDay = false }: { found: Listed; now: number; /** 
     <li>
       <Link
         href={`/e/${instance}/${id}`}
-        className="flex items-center gap-4 rounded-card bg-white p-4 ring-1 ring-line transition-[box-shadow,scale] duration-150 active:scale-98 hover:ring-ink"
+        className="flex items-center gap-4 rounded-card bg-white p-4 ring-1 ring-line transition-[box-shadow,scale] duration-150 active:scale-98 hover:shadow-lg hover:shadow-ink/15 hover:ring-ink"
       >
         <span className="min-w-0 flex-1">
           <span className="block text-card [overflow-wrap:anywhere] font-bold tracking-tight">{title}</span>

@@ -169,7 +169,7 @@ Pages are 1,144 px wide, 20 px from the screen's edges on a phone and 24 px from
 
 At the door a computer shows the camera, the last result, the count and the room on the left, and the guest list on the right. A phone shows one card after the other, with a bar at the bottom for "Scan" and "Guest list". Beside the list the count stands without the room. The bar ends with the page's content and respects the phone's safe area, so it never covers a guest's button.
 
-Controls have 12 px corners, cards and rooms 20 px. Cards are white on canvas with a 1 px line, never sit inside cards, and nothing casts a shadow.
+Controls have 12 px corners, cards and rooms 20 px. Cards are white on canvas with a 1 px line, and never sit inside cards. Only a card that is a link as a whole casts a shadow, a soft one in ink, and only under the pointer: the events in "Your events" (owner, 2026-12-24). Nothing else does.
 
 ## Components
 
