@@ -123,7 +123,7 @@ export function OrganizerPanel({
         {[
           ["Spots taken", `${guests.length} of ${capacity}`],
           ["Arrived", String(event.checked_in)],
-          ["Held", formatDollars(deposit * BigInt(event.held))],
+          ["In contract", formatDollars(deposit * BigInt(event.held))],
         ].map(([name, value]) => (
           <div key={name} className="flex flex-col-reverse justify-end">
             <dt className="text-sm text-soft">{name}</dt>

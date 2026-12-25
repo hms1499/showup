@@ -2,8 +2,9 @@
 
 import { CalendarPlus, MapPin } from "lucide-react";
 import { type ReactNode, Suspense, use, useEffect, useSyncExternalStore } from "react";
+import type { Fund } from "@/bindings/showup/types";
 import { rememberEvent } from "@/lib/client/recent";
-import type { Instance } from "@/lib/config";
+import { contractIdFor, type Instance } from "@/lib/config";
 import { describe, linkTo, type Phase } from "@/lib/event-view";
 import { decodeTicket } from "@/lib/ticket";
 import { formatDollars } from "@/lib/money";
@@ -13,6 +14,7 @@ import { CloseEvent } from "./CloseEvent";
 import { DemoGuide } from "./DemoGuide";
 import { EVENT_GRID, type EventCard, EventLoading, EventMissing, EventOffline } from "./EventStates";
 import { OrganizerPanel } from "./OrganizerPanel";
+import { Proof } from "./Proof";
 import { ReservePanel } from "./ReservePanel";
 import { Room, RoomKey, type SeatState } from "./Room";
 import { toIcs, icsFileName } from "@/lib/calendar";
@@ -30,11 +32,14 @@ export function EventPage({ instance, id, card }: Props & { card: Card }) {
   // It also wins over another account signed in there: whoever sent it wants to see that ticket.
   const viewer = carried?.attendee ?? me ?? undefined;
   const { data, offline, refresh } = useEvent(instance, id, viewer);
-  const title = data?.event.input.title;
+  const { title, place, timezone, starts_at, ends_at } = data?.event.input ?? {};
+  const startsAt = Number(starts_at);
+  const endsAt = Number(ends_at);
 
+  // Plain values, so a new look at the ledger doesn't bring back a list that signing out has cleared.
   useEffect(() => {
-    if (title) rememberEvent({ instance, id, title });
-  }, [instance, id, title]);
+    if (title) rememberEvent({ instance, id, title, place, timezone, startsAt, endsAt });
+  }, [instance, id, title, place, timezone, startsAt, endsAt]);
 
   if (data === null) return <EventMissing />;
   if (!data && offline) return <EventOffline retry={refresh} />;
@@ -71,7 +76,7 @@ function Loaded({
   const next = view.canReserve ? firstFree(capacity, seats) : undefined;
   const marked = view.spot === "held" ? mine?.spot : next;
   const stateOf = (spot: number): SeatState =>
-    spot === marked ? "marked" : spot === mine?.spot && mine.status.tag === "CheckedIn" ? "arrived" : seats.get(spot) === "CheckedIn" ? "here" : seats.has(spot) ? "taken" : "free";
+    spot === marked ? "marked" : event.cancelled ? "free" : spot === mine?.spot && mine.status.tag === "CheckedIn" ? "arrived" : seats.get(spot) === "CheckedIn" ? "here" : seats.has(spot) ? "taken" : "free";
 
   const open = view.phase === "open";
   const big = Boolean(mine) || view.isOrganizer || !view.canReserve;
@@ -79,11 +84,16 @@ function Loaded({
     ? "Nobody is expected"
     : open
       ? `${view.spotsLeft} of ${capacity} spots left`
-      : `${event.checked_in} of ${guests.length} guests arrived`;
+      : guests.length === 0
+        ? "Nobody saved a spot"
+        : `${event.checked_in} of ${guests.length} guests arrived`;
   const key: [SeatState, string][] = [["taken", open ? "Taken" : "Not here"], ["free", "Free"]];
   if (marked) key.unshift(["marked", view.spot === "held" ? "Your spot" : "Next spot"]);
   if (event.checked_in > 0) key.push(["here", "Arrived"]);
   if (mine?.status.tag === "CheckedIn") key.unshift(["arrived", "You, checked in"]);
+  // While spots can be saved the key explains what will come. Afterwards, only what is there.
+  const drawn = new Set(Array.from({ length: capacity }, (_, i) => stateOf(i + 1)));
+  const shownKey = key.filter(([state]) => open || drawn.has(state));
 
   const [tone, state] =
     open && view.spotsLeft === 0 ? (["info", "Full"] as const) : (STATES[event.cancelled ? "cancelled" : view.phase]);
@@ -166,14 +176,21 @@ function Loaded({
                 {calendar}
               </div>
             )}
-            <div className={`mt-2 ${big ? "" : "max-md:hidden"}`}><RoomKey items={key} /></div>
+            <div className={`mt-2 ${big ? "" : "max-md:hidden"}`}><RoomKey items={shownKey} /></div>
           </div>
         </section>
         <div className="flex min-w-0 flex-col gap-4 md:col-start-2 md:row-start-2 lg:gap-7">
           {/* At the door the ticket is what counts, and before a spot is saved the button is. The keys let them move up without starting over. On a phone the cards go first so the Save button fits; from md up the facts lead (md:order-first), so the screen order differs from the DOM order. Before a spot is saved a phone has them beside the room instead. A held spot keeps its ticket first, so the code is on screen at the door. */}
           {view.spot === "held" || view.canReserve ? [...cards, facts] : [facts, ...cards]}
-          {(open || view.phase === "started" || view.phase === "closing") && mine?.status.tag !== "CheckedIn" && (
-            <Outcomes fold={view.canReserve && !view.isOrganizer} money={formatDollars(event.input.deposit)} fund={config.funds[event.input.fund]?.name ?? "the event’s fund"} />
+          {/* Once it has started, only for someone whose deposit can still go either way. */}
+          {(open || (view.spot === "held" && (view.phase === "started" || view.phase === "closing"))) && mine?.status.tag !== "CheckedIn" && (
+            <Outcomes
+              fold={view.canReserve && !view.isOrganizer}
+              money={formatDollars(event.input.deposit)}
+              fund={config.funds[event.input.fund]}
+              contract={contractIdFor(instance)}
+              others={view.isOrganizer && view.spot !== "held"}
+            />
           )}
         </div>
       </div>
@@ -182,21 +199,41 @@ function Loaded({
 }
 
 /** Every way a guest's deposit can go. Folded where the card that saves a spot has just said the main two. */
-function Outcomes({ money, fund, fold }: { money: string; fund: string; fold: boolean }) {
-  const rows = [
-    ["Back to you", "You show up, you give up the spot in time, the event is cancelled, or nobody at all is checked in."],
-    [`To ${fund}`, "You don’t come."],
-  ];
+function Outcomes({ money, fund, contract, fold, others }: {
+  money: string;
+  fund: Fund | undefined;
+  contract: string;
+  fold: boolean;
+  /** For an organizer, who reads about their guests' deposits. */
+  others: boolean;
+}) {
+  const to = `To ${fund?.name ?? "the event’s fund"}`;
+  const rows = others
+    ? [
+        ["Back to the guest", "They show up, they give up the spot in time, the event is cancelled, or nobody at all is checked in."],
+        [to, "They don’t come."],
+      ]
+    : [
+        ["Back to you", "You show up, you give up the spot in time, the event is cancelled, or nobody at all is checked in."],
+        [to, "You don’t come."],
+      ];
   const title = `Where a ${money} deposit goes`;
   const list = (
-    <dl className="border-t border-line">
-      {rows.map(([where, when]) => (
-        <div key={where} className="grid gap-x-5 gap-y-0.5 border-b border-line py-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-          <dt className="font-semibold">{where}</dt>
-          <dd className="text-soft">{when}</dd>
-        </div>
-      ))}
-    </dl>
+    <>
+      <dl className="border-t border-line">
+        {rows.map(([where, when]) => (
+          <div key={where} className="grid gap-x-5 gap-y-0.5 border-b border-line py-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+            <dt className="font-semibold">{where}</dt>
+            <dd className="text-soft">{when}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="mt-3 text-sm text-soft">A contract holds the deposit. It has no admin, and nobody can change its rules.</p>
+      <p className="flex flex-wrap gap-x-5">
+        <Proof address={contract}>The contract</Proof>
+        {fund && <Proof address={fund.address}>The fund</Proof>}
+      </p>
+    </>
   );
   if (fold) return <Fold title={title}>{list}</Fold>;
   return (

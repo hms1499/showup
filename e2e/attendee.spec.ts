@@ -10,7 +10,7 @@ test("save a spot, keep the ticket after a reload, give it up", async ({ person,
     "Put down $5 to save your spot. Show up and get it back. If you don’t come, it goes to Demo Community Fund (simulated).",
   )).toBeVisible();
   await expect(page.getByText("The deposit is paid in testnet USDC from your ShowUp account.")).toBeVisible();
-  await expect(page.getByText("Your phone asks twice: once to create your account, then to put down $5.")).toBeVisible();
+  await expect(page.getByText("Your device asks twice: once to create your account, then to put down $5.")).toBeVisible();
 
   await page.getByRole("button", { name: "Save my spot, $5" }).click();
   await topUp(page);
@@ -21,6 +21,8 @@ test("save a spot, keep the ticket after a reload, give it up", async ({ person,
 
   await page.reload();
   await expect(page.getByRole("img", { name: "Ticket code for spot 1" })).toBeVisible();
+  // The transaction is forgotten by now, so the record is this account's own, not everybody's.
+  await expect(page.getByRole("main").getByRole("link", { name: /^Public record on stellar\.expert/ })).toHaveAttribute("href", new RegExp(`/contract/${await accountOf(page)}$`));
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Save ticket image" }).click();
   expect((await download).suggestedFilename()).toBe("showup-spot-1.png");
@@ -232,9 +234,15 @@ test("a guest finds their spot under Your events, and has one way to a refund", 
   const [{ page }, event] = await Promise.all([person(), makeEvent({ title: "Rust meetup" })]);
   await saveSpot(page, event.path);
   await scriptedGuest(event);
-  // As on another device: nothing here remembers the link.
-  await page.evaluate(() => localStorage.clear());
+  // As on another device: nothing here remembers the link, only one that was looked at.
+  await page.evaluate((id) => {
+    localStorage.clear();
+    localStorage.setItem("showup:recent", JSON.stringify([{ instance: "fast", id, title: "Only looked at" }]));
+  }, deployments.finishedDemo);
   await page.goto("/events");
+  await page.getByRole("button", { name: "Viewed 1" }).click();
+  await expect(page.getByRole("list", { name: "Events you looked at" }).getByRole("link")).toHaveText(/Only looked at/);
+  await page.getByRole("button", { name: /^Upcoming/ }).click();
   const row = page.getByRole("list", { name: "Upcoming events" }).getByRole("link", { name: /Rust meetup/ });
   await expect(row).toContainText("Spot 1. $5 deposit held");
   await cancelEvent(event);
@@ -292,6 +300,8 @@ test("someone who signed out finds their spot, and doesn't pay for a second one"
   await saveSpot(page, event.path);
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page.getByText("3 of 4 spots left")).toBeVisible();
+  // Someone else may use this computer next.
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("showup:recent"))).toBeNull();
   await page.getByRole("button", { name: /^Save my spot/ }).click();
   await expect(page.getByRole("heading", { name: "Spot 1 is yours" })).toBeVisible();
   await expect(page.getByText("3 of 4 spots left")).toBeVisible();
@@ -341,7 +351,7 @@ test("links that lead nowhere say so", async ({ page }) => {
 });
 
 test("a new account waits for USDC before saving a spot", async ({ person, makeEvent }) => {
-  const [{ page }, event] = await Promise.all([person(), makeEvent()]);
+  const [{ page, context }, event] = await Promise.all([person(), makeEvent()]);
   await page.goto(event.path);
   const save = page.getByRole("button", { name: /^Save my spot/ });
   await save.click();
@@ -352,12 +362,19 @@ test("a new account waits for USDC before saving a spot", async ({ person, makeE
   await expect(page.getByRole("status").filter({ hasText: "This needs $5. Your account has $0." })).toHaveCount(1);
   await expect(save).toBeDisabled();
   const me = await accountOf(page);
-  await expect(page.getByRole("textbox", { name: "Your ShowUp address" })).toHaveValue(me);
+  const own = page.getByRole("textbox", { name: "Your ShowUp address" });
+  await expect(own).toHaveValue(me);
+  expect(await own.evaluate((el) => el.scrollHeight - el.clientHeight), "the whole address shows").toBeLessThanOrEqual(0);
+  // A wallet can't hold USDC before it knows who issues it.
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.getByRole("button", { name: "Copy issuer" }).click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(usdc.issuer);
   await fundAccount(me, 30_000_000n);
   await expect(page.getByRole("status").filter({ hasText: "This needs $5. Your account has $3." })).toHaveCount(1, { timeout: 30_000 });
   await expect(save).toBeDisabled();
   await fundAccount(me, 20_000_000n);
   await expect(save).toBeEnabled({ timeout: 30_000 });
+  await expect(page.getByText("Your ShowUp account has $5.")).toBeVisible();
   await save.click();
   await expect(page.getByText("$5 deposit held")).toBeVisible();
 });
@@ -403,6 +420,9 @@ test("send USDC from a ShowUp account to a wallet", async ({ person, makeEvent }
   await to.fill(await accountOf(page));
   await send.click();
   await expect(card.getByText("That’s this account’s own address.")).toBeVisible();
+  await to.fill(usdc.contract);
+  await send.click();
+  await expect(card.getByText("USDC sent there is lost.")).toBeVisible();
 
   await to.fill((await newKey()).publicKey());
   await amount.fill("2.50");
@@ -413,6 +433,7 @@ test("send USDC from a ShowUp account to a wallet", async ({ person, makeEvent }
 
   const wallet = await withUsdc(10_000_000n);
   await to.fill(wallet.publicKey());
+  await expect(card.getByText(`Goes to ${wallet.publicKey().slice(0, 6)}…${wallet.publicKey().slice(-6)}.`)).toBeVisible();
   await send.click();
   await expect(card.getByText("Sent. It’s in your wallet in a few seconds.")).toBeVisible({ timeout: 60_000 });
   await expect(card.getByText("Balance: $2.50")).toBeVisible({ timeout: 30_000 });

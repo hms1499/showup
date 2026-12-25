@@ -31,6 +31,12 @@ it("reads a destination", () => {
   }
 });
 
+it("refuses an address nothing comes back from", () => {
+  const lost = { problem: "That address is USDC’s or ShowUp’s own, not a wallet. USDC sent there is lost." };
+  expect(checkDestination(ISSUER, G, [ISSUER, C])).toEqual(lost);
+  expect(checkDestination(` ${C} `, G, [ISSUER, C])).toEqual(lost);
+});
+
 it("reads an amount", () => {
   expect(checkAmount("5", 50_000_000n)).toEqual({ units: 50_000_000n });
   expect(checkAmount("$2.50", 50_000_000n)).toEqual({ units: 25_000_000n });

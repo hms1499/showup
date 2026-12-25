@@ -1,11 +1,12 @@
 import { beforeEach, expect, it, vi } from "vitest";
-import { recentEvents, rememberEvent } from "./recent";
+import { forgetRecent, recentEvents, rememberEvent } from "./recent";
 
 beforeEach(() => {
   const saved = new Map<string, string>();
   vi.stubGlobal("localStorage", {
     getItem: (k: string) => saved.get(k) ?? null,
     setItem: (k: string, v: string) => void saved.set(k, v),
+    removeItem: (k: string) => void saved.delete(k),
   });
 });
 
@@ -19,10 +20,17 @@ it("keeps the newest ten, once each", () => {
   expect(recentEvents()[0].title).toBe("New name");
 });
 
+it("forgets everything", () => {
+  rememberEvent(entry(1));
+  forgetRecent();
+  expect(recentEvents()).toEqual([]);
+});
+
 it("starts over when storage is damaged or blocked", () => {
   localStorage.setItem("showup:recent", "{");
   expect(recentEvents()).toEqual([]);
-  vi.stubGlobal("localStorage", { getItem() { throw new Error("blocked"); }, setItem() { throw new Error("blocked"); } });
+  vi.stubGlobal("localStorage", { getItem() { throw new Error("blocked"); }, setItem() { throw new Error("blocked"); }, removeItem() { throw new Error("blocked"); } });
   expect(recentEvents()).toEqual([]);
   expect(() => rememberEvent(entry(1))).not.toThrow();
+  expect(forgetRecent).not.toThrow();
 });

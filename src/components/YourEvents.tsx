@@ -1,11 +1,12 @@
 "use client";
 
-import { CloudOff, RotateCw } from "lucide-react";
+import { ArrowDown, CloudOff, RotateCw } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import type { Config } from "@/bindings/showup/types";
 import { readYourEvents, type YourEvent } from "@/lib/client/organized";
+import type { RecentEvent } from "@/lib/client/recent";
 import { showup } from "@/lib/client/showup";
 import type { describe } from "@/lib/event-view";
 import { formatDollars } from "@/lib/money";
@@ -16,43 +17,53 @@ import { AccountCard } from "./AccountCard";
 import { AccountEntry } from "./AccountEntry";
 import { STATES } from "./EventPage";
 import { useFollow } from "./focus";
-import { RecentEvents } from "./RecentEvents";
 import { Chair, Room } from "./Room";
-import { Button, ButtonLink, CARD, Chip, CHOICE, CHOICE_BAR } from "./ui";
+import { Button, ButtonLink, CARD, Chip, CHOICE, CHOICE_BAR, TEXT_ACTION } from "./ui";
+import { useBalance } from "./useBalance";
 import { useNow } from "./useEvent";
+import { useViewed, ViewedEvents } from "./ViewedEvents";
 
 export function YourEvents() {
   const { me } = useAccount();
+  const balance = useBalance(me);
+  const viewed = useViewed(me);
   // Here, because the card with the button is gone once signed in.
   const follow = useFollow("your-events-result", me);
   return (
-    <>
     <div className="page pt-2 pb-12 lg:pt-5">
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
         <h1 className="text-page">Your events</h1>
         {me && <ButtonLink href="/new" size="medium">Create event</ButtonLink>}
       </div>
+      {/* The account comes after the events, so what it holds shows up here too. */}
+      {me && (
+        <a href="#your-account" className={`${TEXT_ACTION} mt-1`}>
+          Your ShowUp account: {balance === undefined ? "…" : formatDollars(balance)}
+          <ArrowDown aria-hidden className="size-4" />
+        </a>
+      )}
       <div id="your-events-result" tabIndex={-1} className="mt-6 outline-none">
         {me === undefined ? (
           <Skeleton />
         ) : me === null ? (
-          <SignedOut follow={follow} />
+          <div className={viewed.length > 0 ? "grid items-start gap-x-10 gap-y-8 lg:grid-cols-[24rem_minmax(0,1fr)]" : ""}>
+            <SignedOut follow={follow} />
+            {viewed.length > 0 && <ViewedEvents events={viewed} signedIn={false} />}
+          </div>
         ) : (
           <>
-            <Rows key={me} me={me} />
-            <AccountCard address={me} />
+            <Rows key={me} me={me} viewed={viewed} />
+            <AccountCard address={me} balance={balance} />
           </>
         )}
       </div>
     </div>
-    {me === null && <RecentEvents />}
-    </>
   );
 }
 
 function SignedOut({ follow }: { follow: ReturnType<typeof useFollow> }) {
   return (
-    <div className={`${CARD} mx-auto flex max-w-sm flex-col items-center gap-4 text-center`}>
+    <div className={`${CARD} mx-auto flex w-full max-w-sm flex-col items-center gap-4 text-center`}>
       <Chair state="free" className="size-24 rounded-card bg-floor" />
       <p>Sign in to see your spots and the events you’ve created.</p>
       <AccountEntry follow={follow} />
@@ -70,7 +81,7 @@ function Skeleton() {
 
 const PAGE = 10;
 
-function Rows({ me }: { me: string }) {
+function Rows({ me, viewed }: { me: string; /** Everything this browser has opened. */ viewed: RecentEvent[] }) {
   const [attempt, setAttempt] = useState(0);
   const [read, setRead] = useState<{ events: YourEvent[]; configs?: Record<string, Config>; state: "loading" | "done" | "offline" }>({
     events: [],
@@ -107,10 +118,13 @@ function Rows({ me }: { me: string }) {
   };
   const { events, configs, state } = read;
   const now = useNow();
-  const [tab, setTab] = useState<"upcoming" | "past">("upcoming");
+  const [tab, setTab] = useState<"upcoming" | "past" | "viewed">("upcoming");
   const [shown, setShown] = useState(PAGE);
   const pastList = useRef<HTMLDivElement>(null);
   const { needs, upcoming, past } = arrange(configs ? events : [], me, configs ?? {}, now);
+  const yours = new Set(events.map(keyOf));
+  // Until every event is read, one of theirs could look like one they only opened.
+  const others = state === "loading" ? undefined : viewed.filter((event) => !yours.has(keyOf(event)));
   const startOf = ({ event }: Listed) => [Number(event.input.starts_at), event.input.timezone] as const;
 
   /** The button may go away, so the keyboard moves to the first event it brought. */
@@ -131,10 +145,10 @@ function Rows({ me }: { me: string }) {
       )}
       {configs && events.length > 0 && (
         <div className="mb-8">
-          <div role="group" aria-label="Which events" className={`${CHOICE_BAR} mb-6 sm:max-w-sm`}>
-            {([["upcoming", "Upcoming", upcoming], ["past", "Past", past]] as const).map(([own, name, list]) => (
+          <div role="group" aria-label="Which events" className={`${CHOICE_BAR} mb-6 sm:max-w-md`}>
+            {([["upcoming", "Upcoming", upcoming], ["past", "Past", past], ["viewed", "Viewed", others]] as const).map(([own, name, list]) => (
               <button key={own} type="button" className={CHOICE} aria-pressed={tab === own} onClick={() => setTab(own)}>
-                {name} <span className="font-normal text-soft tabular-nums">{list.length}</span>
+                {name} <span className="font-normal text-soft tabular-nums">{list?.length}</span>
               </button>
             ))}
           </div>
@@ -152,6 +166,10 @@ function Rows({ me }: { me: string }) {
                 ))}
               </ul>
             </>
+          ) : tab === "viewed" ? (
+            others && (others.length > 0
+              ? <ViewedEvents events={others} signedIn />
+              : <p className="text-soft">You haven’t opened anyone else’s event in this browser.</p>)
           ) : (
             <div ref={pastList} className="flex flex-col gap-6">
               {past.length === 0 && state !== "loading" && <p className="text-soft">No past events yet.</p>}
@@ -168,7 +186,6 @@ function Rows({ me }: { me: string }) {
           )}
         </div>
       )}
-      {state !== "loading" && (tab === "past" || events.length === 0) && <RecentEvents card except={new Set(events.map(keyOf))} />}
       {state === "loading" && events.length === 0 && <Skeleton />}
       {state === "done" && events.length === 0 && (
         <p className="mb-8 text-soft">You haven’t saved a spot or created an event with this account.</p>
@@ -182,11 +199,13 @@ function Rows({ me }: { me: string }) {
           <Button look="soft" size="medium" icon={RotateCw} onClick={retry}>Try again</Button>
         </div>
       )}
+      {/* Without events of their own there are no tabs, so it stands by itself. */}
+      {events.length === 0 && others && others.length > 0 && <div className="mb-8"><ViewedEvents events={others} signedIn /></div>}
     </>
   );
 }
 
-const keyOf = ({ instance, id }: YourEvent) => `${instance}${id}`;
+const keyOf = ({ instance, id }: Pick<YourEvent, "instance" | "id">) => `${instance}${id}`;
 
 /** A line for each part this person has in it: they can be both. */
 function partsOf({ event, taken, mine, view }: Listed): [string, string][] {

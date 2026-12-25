@@ -4,6 +4,11 @@ export interface RecentEvent {
   instance: Instance;
   id: number;
   title: string;
+  /** None of these in lists saved before 25 December 2026. */
+  place?: string;
+  timezone?: string;
+  startsAt?: number;
+  endsAt?: number;
 }
 
 const KEY = "showup:recent";
@@ -14,6 +19,15 @@ export function recentEvents(): RecentEvent[] {
     return JSON.parse(localStorage.getItem(KEY) ?? "[]");
   } catch {
     return [];
+  }
+}
+
+/** Someone who signs out may be leaving a computer that others use. */
+export function forgetRecent(): void {
+  try {
+    localStorage.removeItem(KEY);
+  } catch {
+    // Blocked storage holds nothing to forget.
   }
 }
 

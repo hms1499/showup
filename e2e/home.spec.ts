@@ -142,12 +142,24 @@ test("the number of spots carries over, and the room follows the number once it 
   await expect(page.getByRole("img", { name: "A room with 12 spots" })).toBeVisible();
 });
 
-test("a long name in the list of opened events doesn't widen the page", async ({ page }) => {
+test("events someone looked at are under Your events, not on the home page", async ({ page }) => {
   const title = "Founders’ breakfast in Kreuzberg with everybody from last year’s meetup";
-  await page.addInitScript((title) => localStorage.setItem("showup:recent", JSON.stringify([{ instance: "fast", id: 71, title }])), title);
+  const at = (iso: string) => Date.parse(iso) / 1000;
+  await page.addInitScript((list) => localStorage.setItem("showup:recent", JSON.stringify(list)), [
+    { instance: "live", id: 7, title: "Rust meetup", place: "Online", timezone: "UTC", startsAt: at("2026-12-01T18:00Z"), endsAt: at("2026-12-01T21:00Z") },
+    { instance: "live", id: 8, title, place: "https://meet.example.com/" + "x".repeat(90), timezone: "UTC", startsAt: at("2099-01-20T18:00Z"), endsAt: at("2099-01-20T21:00Z") },
+    // As saved by the app before it kept the date.
+    { instance: "fast", id: 71, title: "Demo night" },
+  ]);
   await page.setViewportSize({ width: 390, height: 664 });
   await page.goto("/");
-  await expect(page.getByRole("link", { name: title })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.getByRole("link", { name: title })).toHaveCount(0);
+  await page.goto("/events");
+  const rows = page.getByRole("list", { name: "Events you looked at" }).getByRole("link");
+  // What is over comes last.
+  await expect(rows).toHaveText([/^20 Jan.*18:00 UTC/, /^Demo night.*Demo$/, /^1 Dec.*Rust meetup.*Over$/]);
+  await expect(rows.first()).toHaveAttribute("href", "/e/live/8");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
 

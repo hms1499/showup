@@ -4,7 +4,6 @@ import { Enter } from "@/components/Enter";
 import { HomePlan } from "@/components/HomePlan";
 import { HomeStory } from "@/components/HomeStory";
 import { HomeViews } from "@/components/HomeViews";
-import { RecentEvents } from "@/components/RecentEvents";
 import { Chair } from "@/components/Room";
 import { ButtonLink, Fold } from "@/components/ui";
 
@@ -25,7 +24,6 @@ export default function Home() {
     // White reaches up behind the header, which is 4rem tall.
     <main className="-mt-16 flex-1 bg-white pt-16">
       <HomeStory />
-      <RecentEvents />
 
       <section className="border-t border-line">
         <div className="page py-14 lg:py-24"><HomePlan /></div>

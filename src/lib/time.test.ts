@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { dayLabel, dayOf, monthLabel, formatHere, formatWhen, nextRoundHour, zonedToUnix, zoneLabel, ageLabel } from "./time";
+import { dayLabel, dayOf, monthLabel, eveningAhead, formatDeadline, formatHere, formatWhen, zonedToUnix, zoneLabel, ageLabel } from "./time";
 
 const utc = (iso: string) => Date.parse(iso) / 1000;
 const machineZone = process.env.TZ;
@@ -76,17 +76,24 @@ it("words how old a door result is, silent while it is fresh", () => {
   expect(ageLabel(120_000)).toBe("2 min ago");
 });
 
-describe("nextRoundHour", () => {
-  it("rounds up to the hour after, so many days ahead", () => {
-    expect(nextRoundHour(Date.UTC(2026, 11, 21, 10, 20), "UTC", 7)).toBe("2026-12-28T11:00");
+describe("eveningAhead", () => {
+  it("is six in the evening, whatever the time is now", () => {
+    expect(eveningAhead(Date.UTC(2026, 11, 21, 2, 20), "UTC", 7)).toBe("2026-12-28T18:00");
+    expect(eveningAhead(Date.UTC(2026, 11, 21, 23, 5), "UTC", 7)).toBe("2026-12-28T18:00");
   });
-  it("reads the clock of the zone, even half an hour off", () => {
-    // 10:20 UTC is 15:50 in Kolkata.
-    expect(nextRoundHour(Date.UTC(2026, 11, 21, 10, 20), "Asia/Kolkata", 7)).toBe("2026-12-28T16:00");
+  it("counts days on the calendar of the zone", () => {
+    // Already the 22nd in Ho Chi Minh City.
+    expect(eveningAhead(Date.UTC(2026, 11, 21, 23, 5), "Asia/Ho_Chi_Minh", 7)).toBe("2026-12-29T18:00");
   });
-  it("crosses midnight", () => {
-    expect(nextRoundHour(Date.UTC(2026, 11, 21, 23, 5), "UTC", 7)).toBe("2026-12-29T00:00");
-  });
+});
+
+it("adds your own clock to a deadline only when it differs", () => {
+  const by = (here: string) => formatDeadline(utc("2026-12-19T18:00Z"), "UTC", here, "en-GB").replace(/\s/g, " ");
+  expect(by("UTC")).toMatch(/^Sat,? 19 Dec, 18:00 UTC$/);
+  // Another name for the same clock.
+  expect(by("Africa/Abidjan")).toMatch(/^Sat,? 19 Dec, 18:00 UTC$/);
+  expect(by("Europe/Berlin")).toMatch(/^Sat,? 19 Dec, 18:00 UTC \(19:00 CET where you are\)$/);
+  expect(by("Asia/Tokyo")).toMatch(/ UTC \(Sun,? 20 Dec, 03:00 GMT\+9 where you are\)$/);
 });
 
 describe("zoneLabel", () => {

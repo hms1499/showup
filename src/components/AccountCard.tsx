@@ -3,19 +3,21 @@
 import { Send } from "lucide-react";
 import { useEffect, useState } from "react";
 import { sendUsdc } from "@/lib/client/usdc";
+import { CONFIG } from "@/lib/config";
 import { checkAmount, formatDollars } from "@/lib/money";
-import { checkDestination } from "@/lib/usdc";
+import { checkDestination, shortAddress } from "@/lib/usdc";
 import { CopyAddress } from "./AddUsdc";
 import { Proof } from "./Proof";
 import { QrCode } from "./QrCode";
 import { Button, CARD, Failure, Field, Fold, Notice } from "./ui";
 import { useAction } from "./useAction";
-import { useBalance } from "./useBalance";
 import { UsdcOnStellar } from "./Usdc";
 
+/** USDC sent to one of these never comes back. */
+const TRAPS = [CONFIG.usdc.issuer, CONFIG.usdc.contract, ...Object.values(CONFIG.showup)];
+
 /** The passkey account's USDC, and the way out of it. */
-export function AccountCard({ address }: { address: string }) {
-  const balance = useBalance(address);
+export function AccountCard({ address, balance }: { address: string; balance: bigint | undefined }) {
   const action = useAction();
   const [sending, setSending] = useState(false);
   // "Send it to your wallet" on an event leads here to do just that.
@@ -25,10 +27,10 @@ export function AccountCard({ address }: { address: string }) {
   const [errors, setErrors] = useState<{ to?: string; amount?: string }>({});
   const [hash, setHash] = useState<string>();
   const shown = amount ?? (balance ? formatDollars(balance) : "");
+  const where = checkDestination(to, address, TRAPS);
 
   async function send(form: HTMLFormElement) {
     if (balance === undefined || action.busy) return;
-    const where = checkDestination(to, address);
     const much = checkAmount(shown, balance);
     setErrors({ to: "problem" in where ? where.problem : undefined, amount: "problem" in much ? much.problem : undefined });
     if (!("address" in where) || !("units" in much)) {
@@ -53,7 +55,10 @@ export function AccountCard({ address }: { address: string }) {
           <p className="text-section font-bold tracking-tight tabular-nums">
             <span className="sr-only">Balance: </span>{balance === undefined ? "…" : formatDollars(balance)}
           </p>
-          <p className="mb-2 font-mono text-sm text-soft">{address.slice(0, 6)}…{address.slice(-6)}</p>
+          <p className="flex flex-wrap items-center gap-x-4">
+            <span className="font-mono text-sm text-soft">{shortAddress(address)}</span>
+            <Proof address={address} />
+          </p>
           <UsdcOnStellar />
         </div>
         <div className="flex flex-wrap gap-2">
@@ -66,7 +71,8 @@ export function AccountCard({ address }: { address: string }) {
       {balance === 0n && <p className="text-soft">Nothing to send yet.</p>}
       {!!balance && sending && (
         <form className="grid gap-4 border-t border-line pt-4 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]" onSubmit={(e) => { e.preventDefault(); void send(e.currentTarget); }}>
-          <Field label="Send to" error={errors.to}>
+          {/* The passkey prompt doesn’t show where it goes, so this is the place to check. */}
+          <Field label="Send to" error={errors.to} hint={"address" in where && `Goes to ${shortAddress(where.address)}. Compare both ends with your wallet.`}>
             {(control) => <input {...control} name="to" value={to} onChange={(e) => setTo(e.target.value)} placeholder="G… or C…" autoComplete="off" spellCheck={false} />}
           </Field>
           <Field label="Amount in USDC" error={errors.amount}>
@@ -81,7 +87,7 @@ export function AccountCard({ address }: { address: string }) {
         {action.busy && <Notice>Confirm with your device’s screen lock.</Notice>}
         {action.state === "done" && hash && (
           <Notice tone="good">
-            Sent. It’s in your wallet in a few seconds. <Proof instance="live" hash={hash} />
+            Sent. It’s in your wallet in a few seconds. <Proof address={address} hash={hash} />
           </Notice>
         )}
         {action.state === "failed" && <Failure>{action.message}</Failure>}

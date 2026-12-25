@@ -22,11 +22,10 @@ function offsetMs(instant: number, timeZone: string): number {
 
 const HOUR = 3_600_000;
 
-/** The first full hour `days` from now on the clocks of `timeZone`, as a `datetime-local` field holds it. */
-export function nextRoundHour(nowMs: number, timeZone: string, days: number): string {
+/** Six in the evening, `days` from now on the calendar of `timeZone`, as a `datetime-local` field holds it. */
+export function eveningAhead(nowMs: number, timeZone: string, days: number): string {
   const later = nowMs + days * 24 * HOUR;
-  const clock = later + offsetMs(later, timeZone);
-  return new Date((Math.floor(clock / HOUR) + 1) * HOUR).toISOString().slice(0, 16);
+  return `${new Date(later + offsetMs(later, timeZone)).toISOString().slice(0, 10)}T18:00`;
 }
 
 /** "Saigon (GMT+7)" for "Asia/Saigon". The offset is the one at `at`. */
@@ -63,6 +62,18 @@ export function formatHere(from: number, until: number, here: string, there: str
   const day = dayIn(from, there);
   const sameDay = dayIn(from, here) === day && dayIn(until, here) === day;
   return formatWhen(from, here, locale, until, sameDay ? {} : undefined);
+}
+
+/** Whether clocks in both zones show the same at that moment, whatever the zones are called. */
+export function sameClock(unix: number, a: string, b: string): boolean {
+  const clock = (zone: string) => formatWhen(unix, zone, "en").replace(/ [^ ]+$/, "");
+  return clock(a) === clock(b);
+}
+
+/** The last moment for something, on the event's clocks, and on those of `here` if they differ. Money depends on it. */
+export function formatDeadline(unix: number, timeZone: string, here: string, locale?: string): string {
+  const there = formatWhen(unix, timeZone, locale);
+  return sameClock(unix, here, timeZone) ? there : `${there} (${formatHere(unix, unix, here, timeZone, locale)} where you are)`;
 }
 
 /** A leaf from the event's calendar. */

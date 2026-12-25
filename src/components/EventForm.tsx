@@ -1,6 +1,6 @@
 "use client";
 
-import { Armchair, Banknote, CalendarDays, HandCoins, MapPin } from "lucide-react";
+import { Armchair, Banknote, CalendarDays, Clock, HandCoins, MapPin } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { type ComponentProps, type FormEvent, startTransition, useEffect, useRef, useState } from "react";
 import type { Config, EventInput } from "@/bindings/showup/types";
@@ -8,8 +8,9 @@ import { saveDoorKey } from "@/lib/client/door-store";
 import { showup } from "@/lib/client/showup";
 import { createDoorKey, type DoorKey } from "@/lib/door";
 import { type FormErrors, type FormValues, depositFrom, hoursLater, spotsFrom, validateEvent, zoneOrder } from "@/lib/event-form";
+import { DOORS_OPEN_EARLY_SECS } from "@/lib/event-view";
 import { formatDollars } from "@/lib/money";
-import { formatWhen, nextRoundHour, zoneLabel } from "@/lib/time";
+import { eveningAhead, formatWhen, zoneLabel } from "@/lib/time";
 import { useAccount } from "./Account";
 import { AccountChoice } from "./AccountChoice";
 import { useFollow } from "./focus";
@@ -62,7 +63,7 @@ export function EventForm() {
       setZones(zoneOrder(here, Intl.supportedValuesOf("timeZone")).map((zone) => [zone, zoneLabel(zone, at)]));
       setValues((now) => {
         const timezone = now.timezone || here;
-        const starts = now.starts || nextRoundHour(Date.now(), timezone, 7);
+        const starts = now.starts || eveningAhead(Date.now(), timezone, 7);
         return { ...now, timezone, starts, ends: now.ends || hoursLater(starts) };
       });
       if (linkUsed.current === location.search) return;
@@ -198,6 +199,17 @@ export function EventForm() {
                 <LocalTime from={Number(review.starts_at)} until={Number(review.ends_at)} timezone={review.timezone} />
               </Fact>
               <Fact icon={MapPin}>{review.place}</Fact>
+              {config && (
+                <Fact icon={Clock}>
+                  {!late && <p>Guests can give up their spot until {formatWhen(Number(review.starts_at - config.cutoff_secs), review.timezone)}.</p>}
+                  <p>
+                    Check-in is open {formatWhen(
+                      Number(review.starts_at) - DOORS_OPEN_EARLY_SECS, review.timezone, undefined,
+                      Number(review.ends_at + config.grace_secs),
+                    )}.
+                  </p>
+                </Fact>
+              )}
               <Fact icon={Armchair}>{spots(review.capacity)}</Fact>
               <Fact icon={Banknote}>{formatDollars(review.deposit)} deposit</Fact>
               <Fact icon={HandCoins}>
@@ -213,6 +225,12 @@ export function EventForm() {
                 </Button>
                 <p className="text-soft">Nothing can be changed after this.</p>
               </div>
+              <p className="text-sm text-soft">
+                {me !== undefined && (me
+                  ? "Your device asks once, to create the event. "
+                  : `Your device asks twice: once to ${returning ? "sign in" : "create your account"}, then to create the event. `)}
+                It costs you nothing, and you need no USDC.
+              </p>
               {me === null && !action.busy && (
                 <AccountChoice returning={returning} busy={action.busy} onOther={() => void create(otherWay)} />
               )}

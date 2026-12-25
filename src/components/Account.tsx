@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, type ReactNode, use, useEffect, useState } from "react";
+import { forgetRecent } from "@/lib/client/recent";
 
 // Loaded when needed, so pages that only explain things stay small.
 const passkey = () => import("@/lib/client/passkey");
@@ -46,6 +47,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
         signUp: () => enter("signUp"),
         async signOut() {
           await (await passkey()).signOut();
+          forgetRecent();
           setReturning(true);
           setMe(null);
         },

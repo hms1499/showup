@@ -2,18 +2,20 @@
 
 import { Check, Copy } from "lucide-react";
 import { useEffect, useRef } from "react";
+import { CONFIG } from "@/lib/config";
 import { formatDollars } from "@/lib/money";
+import { shortAddress } from "@/lib/usdc";
 import { Copied, useCopy } from "./Copied";
 import { QrCode } from "./QrCode";
 import { Button, Field } from "./ui";
 import { UsdcOnStellar } from "./Usdc";
 
-export function CopyAddress({ address }: { address: string }) {
+export function CopyAddress({ address, what = "address" }: { address: string; what?: "address" | "issuer" }) {
   const { copied, copy } = useCopy();
   return (
     <>
       <Button look="soft" size="medium" icon={copied ? Check : Copy} onClick={() => void copy(address)}>
-        Copy address
+        Copy {what}
       </Button>
       <span role="status" className="self-center text-sm text-soft empty:sr-only"><Copied copied={copied} text={address} /></span>
     </>
@@ -27,7 +29,15 @@ function ShowUpAddress({ address }: { address: string }) {
       <Field label="Your ShowUp address">
         {(control) => (
           <div className="flex flex-wrap items-center gap-2 *:grow">
-            <input {...control} readOnly value={address} className={`${control.className} basis-40 truncate font-mono text-sm`} onFocus={(e) => e.target.select()} />
+            {/* The whole address, because people compare both its ends with what their wallet shows. */}
+            <textarea
+              {...control}
+              readOnly
+              rows={3}
+              value={address}
+              className={`${control.className} field-sizing-content basis-40 resize-none py-3.5 font-mono text-sm break-all`}
+              onFocus={(e) => e.target.select()}
+            />
             <CopyAddress address={address} />
           </div>
         )}
@@ -66,11 +76,20 @@ export function AddUsdc({ address, needed, balance, takeFocus = false, onFocused
       <UsdcOnStellar />
       <ol className="flex list-decimal flex-col gap-4 pl-5">
         <li>
+          In your Stellar wallet, such as Varial (formerly Freighter), switch to Testnet and add USDC from this issuer. A
+          new wallet needs free test XLM from Friendbot first.
+          {/* Short and in a line of its own, so nobody takes it for the address to send to. */}
+          <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
+            <span className="font-mono text-sm">{shortAddress(CONFIG.usdc.issuer)}</span>
+            <CopyAddress address={CONFIG.usdc.issuer} what="issuer" />
+          </div>
+        </li>
+        <li>
           Get testnet USDC from{" "}
           <a className="font-semibold text-ink underline underline-offset-4" href="https://faucet.circle.com" target="_blank" rel="noreferrer">
             Circle’s faucet
           </a>{" "}
-          into your Stellar wallet, such as Varial (formerly Freighter). Choose Stellar Testnet. The faucet can’t send to a ShowUp address directly.
+          into that wallet. Choose Stellar Testnet. The faucet can’t send to a ShowUp address directly.
         </li>
         <li>
           Send the USDC from your wallet to this address.

@@ -2,7 +2,7 @@ import { ChevronDown, CircleAlert, CircleCheck, Info, LoaderCircle, type LucideI
 import Link from "next/link";
 import { type ComponentProps, type ReactNode, useId } from "react";
 import { NO_PROMPT } from "@/lib/errors";
-import { formatHere, formatWhen } from "@/lib/time";
+import { formatHere, sameClock } from "@/lib/time";
 
 const LOOKS = {
   main: "bg-ink text-white hover:bg-ink-raised",
@@ -184,7 +184,6 @@ export function Fact({ icon: Icon, children }: { icon: LucideIcon; children: Rea
 /** The same moment on this person's own clock, if that differs. */
 export function LocalTime({ from, until, timezone }: { from: number; until: number; timezone: string }) {
   const here = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  const clock = (zone: string) => formatWhen(from, zone, "en").replace(/ [^ ]+$/, "");
-  if (clock(here) === clock(timezone)) return null;
+  if (sameClock(from, here, timezone)) return null;
   return <p className="text-sm font-normal text-soft">{formatHere(from, until, here, timezone)} where you are</p>;
 }

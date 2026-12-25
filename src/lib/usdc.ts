@@ -29,12 +29,16 @@ export function buyUsdc(source: Account, issuer: string, units: bigint, networkP
     .build();
 }
 
-/** Where USDC may be sent: an account (G) or a contract (C), other than the sender. */
-export function checkDestination(text: string, own: string): { address: string } | { problem: string } {
+/** Both ends of an address, which is what people compare. */
+export const shortAddress = (address: string) => `${address.slice(0, 6)}…${address.slice(-6)}`;
+
+/** Where USDC may be sent: an account (G) or a contract (C), other than the sender. Nothing comes back out of `traps`. */
+export function checkDestination(text: string, own: string, traps: readonly string[] = []): { address: string } | { problem: string } {
   const address = text.trim();
   if (!StrKey.isValidEd25519PublicKey(address) && !StrKey.isValidContract(address)) {
     return { problem: "Enter a Stellar address that starts with G or C." };
   }
+  if (traps.includes(address)) return { problem: "That address is USDC’s or ShowUp’s own, not a wallet. USDC sent there is lost." };
   return address === own ? { problem: "That’s this account’s own address." } : { address };
 }
 

@@ -4,11 +4,11 @@ import { Fingerprint, Undo2 } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { showup } from "@/lib/client/showup";
-import type { Instance } from "@/lib/config";
+import { contractIdFor, type Instance } from "@/lib/config";
 import { cutoffAt, type describe, graceEnds } from "@/lib/event-view";
 import { formatDollars } from "@/lib/money";
 import { asksForUsdc } from "@/lib/usdc";
-import { formatWhen } from "@/lib/time";
+import { formatDeadline, formatWhen } from "@/lib/time";
 import { AccountChoice } from "./AccountChoice";
 import { AddUsdc } from "./AddUsdc";
 import { useAccount } from "./Account";
@@ -59,7 +59,7 @@ export function ReservePanel({
   const fund = config.funds[event.input.fund]?.name ?? "the event’s fund";
   const cutoff = cutoffAt(event, config);
   const closes = graceEnds(event, config);
-  const at = (unix: number) => formatWhen(unix, timezone);
+  const by = (unix: number) => formatDeadline(unix, timezone, Intl.DateTimeFormat().resolvedOptions().timeZone);
   const balance = useBalance(view.canReserve ? me : null);
   const funded = balance !== undefined && balance >= deposit;
   // Organizers need no USDC, so they see where to send it only once they press Save for themselves.
@@ -147,7 +147,7 @@ export function ReservePanel({
   if (view.spot === "held" && mine && attendee) {
     return (
       <Panel issuing={issuing} onIssued={() => setIssuing(false)}>
-        <TicketCard key={attendee} {...{ instance, id, attendee, nickname }} spot={mine.spot} title={event.input.title} when={at(Number(event.input.starts_at))}>
+        <TicketCard key={attendee} {...{ instance, id, attendee, nickname }} spot={mine.spot} title={event.input.title} when={formatWhen(Number(event.input.starts_at), timezone)}>
         {whose}
         {view.phase === "needs-refunds" ? (
           <Notice tone="warning">
@@ -158,7 +158,7 @@ export function ReservePanel({
           </Notice>
         ) : view.phase === "closing" ? (
           <Notice tone="warning">
-            You’re not checked in yet. Ask the organizer before {at(closes)}.
+            You’re not checked in yet. Ask the organizer before {by(closes)}.
             {view.forfeitsAt ? ` After that, your ${money} goes to ${fund}.` : ""}
           </Notice>
         ) : (
@@ -175,7 +175,7 @@ export function ReservePanel({
             </div>
           ) : (
             <div key="opener" className="border-t border-line pt-4">
-              <p className="text-sm text-soft">Change of plans? You can give up your spot until {at(cutoff)}.</p>
+              <p className="text-sm text-soft">Change of plans? You can give up your spot until {by(cutoff)}.</p>
               <button ref={opener} type="button" className={TEXT_ACTION} onClick={ask}>
                 <Undo2 aria-hidden className="size-5" />
                 Give up my spot
@@ -184,7 +184,7 @@ export function ReservePanel({
           ))}
         {!view.canGiveUp && view.phase === "open" && <p className="text-sm text-soft">This spot can’t be given up anymore.</p>}
         <p className="flex flex-wrap items-center gap-x-2 text-sm text-soft">
-          {money} deposit held <span aria-hidden>·</span> <Proof {...{ instance, hash }} />
+          {money} deposit held <span aria-hidden>·</span> <Proof address={attendee} hash={hash} />
         </p>
       </Panel>
     );
@@ -212,12 +212,12 @@ export function ReservePanel({
             It’s back in your ShowUp account.{" "}
             <Link className={TEXT_ACTION} href="/events#your-account">Send it to your wallet</Link>
           </p>
-          <Proof {...{ instance, hash }} />
+          {attendee && <Proof address={attendee} hash={hash} />}
         </div>
       )}
       {view.spot === "missed" && (
         <Notice tone="warning">
-          You weren’t checked in by {at(closes)}, so your {money} {event.settled ? "went" : "goes"} to {fund}.
+          You weren’t checked in by {by(closes)}, so your {money} {event.settled ? "went" : "goes"} to {fund}.
         </Notice>
       )}
       {view.canReserve && next && (
@@ -234,12 +234,13 @@ export function ReservePanel({
           {showFunding && <AddUsdc address={me} needed={deposit} balance={balance} takeFocus={fundingFocus} onFocused={() => setFundingFocus(false)} />}
           <SaveButton main={!view.isOrganizer} busy={action.busy} ready={known && (!me || funded || (view.isOrganizer && !askedToFund))} money={money} onSave={() => save(enter)} />
           {!showFunding && <UsdcOnStellar />}
+          {funded && <p>Your ShowUp account has {formatDollars(balance)}.</p>}
           <p className="text-sm text-soft">
             {me !== undefined && (me
-              ? `Your phone asks once, to put down ${money}. `
+              ? `Your device asks once, to put down ${money}. `
               : returning
-                ? `Your phone asks twice: once to sign in, then to put down ${money}. `
-                : `Your phone asks twice: once to create your account, then to put down ${money}. `)}
+                ? `Your device asks twice: once to sign in, then to put down ${money}. `
+                : `Your device asks twice: once to create your account, then to put down ${money}. `)}
             The deposit is paid in testnet USDC from your ShowUp account.
             {me === null && !returning && " You send that USDC from your own wallet, after creating the account."}
             {(showFunding || (me === null && !returning)) && ` The spot is yours only once the ${money} is down.`}
@@ -257,7 +258,7 @@ export function ReservePanel({
                 </p>
               </Fold>
             </div>
-            {!lastCall && <p className="pt-3! text-sm text-soft">Change of plans? You can give up your spot until {at(cutoff)}.</p>}
+            {!lastCall && <p className="pt-3! text-sm text-soft">Change of plans? You can give up your spot until {by(cutoff)}.</p>}
           </div>
         </OwnSpot>
       )}
@@ -265,8 +266,8 @@ export function ReservePanel({
         <>
           <p className="text-card font-bold tracking-tight">{event.cancelled ? CANCELLED[view.phase] : (CLOSED[view.phase] ?? "Every spot is taken.")}</p>
           {view.phase === "settled" && <Outcome {...{ data, money, fund }} />}
-          {view.phase !== "open" && <Proof instance={instance} />}
-          {view.phase === "open" && <p>If someone gives up their spot before {at(cutoff)}, it shows here.</p>}
+          {view.phase !== "open" && <Proof address={contractIdFor(instance)} />}
+          {view.phase === "open" && <p>If someone gives up their spot before {by(cutoff)}, it shows here.</p>}
           {status}
         </>
       )}

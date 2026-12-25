@@ -11,7 +11,7 @@ export type Phase =
 export type Spot = "none" | "held" | "returned" | "missed";
 export type Timings = Pick<Config, "cutoff_secs" | "grace_secs">;
 
-const DOORS_OPEN_EARLY_SECS = 7_200;
+export const DOORS_OPEN_EARLY_SECS = 7_200;
 
 /** The last second in which guests can still be checked in. */
 export function graceEnds(event: Event, cfg: Timings): number {
