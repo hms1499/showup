@@ -132,7 +132,15 @@ The room has three colors of its own: **floor** `#a9d5f2`, **stage** `#c6e4f7` (
 
 ## Typography
 
-Reddit Sans for everything, in regular, semibold and 650 for headings. It covers Vietnamese, because event names can be in any language.
+Reddit Sans for everything. It covers Vietnamese, because event names can be in any language.
+
+Three weights, and no others. `globals.css` sets `font-bold` to 650, where Tailwind has 700.
+
+| Weight | Class | For |
+|---|---|---|
+| 400 | none | Everything people read: sentences, hints, fine print |
+| 600 | `font-semibold` | What people press (links, buttons, tabs), labels, and the words that matter in a line, such as a name, a date or an error |
+| 650 | `font-bold`, and every `h1` to `h3` | Titles, the numbers a card is about, and the logo |
 
 Six sizes, and no others. Each class sets its own size for a phone and a computer, so a screen never sets two.
 

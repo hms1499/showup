@@ -79,7 +79,7 @@ export default function Page() {
         </ul>
       </Part>
 
-      <Part title="Type" rule="One family, Reddit Sans, in six sizes. The three headings are larger on a computer.">
+      <Part title="Type" rule="One family, Reddit Sans, in six sizes. The three headings are larger on a computer. Regular is for reading, semibold for links, buttons and labels, 650 for titles.">
         <ul className="flex flex-col gap-4">
           {TYPE.map(([style, text]) => <li key={style} className={`${style} [overflow-wrap:anywhere]`}>{text}</li>)}
         </ul>
