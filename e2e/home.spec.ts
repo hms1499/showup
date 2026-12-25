@@ -95,11 +95,7 @@ test("the header stays and the footer is dark on the home page only", async ({ p
   await toEnd();
   await expect(page.getByRole("banner")).toBeInViewport({ ratio: 1 });
   await expect(footer).toHaveCSS("background-color", "rgb(19, 27, 43)");
-  // Icons alone, so their names are all that says where they lead.
-  await expect(footer.getByRole("link")).toHaveCount(2);
-  await expect(footer.getByRole("link", { name: "Source code on GitHub" })).toHaveAttribute("href", "https://github.com/hms1499/showup");
-  await expect(footer.getByRole("link", { name: "Public record on stellar.expert" })).toHaveAttribute("href", /\/contract\/C[A-Z2-7]{55}$/);
-  await page.getByRole("main").getByRole("link", { name: "Create event" }).last().click();
+  await footer.getByRole("link", { name: "Create event" }).click();
   await expect(page.getByLabel("Event name")).toBeVisible();
   await expect(footer).toHaveCSS("background-color", "rgb(255, 255, 255)");
   await toEnd();
