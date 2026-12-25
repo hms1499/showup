@@ -16,7 +16,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const event = await eventCard(path.instance, path.id).catch(() => undefined);
   if (event === undefined) return {};
   if (!event) return { title: "Event not found", robots: { index: false } };
-  return { title: event.title, openGraph: { title: event.title } };
+  const { title, description } = event;
+  // This openGraph replaces the layout’s, so the site’s name is said again.
+  return { title, description, openGraph: { title, description, siteName: "ShowUp" } };
 }
 
 export default function Page({ params }: Props) {

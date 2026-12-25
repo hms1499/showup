@@ -325,6 +325,8 @@ test("a place that is a link can be opened", async ({ page, makeEvent }) => {
 test("a shared link shows the event's room", async ({ request }) => {
   const html = await (await request.get(`/e/fast/${deployments.finishedDemo}`, { headers: { "user-agent": "Twitterbot/1.0" } })).text();
   expect(html).toContain('<meta name="twitter:card" content="summary_large_image"');
+  expect(html).toContain('<meta property="og:site_name" content="ShowUp"');
+  expect(html).toMatch(/<meta property="og:description" content="Tue, Dec 22, 3:46\s–\s3:47\sAM UTC · Stellar testnet\. \$5 deposit\. Show up and get it back\."/);
   const image = new RegExp(`<meta property="og:image" content="[^"]*?(/e/fast/${deployments.finishedDemo}/[^"]+)"`).exec(html)![1];
   const response = await request.get(image.replaceAll("&amp;", "&"));
   expect(response.headers()["content-type"]).toBe("image/png");
