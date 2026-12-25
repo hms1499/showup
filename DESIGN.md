@@ -163,7 +163,7 @@ The header stays at the top on this page only, with a line under it once the pag
 
 Every section has its own layout, on white, canvas, the room's blue or ink in turn. "Five ways a deposit ends" is a table on ink with a column for the guest, the fund and you. Yours is $0 all the way down, and each row opens the $5 transaction that did it. The row of chairs above the footer shows whole chairs and stays inside the page's edges, like everything else (owner, 2026-12-23).
 
-`HomeViews` draws three phone screens from the app's own parts, with the story's event and spot 19, each in a phone's ink frame. They are pictures: inert, and hidden from screen readers, with a caption each. The demo is offered once, at the end of the page with a soft "Create event" beside it, and in the footer.
+`HomeViews` draws three phone screens from the app's own parts, with the story's event and spot 19, each in a phone's ink frame. They are pictures: inert, and hidden from screen readers, with a caption each. The demo is offered once, at the end of the page with a soft "Create event" beside it.
 
 ## Layout
 
@@ -201,7 +201,8 @@ Controls have 12 px corners, cards and rooms 20 px. Cards are white on canvas wi
 - **Addresses:** `shortAddress` keeps six characters at both ends, the parts people compare. The passkey prompt doesn't show where money goes, so the form says it, and refuses USDC's and ShowUp's own addresses.
 - **Public record:** a transaction if the page knows it, or else what the person's own account did. The contract and the fund have their own links where the page says where a deposit goes.
 - **Deadlines about money** are on the event's clocks, with the reader's own beside them when those differ.
-- **Icons:** Lucide, 20 px, always beside words. The only others are the marks of USDC and Stellar: USDC in Circle's blue, Stellar in ink.
+- **Icons:** Lucide, 20 px, always beside words. The only others are the marks of USDC, Stellar and GitHub: USDC in Circle's blue, the others in the color of the text.
+- **Footer:** two marks without words, GitHub for the source code and Stellar for the contract's public record (owner, 2026-12-25). They are 24 px in a 44 px press area. Their name says where they lead and that it opens a new tab, and shows when a mouse rests on them.
 - **Logo:** a red chair and "ShowUp", always together where there is room. It is drawn for small sizes, with an even gap and a heavier back than the chairs in a room. `Logo.tsx`, `icon.svg` and `apple-icon.png` (white on red, for a phone's home screen) share one drawing: change them together.
 - **Motion:** on the home page chairs fade from one step's state to the next, one after the other: once by themselves as the page opens, then when a step is pressed. "Home" says what else plays there. Chairs glide when their number changes, at the door a guest sits down when scanned, and a ticket comes out below its stub in 500 ms once a guest saves a spot. The account dialog fades in, and what is pressed gives a little: a button or a card shrinks, a row in a list turns grey. Everything else is 150 to 300 ms and only when something changes. With reduced motion everything is in place at once.
 

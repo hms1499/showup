@@ -27,8 +27,8 @@ test("a half-filled form survives a look at another page", async ({ page }) => {
   await expect(spots).toHaveValue("70");
   await page.getByLabel("Event name").fill("Half done");
   await spots.fill("80");
-  await page.getByRole("contentinfo").getByRole("link", { name: "Demo" }).click();
-  await expect(page.locator("main:visible").getByRole("heading", { level: 1 })).toHaveText(/five minutes/);
+  await page.getByRole("banner").getByRole("link", { name: "ShowUp" }).click();
+  await expect(page.locator("main:visible").getByRole("heading", { level: 1 })).toHaveText(/^Guests put down/);
   await page.goBack();
   await expect(page.getByLabel("Event name")).toHaveValue("Half done");
   await expect(spots).toHaveValue("80");

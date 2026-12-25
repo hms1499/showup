@@ -36,7 +36,7 @@ test("a press during the opening wins, and the step is kept after a look at anot
   await page.waitForTimeout(2_500);
   const after = "Held$0Back to guests$95To the fund$10To you$0";
   expect(await amounts(page).textContent()).toBe(after);
-  await page.getByRole("contentinfo").getByRole("link", { name: "Demo" }).click();
+  await page.getByRole("main").getByRole("link", { name: "Try the demo" }).click();
   await expect(page.getByRole("heading", { name: "See a whole event in five minutes" })).toBeVisible();
   await page.goBack();
   await expect(amounts(page)).toBeVisible();
@@ -95,7 +95,11 @@ test("the header stays and the footer is dark on the home page only", async ({ p
   await toEnd();
   await expect(page.getByRole("banner")).toBeInViewport({ ratio: 1 });
   await expect(footer).toHaveCSS("background-color", "rgb(19, 27, 43)");
-  await footer.getByRole("link", { name: "Create event" }).click();
+  // Icons alone, so their names are all that says where they lead.
+  await expect(footer.getByRole("link")).toHaveCount(2);
+  await expect(footer.getByRole("link", { name: "Source code on GitHub" })).toHaveAttribute("href", "https://github.com/hms1499/showup");
+  await expect(footer.getByRole("link", { name: "Public record on stellar.expert" })).toHaveAttribute("href", /\/contract\/C[A-Z2-7]{55}$/);
+  await page.getByRole("main").getByRole("link", { name: "Create event" }).last().click();
   await expect(page.getByLabel("Event name")).toBeVisible();
   await expect(footer).toHaveCSS("background-color", "rgb(255, 255, 255)");
   await toEnd();

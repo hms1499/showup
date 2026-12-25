@@ -185,7 +185,8 @@ test("a second event starts with an empty form", async ({ person }) => {
   await page.goto("/new");
   const first = await create("First");
   // Next kept the form we left, with everything in it.
-  await page.getByRole("contentinfo").getByRole("link", { name: "Create event" }).click();
+  await page.getByRole("banner").getByRole("link", { name: "ShowUp" }).click();
+  await page.getByRole("main").getByRole("link", { name: "Create event" }).first().click();
   await expect(form.getByRole("button", { name: "Review event" })).toBeEnabled();
   await expect(form.getByLabel("Event name")).toHaveValue("");
   await expect(form.getByLabel("Time zone of the event")).toHaveValue("Europe/Berlin");
