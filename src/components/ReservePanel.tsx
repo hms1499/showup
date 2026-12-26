@@ -25,7 +25,7 @@ import { useAction } from "./useAction";
 import type { EventData } from "./useEvent";
 
 export function ReservePanel({
-  instance, id, data, view, now, refresh, next, attendee, nickname, onOwn,
+  instance, id, data, view, now, refresh, next, attendee, nickname, calendar, onOwn,
 }: {
   instance: Instance;
   id: number;
@@ -36,6 +36,8 @@ export function ReservePanel({
   next: number | undefined;
   attendee: string | undefined;
   nickname: string | undefined;
+  /** Goes into the ticket. */
+  calendar: React.ReactNode;
   /** Leave the ticket a link carried, for the page of whoever is signed in. */
   onOwn: () => void;
 }) {
@@ -167,6 +169,7 @@ export function ReservePanel({
         ) : (
           <p className="text-center">Show this at the door and get your {money} back.</p>
         )}
+        {calendar}
         </TicketCard>
         {status}
         {view.canGiveUp && !others &&

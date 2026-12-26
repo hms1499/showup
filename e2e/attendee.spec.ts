@@ -1,7 +1,8 @@
+import { readFile } from "node:fs/promises";
 import deployments from "../deployments.json" with { type: "json" };
 import { ask, fundAccount, newKey, usdc, withUsdc } from "../scripts/testnet.mjs";
 import { doorLink } from "../src/lib/client/door-store";
-import { accountOf, cancelEvent, expect, saveSpot, scriptedGuest, test, topUp } from "./fixtures";
+import { accountOf, actAs, cancelEvent, expect, saveSpot, scriptedGuest, test, topUp } from "./fixtures";
 
 test("save a spot, keep the ticket after a reload, give it up", async ({ person, makeEvent }) => {
   const [{ page }, event] = await Promise.all([person(), makeEvent({ title: "Zoë’s <b>night</b> 🎉" })]);
@@ -292,6 +293,20 @@ test("a guest sees what to do without scrolling", async ({ person, makeEvent }) 
   await page.goto("/");
   await page.goto(event.path);
   await expect(page.getByRole("img", { name: "Ticket code for spot 1" })).toBeInViewport({ ratio: 1 });
+});
+
+test("the calendar entry of a ticket says until when it can be given up", async ({ page, makeEvent }) => {
+  const event = await makeEvent({ instance: "live", startsIn: 3 * 86_400 });
+  const guest = await scriptedGuest(event, "live");
+  await actAs(page, guest.publicKey());
+  await page.goto(event.path);
+  await expect(page.getByRole("img", { name: "Ticket code for spot 1" })).toBeVisible();
+  const download = page.waitForEvent("download");
+  // Once on the page, in the ticket.
+  await page.getByRole("button", { name: "Add to calendar" }).click();
+  const file = (await readFile(await (await download).path(), "utf8")).replaceAll("\r\n ", "");
+  expect(file).toMatch(/DESCRIPTION:Can’t come\? Give up your spot by .+ to get your deposit back\.\\nYour ticket: http/);
+  expect(file.match(/TRIGGER:.*/g)).toEqual(["TRIGGER:-PT26H", "TRIGGER:-PT2H"]);
 });
 
 test("the event's name is the first heading", async ({ page, makeEvent }) => {

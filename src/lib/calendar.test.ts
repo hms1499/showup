@@ -33,6 +33,33 @@ describe("toIcs", () => {
   });
 });
 
+describe("toIcs for someone with a spot", () => {
+  const HOUR = 3_600;
+  const ticket = { giveUpBy: base.startsAt - 24 * HOUR, deadline: "Sun, Jan 10, 8:00 PM GMT+1" };
+  const at = (hoursBefore: number) => toIcs({ ...base, ticket, now: base.startsAt - hoursBefore * HOUR }).replace(/\r\n /g, "");
+
+  it("says until when the spot can be given up, and reminds before that first", () => {
+    const ics = at(72);
+    expect(ics).toContain(
+      `DESCRIPTION:Can’t come? Give up your spot by Sun\\, Jan 10\\, 8:00 PM GMT+1 to get your deposit back.\\nYour ticket: ${base.url}`,
+    );
+    // Outlook keeps only the first alarm, and this is the one that saves money.
+    expect(ics.match(/TRIGGER:.*/g)).toEqual(["TRIGGER:-PT26H", "TRIGGER:-PT2H"]);
+    expect(ics.match(/BEGIN:VALARM/g)).toHaveLength(2);
+    expect(ics.match(/END:VALARM/g)).toHaveLength(2);
+  });
+  it("leaves out what has passed", () => {
+    expect(at(25).match(/TRIGGER:.*/g)).toEqual(["TRIGGER:-PT2H"]);
+    expect(at(25)).toContain("Give up your spot by");
+    expect(at(23)).not.toContain("Give up your spot by");
+    expect(at(23)).toContain(`DESCRIPTION:Your ticket: ${base.url}`);
+    expect(at(1)).not.toContain("VALARM");
+  });
+  it("reminds nobody who has no spot", () => {
+    expect(toIcs({ ...base, now: base.startsAt - 72 * HOUR })).not.toContain("VALARM");
+  });
+});
+
 describe("icsFileName", () => {
   it("makes a plain name", () => {
     expect(icsFileName("Rust meetup!")).toBe("rust-meetup.ics");

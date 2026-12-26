@@ -1,15 +1,16 @@
 "use client";
 
-import { CalendarPlus, MapPin } from "lucide-react";
+import { MapPin } from "lucide-react";
 import { type ReactNode, Suspense, use, useEffect, useSyncExternalStore } from "react";
 import type { Fund } from "@/bindings/showup/types";
 import { rememberEvent } from "@/lib/client/recent";
 import { contractIdFor, type Instance } from "@/lib/config";
-import { describe, linkTo, type Phase } from "@/lib/event-view";
+import { cutoffAt, describe, linkTo, type Phase } from "@/lib/event-view";
 import { decodeTicket } from "@/lib/ticket";
 import { formatDollars } from "@/lib/money";
 import { dayOf, formatWhen } from "@/lib/time";
 import { useAccount } from "./Account";
+import { AddToCalendar } from "./AddToCalendar";
 import { CloseEvent } from "./CloseEvent";
 import { DemoGuide } from "./DemoGuide";
 import { EVENT_GRID, type EventCard, EventLoading, EventMissing, EventOffline } from "./EventStates";
@@ -17,8 +18,7 @@ import { OrganizerPanel } from "./OrganizerPanel";
 import { Proof } from "./Proof";
 import { ReservePanel } from "./ReservePanel";
 import { Room, RoomKey, type SeatState } from "./Room";
-import { toIcs, icsFileName } from "@/lib/calendar";
-import { Chip, Fold, LocalTime, Notice, TEXT_ACTION } from "./ui";
+import { Chip, Fold, LocalTime, Notice } from "./ui";
 import { type EventData, useEvent, useNow } from "./useEvent";
 
 type Props = { instance: Instance; id: number };
@@ -100,21 +100,20 @@ function Loaded({
 
   const when = formatWhen(startsAt, timezone, undefined, endsAt);
   const local = <LocalTime from={startsAt} until={endsAt} timezone={timezone} />;
-  const calendar = (view.phase === "open" || view.phase === "started") && (
-    <button
-      type="button"
-      className={TEXT_ACTION}
-      onClick={() => {
-        const ics = toIcs({ title, place, startsAt, endsAt, url: `${location.origin}/e/${instance}/${id}` });
-        const href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
-        const a = Object.assign(document.createElement("a"), { href, download: icsFileName(title) });
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(href), 1000);
-      }}
-    >
-      <CalendarPlus aria-hidden className="size-4" />
-      Add to calendar
-    </button>
+  // The ticket has it while it can still help: forgetting a spot costs money.
+  const inTicket = view.spot === "held" && open;
+  const entry = { title, place, startsAt, endsAt, url: `${location.origin}/e/${instance}/${id}` };
+  const calendar = (open || view.phase === "started") && !inTicket && <AddToCalendar {...entry} />;
+  const giveUpBy = cutoffAt(event, config);
+  const ticketCalendar = inTicket && (
+    <>
+      <AddToCalendar
+        {...entry}
+        look={view.isOrganizer ? "soft" : "main"}
+        ticket={{ giveUpBy, deadline: formatWhen(giveUpBy, timezone) }}
+      />
+      {view.canGiveUp && <p className="text-center text-sm text-soft">The entry also says until when you can give up your spot.</p>}
+    </>
   );
   const where = linkTo(place) ? (
     <a
@@ -141,7 +140,7 @@ function Loaded({
     // The demo guide has its own, and so has the organizer's card, unless the event was cancelled.
     !guided && !(view.isOrganizer && !event.cancelled) && <CloseEvent key="close" {...{ instance, id, data, view, now, refresh }} />,
     view.isOrganizer && <OrganizerPanel key="organizer" {...{ instance, id, data, view, now, refresh }} />,
-    <ReservePanel key="spot" {...{ instance, id, data, view, now, refresh, next, nickname }} attendee={viewer} onOwn={dropCarriedTicket} />,
+    <ReservePanel key="spot" {...{ instance, id, data, view, now, refresh, next, nickname }} calendar={ticketCalendar} attendee={viewer} onOwn={dropCarriedTicket} />,
   ];
 
   return (
