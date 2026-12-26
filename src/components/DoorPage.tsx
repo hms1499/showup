@@ -58,7 +58,7 @@ export function DoorPage({ instance, id }: Path) {
   const organizer = me === data.event.organizer;
   if (!doorKey) return <NoKey {...{ instance, id, refresh, organizer, follow }} signedOut={me === null} />;
   // A replaced key starts a new desk, because the old one signs with the old key.
-  return <Desk key={String(doorKey.publicKey)} {...{ instance, id, data, refresh, offline, doorKey, organizer, follow }} />;
+  return <Desk key={String(doorKey.publicKey)} {...{ instance, id, data, refresh, offline, doorKey, me, organizer, follow }} />;
 }
 
 /** Give this device a new key. Every older door link stops working. */
@@ -148,8 +148,16 @@ function NoKey({
 }
 
 function Desk({
-  instance, id, data, refresh, offline, doorKey, organizer, follow,
-}: Path & { data: EventData; refresh: () => void; offline: boolean; doorKey: DoorKey; organizer: boolean; follow: Follow }) {
+  instance, id, data, refresh, offline, doorKey, me, organizer, follow,
+}: Path & {
+  data: EventData;
+  refresh: () => void;
+  offline: boolean;
+  doorKey: DoorKey;
+  me: string | null | undefined;
+  organizer: boolean;
+  follow: Follow;
+}) {
   const { event, config, guests } = data;
   const now = useNow();
   const view = describe(event, undefined, undefined, now, config);
@@ -280,6 +288,12 @@ function Desk({
           Back to the event
         </Link>
         <h1 className="text-section">{event.input.title}</h1>
+        {/* The link opens this page on a phone that may belong to anyone, so say whose account it uses. */}
+        {me !== undefined && !organizer && (
+          <p className="mt-2 text-soft">
+            You’re checking people in with the organizer’s link.{me && " You’re still signed in to your own account."}
+          </p>
+        )}
       </div>
       {!view.canCheckIn && (
         <div className="lg:col-span-2">

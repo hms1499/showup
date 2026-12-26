@@ -159,6 +159,7 @@ export function OrganizerPanel({
         </Notice>
       )}
 
+      {view.canCancel && view.phase !== "open" && <p>Sign-ups closed when the event started, so there’s no link to share anymore.</p>}
       {/* Until the doors open the link is what counts. After that, the people in front of them. */}
       {view.canCancel && (view.canCheckIn ? [door, share] : [share, door])}
 

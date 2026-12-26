@@ -84,6 +84,21 @@ export function accountOf(page: Page): Promise<string> {
   }));
 }
 
+/** Shows the app as this account sees it. It can look at everything but sign nothing. */
+export async function actAs(page: Page, account: string) {
+  await page.goto("/events");
+  await expect(page.getByRole("button", { name: "Create an account" })).toBeVisible();
+  await page.evaluate((contractId) => new Promise<void>((resolve, reject) => {
+    const open = indexedDB.open("showup");
+    open.onsuccess = () => {
+      const write = open.result.transaction("session", "readwrite");
+      write.objectStore("session").put({ id: "current", contractId, credentialId: "", connectedAt: Date.now(), expiresAt: Date.now() + 3_600_000 });
+      write.oncomplete = () => resolve();
+      write.onerror = () => reject(write.error);
+    };
+  }), account);
+}
+
 /** Sends USDC to the account the page asks to be funded, as its owner would from a wallet. */
 export async function topUp(page: Page, units = 50_000_000n, ready: string | RegExp = /^Save my spot/) {
   await expect(page.getByRole("heading", { name: "Add USDC to your ShowUp account" })).toBeVisible({ timeout: 60_000 });

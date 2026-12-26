@@ -1,5 +1,5 @@
 import { ask, call, showup, u32, usdc, who } from "../scripts/testnet.mjs";
-import { expect, inputTime, pickTime, scriptedGuest, test } from "./fixtures";
+import { actAs, expect, inputTime, pickTime, scriptedGuest, test } from "./fixtures";
 
 test("a preset fills in the deposit, and shows only while it matches", async ({ page }) => {
   await page.goto("/new");
@@ -30,6 +30,7 @@ test("create an event, share it, cancel it, and everyone is refunded", async ({ 
   // The review comes first, and the keyboard goes along. "Edit" brings back every value.
   await expect(page.getByRole("region", { name: title })).toBeFocused();
   await expect(page.getByText("3 spots", { exact: true })).toBeVisible();
+  await expect(page.getByText(/^Guests can save a spot until it starts, .+ CET\.$/)).toBeVisible();
   await page.getByRole("button", { name: "Edit" }).press("Enter");
   await expect(page.getByRole("heading", { name: "Create an event" })).toBeFocused();
   await expect(page.getByLabel("Place")).toHaveValue("Kreuzberg, Berlin");
@@ -199,4 +200,14 @@ test("an event nobody came to says so", async ({ page, makeEvent }) => {
   await expect(page.getByRole("button", { name: "Return the deposit" })).toBeEnabled({ timeout: 200_000 });
   await expect(page.getByText("This event is over. Nobody was checked in, so deposits go back to the guests.")).toBeVisible();
   await expect(page.getByText("This event isn’t happening.")).toHaveCount(0);
+});
+
+test("an event that has started says why there is no link to share", async ({ page, makeEvent }) => {
+  const event = await makeEvent({ instance: "live", startsIn: 30 });
+  await actAs(page, event.organizer.publicKey());
+  await page.goto(event.path);
+  const card = page.getByRole("region", { name: "Your event" });
+  await expect(card.getByLabel("Link for your guests")).toBeVisible();
+  await expect(card.getByText(/Sign-ups closed when the event started, so there’s no link to share anymore\./)).toBeVisible();
+  await expect(card.getByLabel("Link for your guests")).toHaveCount(0);
 });

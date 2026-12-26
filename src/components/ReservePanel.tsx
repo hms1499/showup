@@ -245,6 +245,7 @@ export function ReservePanel({
             {me === null && !returning && " You send that USDC from your own wallet, after creating the account."}
             {(showFunding || (me === null && !returning)) && ` The spot is yours only once the ${money} is down.`}
           </p>
+          <p className="text-sm text-soft">You can save a spot until the event starts.</p>
           <div className="mt-1 divide-y divide-line border-t border-line *:py-1 [&>:last-child]:pb-0">
             {known && !me && !action.busy && (
               <div><AccountChoice returning={returning} busy={action.busy} onOther={() => save(otherWay)} /></div>

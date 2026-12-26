@@ -23,6 +23,7 @@ test("check in from the guest list, and the guest's ticket updates", async ({ pe
   await helper.page.goto(linkFor(event));
   await openList(helper.page);
   expect(helper.page.url()).not.toContain("#");
+  await expect(helper.page.getByText("You’re checking people in with the organizer’s link.", { exact: true })).toBeVisible();
   await helper.page.getByRole("button", { name: "Check in spot 1" }).click();
   await expect(helper.page.getByText("Checking in spot 1")).toBeVisible();
   await expect(helper.page.getByText("1 of 1 arrived")).toBeVisible({ timeout: WAIT });

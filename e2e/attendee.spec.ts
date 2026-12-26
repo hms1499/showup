@@ -1,5 +1,6 @@
 import deployments from "../deployments.json" with { type: "json" };
 import { ask, fundAccount, newKey, usdc, withUsdc } from "../scripts/testnet.mjs";
+import { doorLink } from "../src/lib/client/door-store";
 import { accountOf, cancelEvent, expect, saveSpot, scriptedGuest, test, topUp } from "./fixtures";
 
 test("save a spot, keep the ticket after a reload, give it up", async ({ person, makeEvent }) => {
@@ -11,6 +12,7 @@ test("save a spot, keep the ticket after a reload, give it up", async ({ person,
   )).toBeVisible();
   await expect(page.getByText("The deposit is paid in testnet USDC from your ShowUp account.")).toBeVisible();
   await expect(page.getByText("Your device asks twice: once to create your account, then to put down $5.")).toBeVisible();
+  await expect(page.getByText("You can save a spot until the event starts.")).toBeVisible();
 
   await page.getByRole("button", { name: "Save my spot, $5" }).click();
   await topUp(page);
@@ -271,6 +273,9 @@ test("a ticket link shows that ticket to someone signed in with another account"
   await second.page.getByRole("button", { name: "Show my own page" }).click();
   await expect(second.page.getByRole("heading", { name: "Spot 2 is free" })).toBeVisible();
   expect(new URL(second.page.url()).hash).toBe("");
+  // Nor does a door link sign anyone in to the organizer's account.
+  await second.page.goto(doorLink("", "fast", event.id, event.door));
+  await expect(second.page.getByText("You’re checking people in with the organizer’s link. You’re still signed in to your own account.")).toBeVisible();
 });
 
 test("a guest sees what to do without scrolling", async ({ person, makeEvent }) => {

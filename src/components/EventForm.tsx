@@ -201,7 +201,8 @@ export function EventForm() {
               <Fact icon={MapPin}>{review.place}</Fact>
               {config && (
                 <Fact icon={Clock}>
-                  {!late && <p>Guests can give up their spot until {formatWhen(Number(review.starts_at - config.cutoff_secs), review.timezone)}.</p>}
+                  <p>Guests can save a spot until it starts, {formatWhen(Number(review.starts_at), review.timezone)}.</p>
+                  {!late && <p>They can give it up until {formatWhen(Number(review.starts_at - config.cutoff_secs), review.timezone)}.</p>}
                   <p>
                     Check-in is open {formatWhen(
                       Number(review.starts_at) - DOORS_OPEN_EARLY_SECS, review.timezone, undefined,
