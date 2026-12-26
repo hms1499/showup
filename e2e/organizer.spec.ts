@@ -213,4 +213,9 @@ test("an event that has started says why there is no link to share", async ({ pa
   await expect(card.getByLabel("Link for your guests")).toHaveCount(0);
   await expect(card.locator('[aria-current="step"]')).toHaveText("2Check in");
   await expect(card.getByRole("link", { name: "Check people in" })).toBeVisible();
+  // Your events keeps it apart from what is still to come, and the row says the day.
+  await page.goto("/events");
+  const now = page.getByRole("list", { name: "Upcoming events" }).getByRole("listitem").filter({ has: page.getByRole("heading", { name: "On now" }) });
+  await expect(now.getByRole("link", { name: /Test night/ })).toContainText(/, \d\d:\d\d UTC/);
+  await expect(now.getByRole("link", { name: /Test night/ })).toContainText("Happening now");
 });

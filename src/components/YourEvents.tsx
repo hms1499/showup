@@ -80,6 +80,8 @@ function Skeleton() {
 }
 
 const PAGE = 10;
+/** The heading for events that have started, until check-in closes. They started first, so they come first. */
+const ON_NOW = "On now";
 
 function Rows({ me, viewed }: { me: string; /** Everything this browser has opened. */ viewed: RecentEvent[] }) {
   const [attempt, setAttempt] = useState(0);
@@ -156,12 +158,12 @@ function Rows({ me, viewed }: { me: string; /** Everything this browser has open
             <>
               {upcoming.length === 0 && state !== "loading" && <p className="text-soft">Nothing is coming up.</p>}
               <ul aria-label="Upcoming events" className="grid gap-6">
-                {groupBy(upcoming, (found) => dayLabel(...startOf(found), now)).map(([day, list]) => (
+                {groupBy(upcoming, (found) => (found.view.phase === "open" ? dayLabel(...startOf(found), now) : ON_NOW)).map(([day, list]) => (
                   <li key={day} className="group relative grid grid-cols-[minmax(0,1fr)] gap-3 pl-7 md:grid-cols-[8rem_minmax(0,1fr)] md:gap-14 md:pl-0">
                     <span aria-hidden className="absolute top-1.5 left-0 size-3 rounded-full bg-ink md:left-[9.625rem]" />
                     <span aria-hidden className="absolute top-6 -bottom-6 left-[5px] border-l-2 border-line group-last:hidden md:left-[9.9375rem]" />
                     <h2 className="text-base">{day}</h2>
-                    <ul className="grid gap-3">{list.map((found) => <Row key={keyOf(found)} {...{ found, now }} />)}</ul>
+                    <ul className="grid gap-3">{list.map((found) => <Row key={keyOf(found)} {...{ found, now }} withDay={day === ON_NOW} />)}</ul>
                   </li>
                 ))}
               </ul>
