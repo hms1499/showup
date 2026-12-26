@@ -1,12 +1,13 @@
 "use client";
 
-import { ArrowDown, Check, ScanLine, X } from "lucide-react";
+import { ArrowDown, ScanLine } from "lucide-react";
 import { useState } from "react";
 import { addPretendGuests, pretendGuests } from "@/lib/client/pretend-guests";
 import type { Guest } from "@/lib/client/showup";
 import { demoSteps, type DemoStep, formatLeft } from "@/lib/demo";
 import { cutoffAt, type describe, graceEnds } from "@/lib/event-view";
 import { CloseEvent } from "./CloseEvent";
+import { StepMark } from "./Steps";
 import { Button, ButtonLink, CARD, TEXT_ACTION } from "./ui";
 import type { EventData } from "./useEvent";
 
@@ -58,21 +59,9 @@ export function DemoGuide({
             aria-current={step.state === "now" ? "step" : undefined}
             className={`flex gap-4 rounded-control px-3 ${step.state === "now" ? "bg-canvas py-4 ring-1 ring-line" : `py-1.5 ${all || finished ? "" : "max-md:hidden"}`}`}
           >
-            <span
-              className={`grid size-9 shrink-0 place-items-center rounded-full font-semibold ${
-                step.state === "done" ? "bg-ink/9 text-ink" : step.state === "now" ? "bg-ink text-white" : "bg-line text-soft"
-              }`}
-            >
-              {step.state === "done" ? (
-                <Check aria-hidden className="size-5" />
-              ) : step.state === "missed" ? (
-                <X aria-hidden className="size-5" />
-              ) : (
-                i + 1
-              )}
-            </span>
+            <StepMark state={step.state} number={i + 1} />
             <div className="min-w-0 flex-1">
-              <div className="flex min-h-9 flex-wrap items-center justify-between gap-x-4">
+              <div className="flex min-h-8 flex-wrap items-center justify-between gap-x-4">
                 <strong className="font-semibold">{TITLES[step.id]}</strong>
                 <span className="text-sm text-soft tabular-nums">{clock(step, now)}</span>
               </div>

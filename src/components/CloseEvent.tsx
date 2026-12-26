@@ -15,7 +15,7 @@ const LEDGER_LAG_SECS = 7;
 
 /** Anyone may finish an event, so deposits never depend on the organizer or on this app. */
 export function CloseEvent({
-  instance, id, data, view, now, refresh, inGuide = false,
+  instance, id, data, view, now, refresh, inGuide = false, inCard = false,
 }: {
   instance: Instance;
   id: number;
@@ -25,9 +25,11 @@ export function CloseEvent({
   refresh: () => void;
   /** In the demo guide, whose step is the card and the title already. */
   inGuide?: boolean;
+  /** In the organizer's card, which has just said what this does. */
+  inCard?: boolean;
 }) {
   const action = useAction();
-  const follow = useFollow("your-spot", view.phase);
+  const follow = useFollow(inCard ? "your-event" : "your-spot", view.phase);
   const { event, config } = data;
   const settling = view.phase === "needs-settling";
   if (!settling && view.phase !== "needs-refunds") return null;
@@ -50,13 +52,13 @@ export function CloseEvent({
   }
 
   return (
-    <div id="close-event" className={`flex flex-col items-start gap-4 ${inGuide ? "" : CARD}`}>
-      {!inGuide && <h2 className="text-card">{settling ? "Close this event" : "Return the deposits"}</h2>}
-      <p className="max-w-prose text-soft">
+    <div id="close-event" className={`flex flex-col gap-4 ${inCard ? "" : `items-start ${inGuide ? "" : CARD}`}`}>
+      {!inGuide && !inCard && <h2 className="text-card">{settling ? "Close this event" : "Return the deposits"}</h2>}
+      {!inCard && <p className="max-w-prose text-soft">
         {settling
           ? `${several ? `${event.held} guests weren’t` : "1 guest wasn’t"} checked in. Closing the event sends their ${total} to ${fund}. Anyone can do this.`
           : `${several ? `${event.held} deposits of ${money} are` : `1 deposit of ${money} is`} due back. Anyone can send ${several ? "them" : "it"}.`}
-      </p>
+      </p>}
       <Button onClick={close} busy={action.busy} disabled={tooSoon}>
         {action.busy ? "Working on it" : settling ? "Close this event" : several ? "Return all deposits" : "Return the deposit"}
       </Button>
@@ -64,6 +66,7 @@ export function CloseEvent({
         {action.busy && <p>This takes about 10 seconds.</p>}
         {action.state === "failed" && <Failure>{action.message}</Failure>}
       </div>
+      {inCard && <p className="text-sm text-soft">Anyone can do this, not only you.</p>}
     </div>
   );
 }

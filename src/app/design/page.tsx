@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { AddUsdc } from "@/components/AddUsdc";
 import { Logo } from "@/components/Logo";
 import { Chair, Room, RoomKey, type SeatState } from "@/components/Room";
+import { NowNext, Track } from "@/components/Steps";
 import { Button, CARD, Chip, CHOICE, CHOICE_BAR, Fact, Field, Fold, Notice, TEXT_ACTION } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Design system", robots: { index: false } };
@@ -129,6 +130,14 @@ export default function Page() {
           <Fact icon={CalendarDays}>Wed 20 Jan, 18:00–21:00 CET</Fact>
           <Fact icon={MapPin}>Kreuzberg, Berlin</Fact>
         </ul>
+      </Part>
+
+      <Part title="Now and next" rule="An organizer always sees where the event is, what to do, and what comes after it. When something stops being possible, the words say why.">
+        <Track step={1} />
+        <NowNext
+          now="Check in your guests. Sign-ups closed when the event started, so there’s no link to share anymore."
+          next="Check-in closes Sun, Jan 10, 9:00 PM GMT+7. Then come back to close the event."
+        />
       </Part>
 
       <Part title="Money in" rule="People bring their own USDC. Say how much is needed, show where it goes, and wait for it.">

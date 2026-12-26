@@ -138,9 +138,9 @@ function Loaded({
   );
   const guided = instance === "fast" && view.isOrganizer;
   const cards = [
-    // The demo guide has its own.
-    !guided && <CloseEvent key="close" {...{ instance, id, data, view, now, refresh }} />,
-    view.isOrganizer && <OrganizerPanel key="organizer" {...{ instance, id, data, view, refresh }} />,
+    // The demo guide has its own, and so has the organizer's card, unless the event was cancelled.
+    !guided && !(view.isOrganizer && !event.cancelled) && <CloseEvent key="close" {...{ instance, id, data, view, now, refresh }} />,
+    view.isOrganizer && <OrganizerPanel key="organizer" {...{ instance, id, data, view, now, refresh }} />,
     <ReservePanel key="spot" {...{ instance, id, data, view, now, refresh, next, nickname }} attendee={viewer} onOwn={dropCarriedTicket} />,
   ];
 

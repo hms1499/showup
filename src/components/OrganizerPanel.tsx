@@ -8,23 +8,27 @@ import { doorLink, loadDoorKey } from "@/lib/client/door-store";
 import { showup } from "@/lib/client/showup";
 import type { Instance } from "@/lib/config";
 import { returningLabel } from "@/lib/door";
-import { type describe, graceEnds } from "@/lib/event-view";
+import { type describe, DOORS_OPEN_EARLY_SECS, graceEnds } from "@/lib/event-view";
 import { formatDollars } from "@/lib/money";
-import { formatWhen } from "@/lib/time";
+import { organizerSteps } from "@/lib/organizer-steps";
+import { formatDeadline, formatWhen } from "@/lib/time";
+import { CloseEvent } from "./CloseEvent";
 import { Copied, useCopy } from "./Copied";
 import { useFollow, useQuestion } from "./focus";
 import { QrCode } from "./QrCode";
+import { NowNext, Track } from "./Steps";
 import { Button, ButtonLink, CARD, Failure, Field, Notice } from "./ui";
 import { useAction } from "./useAction";
 import type { EventData } from "./useEvent";
 
 export function OrganizerPanel({
-  instance, id, data, view, refresh,
+  instance, id, data, view, now, refresh,
 }: {
   instance: Instance;
   id: number;
   data: EventData;
   view: ReturnType<typeof describe>;
+  now: number;
   refresh: () => void;
 }) {
   const { event, config, guests } = data;
@@ -39,6 +43,12 @@ export function OrganizerPanel({
   const money = formatDollars(deposit);
   const at = (unix: number) => formatWhen(unix, timezone);
   const closes = graceEnds(event, config);
+  const by = (unix: number) => formatDeadline(unix, timezone, Intl.DateTimeFormat().resolvedOptions().timeZone);
+  // The demo guide shows its own steps.
+  const steps = instance === "live" ? organizerSteps({
+    event, view, fund: config.funds[event.input.fund]?.name ?? "the event’s fund",
+    doorsAt: by(Number(starts_at) - DOORS_OPEN_EARLY_SECS), startsAt: by(Number(starts_at)), closesAt: by(closes),
+  }) : undefined;
   const waiting = guests.filter((guest) => guest.status === "Reserved");
   const link = `${location.origin}/e/${instance}/${id}`;
   // Only the device that made the event holds the key.
@@ -84,19 +94,16 @@ export function OrganizerPanel({
       )}
     </Field>
   );
-  // In a demo the guide has the solid button.
-  const door = (
+  // In a demo the guide has the solid button. Without the key and before the doors open there is nothing to press.
+  const door = (view.canCheckIn || doorKey) && (
     <div key="door" className={`flex flex-col gap-5 ${share && !view.canCheckIn ? "border-t border-line pt-5" : ""}`}>
       {view.canCheckIn ? (
         <ButtonLink href={`/door/${instance}/${id}`} look={instance === "fast" ? "soft" : "main"} icon={ScanLine}>Check people in</ButtonLink>
       ) : (
-        <>
-          <p className="text-soft">Check-in opens {at(Number(starts_at) - 7_200)}.</p>
-          {/* Without the key that page offers a new one, which would shut out the other devices. */}
-          {doorKey && guests.length > 0 && (
-            <ButtonLink href={`/door/${instance}/${id}`} look="soft" size="medium" icon={List}>See your guests</ButtonLink>
-          )}
-        </>
+        // Without the key that page offers a new one, which would shut out the other devices.
+        doorKey && guests.length > 0 && (
+          <ButtonLink href={`/door/${instance}/${id}`} look="soft" size="medium" icon={List}>See your guests</ButtonLink>
+        )
       )}
       {doorKey && (phoneDoor ? (
         <div className="flex flex-col gap-3">
@@ -113,24 +120,27 @@ export function OrganizerPanel({
     </div>
   );
 
+  const numbers = (
+    <dl key="numbers" className="grid grid-cols-3 gap-3">
+      {[
+        ["Spots taken", `${guests.length} of ${capacity}`],
+        ["Arrived", String(event.checked_in)],
+        ["In contract", formatDollars(deposit * BigInt(event.held))],
+      ].map(([name, value]) => (
+        <div key={name} className="flex flex-col-reverse justify-end">
+          <dt className="text-sm text-soft">{name}</dt>
+          <dd className="text-card font-bold tabular-nums">{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+
   return (
     <section id="your-event" tabIndex={-1} aria-label="Your event" className={`${CARD} flex flex-col gap-5`}>
       <h2 className="text-card">You’re the organizer</h2>
-      {share && !view.canCheckIn && guests.length === 0 && (
-        <p>Your event is ready. Share its link so guests can save a spot.</p>
-      )}
-      <dl className="grid grid-cols-3 gap-3">
-        {[
-          ["Spots taken", `${guests.length} of ${capacity}`],
-          ["Arrived", String(event.checked_in)],
-          ["In contract", formatDollars(deposit * BigInt(event.held))],
-        ].map(([name, value]) => (
-          <div key={name} className="flex flex-col-reverse justify-end">
-            <dt className="text-sm text-soft">{name}</dt>
-            <dd className="text-card font-bold tabular-nums">{value}</dd>
-          </div>
-        ))}
-      </dl>
+      {steps && <Track step={steps.step} />}
+      {steps?.now && steps.next && <NowNext now={steps.now} next={steps.next} />}
+      {steps && <CloseEvent {...{ instance, id, data, view, now, refresh }} inCard />}
 
       <div role="status" className="empty:sr-only">
         {event.cancelled && (
@@ -159,9 +169,8 @@ export function OrganizerPanel({
         </Notice>
       )}
 
-      {view.canCancel && view.phase !== "open" && <p>Sign-ups closed when the event started, so there’s no link to share anymore.</p>}
       {/* Until the doors open the link is what counts. After that, the people in front of them. */}
-      {view.canCancel && (view.canCheckIn ? [door, share] : [share, door])}
+      {view.canCancel ? (view.canCheckIn ? [door, share, numbers] : [share, numbers, door]) : numbers}
 
       <div role="status" className="empty:sr-only">
         {action.state === "working" && <Notice>Confirm with your device’s screen lock. It then takes about 10 seconds.</Notice>}

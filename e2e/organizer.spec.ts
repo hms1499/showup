@@ -43,7 +43,8 @@ test("create an event, share it, cancel it, and everyone is refunded", async ({ 
   // Organizers need no USDC, so where to send it shows only once they press Save for themselves.
   const funding = page.getByRole("heading", { name: "Add USDC to your ShowUp account" });
   // Sharing comes first: their own spot waits in a fold.
-  await expect(page.getByText("Your event is ready. Share its link so guests can save a spot.")).toBeVisible();
+  await expect(page.getByText(/^Share the link\. Guests can save a spot until the event starts, .+ CET\.$/)).toBeVisible();
+  await expect(page.getByText(/^Check-in opens .+ CET\.$/)).toBeVisible();
   await expect(page.getByRole("button", { name: /^Save my spot/ })).toBeHidden();
   await page.getByText("Save a spot for yourself").click();
   await expect(page.getByRole("button", { name: /^Save my spot/ })).toBeEnabled({ timeout: 30_000 });
@@ -210,4 +211,6 @@ test("an event that has started says why there is no link to share", async ({ pa
   await expect(card.getByLabel("Link for your guests")).toBeVisible();
   await expect(card.getByText(/Sign-ups closed when the event started, so there’s no link to share anymore\./)).toBeVisible();
   await expect(card.getByLabel("Link for your guests")).toHaveCount(0);
+  await expect(card.locator('[aria-current="step"]')).toHaveText("2Check in");
+  await expect(card.getByRole("link", { name: "Check people in" })).toBeVisible();
 });
