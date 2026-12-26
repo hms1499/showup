@@ -10,8 +10,9 @@ test("save a spot, keep the ticket after a reload, give it up", async ({ person,
   await expect(page.getByText(
     "Put down $5 to save your spot. Show up and get it back. If you don’t come, it goes to Demo Community Fund (simulated).",
   )).toBeVisible();
-  await expect(page.getByText("The deposit is paid in testnet USDC from your ShowUp account.")).toBeVisible();
-  await expect(page.getByText("Your device asks twice: once to create your account, then to put down $5.")).toBeVisible();
+  const steps = page.getByRole("list", { name: "Steps to save your spot" });
+  await expect(steps.locator('[aria-current="step"]')).toContainText("Create your account");
+  await expect(steps.getByText("Testnet USDC, from your own Stellar wallet.")).toBeVisible();
   await expect(page.getByText("You can save a spot until the event starts.")).toBeVisible();
 
   await page.getByRole("button", { name: "Save my spot, $5" }).click();
@@ -365,6 +366,9 @@ test("a new account waits for USDC before saving a spot", async ({ person, makeE
   // The button went quiet, so the keyboard goes to what took its place.
   await expect(funding).toBeFocused();
   await expect(page.getByRole("status").filter({ hasText: "This needs $5. Your account has $0." })).toHaveCount(1);
+  const steps = page.getByRole("list", { name: "Steps to save your spot" });
+  await expect(steps.locator('[aria-current="step"]')).toContainText("Add USDC to your ShowUp account");
+  await expect(page.getByText("Until you put down the $5, someone else can take spot 1.")).toBeVisible();
   await expect(save).toBeDisabled();
   const me = await accountOf(page);
   const own = page.getByRole("textbox", { name: "Your ShowUp address" });
@@ -380,6 +384,9 @@ test("a new account waits for USDC before saving a spot", async ({ person, makeE
   await fundAccount(me, 20_000_000n);
   await expect(save).toBeEnabled({ timeout: 30_000 });
   await expect(page.getByText("Your ShowUp account has $5.")).toBeVisible();
+  // Nothing left but the deposit, so the steps make way for one sentence.
+  await expect(steps).toHaveCount(0);
+  await expect(page.getByText("Your device asks once, to put down $5. The deposit is paid in testnet USDC from your ShowUp account.")).toBeVisible();
   await save.click();
   await expect(page.getByText("$5 deposit held")).toBeVisible();
 });

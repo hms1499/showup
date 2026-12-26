@@ -16,6 +16,7 @@ import { useFollow, useQuestion } from "./focus";
 import { NoPasskeys, usePasskeys } from "./NoPasskeys";
 import { Proof } from "./Proof";
 import { Chair } from "./Room";
+import { SaveSteps } from "./SaveSteps";
 import { TicketCard } from "./TicketCard";
 import { useBalance } from "./useBalance";
 import { Button, CARD, Failure, Fold, Notice, TEXT_ACTION } from "./ui";
@@ -66,6 +67,8 @@ export function ReservePanel({
   const [askedToFund, setAskedToFund] = useState(false);
   // Only the press that asked for USDC takes the keyboard to the panel, and only once.
   const [fundingFocus, setFundingFocus] = useState(false);
+  // Nobody this device knows, so they have an account to make and to fund.
+  const newcomer = me === null && !returning;
   const showFunding = !!me && balance !== undefined && !funded && (!view.isOrganizer || askedToFund);
 
   const statusOf = async () => (who.current ? (await api.reservation(id, who.current))?.status.tag : undefined);
@@ -231,20 +234,27 @@ export function ReservePanel({
           </p>
           {lastCall && <Notice tone="warning">This spot can’t be given up. It’s too close to the start.</Notice>}
           {status}
-          {showFunding && <AddUsdc address={me} needed={deposit} balance={balance} takeFocus={fundingFocus} onFocused={() => setFundingFocus(false)} />}
+          {showFunding && (
+            <SaveSteps
+              money={money}
+              funding={<AddUsdc inStep address={me} needed={deposit} balance={balance} takeFocus={fundingFocus} onFocused={() => setFundingFocus(false)} />}
+            />
+          )}
           <SaveButton main={!view.isOrganizer} busy={action.busy} ready={known && (!me || funded || (view.isOrganizer && !askedToFund))} money={money} onSave={() => save(enter)} />
           {!showFunding && <UsdcOnStellar />}
           {funded && <p>Your ShowUp account has {formatDollars(balance)}.</p>}
-          <p className="text-sm text-soft">
-            {me !== undefined && (me
-              ? `Your device asks once, to put down ${money}. `
-              : returning
-                ? `Your device asks twice: once to sign in, then to put down ${money}. `
-                : `Your device asks twice: once to create your account, then to put down ${money}. `)}
-            The deposit is paid in testnet USDC from your ShowUp account.
-            {me === null && !returning && " You send that USDC from your own wallet, after creating the account."}
-            {(showFunding || (me === null && !returning)) && ` The spot is yours only once the ${money} is down.`}
-          </p>
+          {newcomer ? (
+            <>
+              <p className="mt-1 font-semibold">New here? It takes three steps.</p>
+              <SaveSteps money={money} />
+            </>
+          ) : (
+            <p className="text-sm text-soft">
+              {showFunding
+                ? `The button turns on by itself once the USDC arrives. Until you put down the ${money}, someone else can take spot ${next}.`
+                : `${me === undefined ? "" : me ? `Your device asks once, to put down ${money}. ` : `Your device asks twice: once to sign in, then to put down ${money}. `}The deposit is paid in testnet USDC from your ShowUp account.`}
+            </p>
+          )}
           <p className="text-sm text-soft">You can save a spot until the event starts.</p>
           <div className="mt-1 divide-y divide-line border-t border-line *:py-1 [&>:last-child]:pb-0">
             {known && !me && !action.busy && (

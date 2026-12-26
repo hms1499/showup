@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { AddUsdc } from "@/components/AddUsdc";
 import { Logo } from "@/components/Logo";
 import { Chair, Room, RoomKey, type SeatState } from "@/components/Room";
+import { SaveSteps } from "@/components/SaveSteps";
 import { NowNext, Track } from "@/components/Steps";
 import { Button, CARD, Chip, CHOICE, CHOICE_BAR, Fact, Field, Fold, Notice, TEXT_ACTION } from "@/components/ui";
 
@@ -138,6 +139,10 @@ export default function Page() {
           now="Check in your guests. Sign-ups closed when the event started, so there’s no link to share anymore."
           next="Check-in closes Sun, Jan 10, 9:00 PM GMT+7. Then come back to close the event."
         />
+      </Part>
+
+      <Part title="Steps for a new guest" rule="Say everything it takes before they start. The USDC is added inside its own step.">
+        <SaveSteps money="$5" />
       </Part>
 
       <Part title="Money in" rule="People bring their own USDC. Say how much is needed, show where it goes, and wait for it.">
